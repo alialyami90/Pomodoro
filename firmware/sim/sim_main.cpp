@@ -37,6 +37,8 @@ void readTouch(lv_indev_t*, lv_indev_data_t* d) {
   d->state = gTouch.down ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
 }
 
+bool gClockValid = true;
+
 class SimPlatform : public app::Platform {
  public:
   uint32_t millis() override { return gMillis; }
@@ -52,8 +54,9 @@ class SimPlatform : public app::Platform {
   void saveSettings(const core::Settings&) override {}
   void saveMarks(const core::WrapupMarks&) override {}
   void eraseHistory() override {}
-  bool clockValid() override { return true; }
+  bool clockValid() override { return gClockValid; }
   void pruneMonths(int32_t) override {}
+  void setLocalTime(core::LocalTime) override {}
   void startWifiSetup() override {}
   const char* wifiName() override { return "Greenhouse"; }
   const char* timeZoneName() override { return "Europe/Berlin"; }
@@ -160,6 +163,8 @@ int main(int argc, char** argv) {
     void onResetHeld() override { (*a)->onResetHeld(); }
     void onWifiRow() override { (*a)->onWifiRow(); }
     void onTimeZoneRow() override { (*a)->onTimeZoneRow(); }
+    void onSetTimeByHand() override { (*a)->onSetTimeByHand(); }
+    void onSaveTime() override { (*a)->onSaveTime(); }
   } fwd;
   fwd.a = &a;
   ui::Screens screens(fwd);
@@ -288,5 +293,14 @@ int main(int argc, char** argv) {
   tap(150, 47, app);  // Wi-Fi row
   settle(app);
   shot("welcome-wifi");
+  gClockValid = false;     // as on a board whose clock was never set
+  tap(216, 210, app);      // set time by hand
+  settle(app);
+  tap(120, 71, app);       // month +
+  settle(app);
+  shot("set-time");
+  tap(30, 14, app);        // ‹ READY without saving
+  settle(app);
+  shot("ready-clock-not-set");
   return 0;
 }

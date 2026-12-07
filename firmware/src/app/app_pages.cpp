@@ -19,6 +19,26 @@ const char* kMonLong[] = {"JANUARY", "FEBRUARY", "MARCH",     "APRIL",   "MAY", 
                           "JULY",    "AUGUST",   "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"};
 const char kLetters[] = "SMTWTFS";
 
+// Steppers on the Set the time screen wrap around (59 -> 00), except the year.
+void stepTime(ui::SetTimeModel& t, uint8_t field, int dir) {
+  auto wrap = [](int v, int lo, int hi) { return v < lo ? hi : (v > hi ? lo : v); };
+  const int d = dir > 0 ? 1 : -1;
+  switch (field) {
+    case ui::kFieldYear: {
+      const int y = t.year + d;
+      t.year = static_cast<int16_t>(y < 2026 ? 2026 : (y > 2099 ? 2099 : y));
+      break;
+    }
+    case ui::kFieldMonth: t.month = static_cast<uint8_t>(wrap(t.month + d, 1, 12)); break;
+    case ui::kFieldHour: t.hour = static_cast<uint8_t>(wrap(t.hour + d, 0, 23)); break;
+    case ui::kFieldMinute: t.minute = static_cast<uint8_t>(wrap(t.minute + d, 0, 59)); break;
+    default: break;
+  }
+  const int dim = core::civilFromDays(core::daysFromCivil(t.month == 12 ? t.year + 1 : t.year, t.month % 12 + 1, 1) - 1).day;
+  if (field == ui::kFieldDay) t.day = static_cast<uint8_t>(wrap(t.day + d, 1, dim));
+  if (t.day > dim) t.day = static_cast<uint8_t>(dim);
+}
+
 int popcount16(uint16_t v) {
   int n = 0;
   for (; v; v &= static_cast<uint16_t>(v - 1)) ++n;
@@ -127,11 +147,14 @@ void App::buildWrapup(ui::WrapupModel& m) const {
         const core::LocalTime t = plates[i].start;
         int h = core::hourOf(t);
         const int mi = static_cast<int>(core::floorDiv(t, 60) % 60 + 60) % 60;
-        if (!settings_.clock24h) {
+        if (settings_.clock24h) {
+          snprintf(cell.time, sizeof(cell.time), "%02d:%02d", h, mi);
+        } else {
+          const char ap = h < 12 ? 'a' : 'p';
           h %= 12;
           if (h == 0) h = 12;
+          snprintf(cell.time, sizeof(cell.time), "%d:%02d%c", h, mi, ap);
         }
-        snprintf(cell.time, sizeof(cell.time), "%d:%02d", h, mi);
       } else {
         ++m.more;
       }
@@ -272,6 +295,14 @@ void App::onStep(uint8_t field, int dir) {
     case ui::kFieldGoal:
       settings_.dailyGoal = static_cast<uint8_t>(core::stepValue(core::kGoalRange, settings_.dailyGoal, dir));
       break;
+    case ui::kFieldDay:
+    case ui::kFieldMonth:
+    case ui::kFieldYear:
+    case ui::kFieldHour:
+    case ui::kFieldMinute:
+      stepTime(setTime_, field, dir);
+      screens_.refreshSetTime(setTime_);
+      return;
     case ui::kFieldBrightness:
       settings_.brightness = static_cast<uint8_t>(core::stepValue(core::kBrightnessRange, settings_.brightness, dir));
       backlight_ = settings_.brightness;
@@ -306,6 +337,8 @@ void App::onClockFormat(bool h24) {
 void App::onResetHeld() {
   history_.clear();
   marks_ = core::WrapupMarks{};
+  autoShown_ = 0;
+  lastDay_ = INT32_MIN;
   p_.eraseHistory();
   leaveSettings();
   showReady();
@@ -319,5 +352,32 @@ void App::onWifiRow() {
 
 // The setup page reads the phone's time zone, so both rows open it.
 void App::onTimeZoneRow() { onWifiRow(); }
+
+void App::onSetTimeByHand() {
+  // Start from the clock as it stands (2026-01-01 10:00 when it was never set).
+  const core::LocalTime now = p_.localNow();
+  const core::DayNum d = static_cast<core::DayNum>(core::floorDiv(now, 86400));
+  const core::Date c = core::civilFromDays(d);
+  setTime_.year = static_cast<int16_t>(c.year < 2026 ? 2026 : c.year);
+  setTime_.month = static_cast<uint8_t>(c.month);
+  setTime_.day = static_cast<uint8_t>(c.day);
+  setTime_.hour = static_cast<uint8_t>(core::hourOf(now));
+  setTime_.minute = static_cast<uint8_t>((core::floorDiv(now, 60) % 60 + 60) % 60);
+  setTime_.clock24h = settings_.clock24h;
+  screens_.showSetTime(setTime_);
+}
+
+void App::onSaveTime() {
+  p_.setLocalTime(core::localFromCivil(setTime_.year, setTime_.month, setTime_.day, setTime_.hour, setTime_.minute));
+  onClockSet();
+}
+
+void App::onClockSet() {
+  lastDay_ = INT32_MIN;
+  autoShown_ = 0;
+  const ui::Screens::Kind k = screens_.kind();
+  if (k == ui::Screens::Kind::Welcome || k == ui::Screens::Kind::SetTime || k == ui::Screens::Kind::Ready) showReady();
+  else if (k == ui::Screens::Kind::Settings) showSettingsPage();
+}
 
 }  // namespace app

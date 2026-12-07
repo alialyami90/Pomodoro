@@ -34,9 +34,32 @@ class Actions {
   virtual void onResetHeld() = 0;      // "hold 3 s to reset"
   virtual void onWifiRow() = 0;
   virtual void onTimeZoneRow() = 0;
+  // Setting the clock by hand (v1 works with no Wi-Fi)
+  virtual void onSetTimeByHand() = 0;
+  virtual void onSaveTime() = 0;
 };
 
-enum SettingField : uint8_t { kFieldFocus, kFieldShort, kFieldLong, kFieldLongEvery, kFieldGoal, kFieldBrightness };
+enum SettingField : uint8_t {
+  kFieldFocus,
+  kFieldShort,
+  kFieldLong,
+  kFieldLongEvery,
+  kFieldGoal,
+  kFieldBrightness,
+  // Set the time by hand
+  kFieldDay,
+  kFieldMonth,
+  kFieldYear,
+  kFieldHour,
+  kFieldMinute,
+  kFieldCount
+};
+
+struct SetTimeModel {
+  int16_t year;
+  uint8_t month, day, hour, minute;  // month 1..12
+  bool clock24h;
+};
 
 struct SettingsModel {
   uint8_t focusMin, shortMin, longMin, longEvery, goal, brightness;
@@ -59,7 +82,7 @@ struct WrapupModel {
   struct Cell {
     uint8_t species;
     bool finished;
-    char time[6];
+    char time[8];
   } cells[8];
   uint8_t more;             // plates beyond the 8 cells
   // Week
@@ -92,6 +115,7 @@ struct WrapupModel {
 struct ReadyModel {
   char date[20];        // "TUE 8 DEC"
   bool newWrapup;       // orange dot after the date
+  bool clockUnset;      // no real time yet: plates are not saved, say so
   uint8_t plateNo;      // next plate number today
   uint8_t focusMin, shortMin;
   uint8_t goal, done;
@@ -149,8 +173,10 @@ class Screens {
   void refreshSettings(const SettingsModel& m);
   // Small message screens (Wi-Fi setup, time zone): title, body, one button.
   void showWelcome(const char* apName);
+  void showSetTime(const SetTimeModel& m);
+  void refreshSetTime(const SetTimeModel& m);
 
-  enum class Kind : uint8_t { None, Ready, Focus, Paused, PressEarly, Break, NewSpecies, Wrapup, Settings, Welcome };
+  enum class Kind : uint8_t { None, Ready, Focus, Paused, PressEarly, Break, NewSpecies, Wrapup, Settings, Welcome, SetTime };
   Kind kind() const { return kind_; }
 
  private:
@@ -177,7 +203,7 @@ class Screens {
   uint8_t ticksDone_ = 0xFF;
   lv_obj_t* skip_ = nullptr;
   // Settings values, by SettingField (brightness uses the boxes).
-  ValueRef values_[6];
+  ValueRef values_[kFieldCount];
   lv_obj_t* brightBoxes_[7] = {};
   uint16_t lastProgress_ = 0;
   uint32_t lastRemaining_ = 0;

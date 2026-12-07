@@ -3,6 +3,7 @@
 // app/screens together. Everything with logic lives in app/, core/ and ui/.
 #include <Arduino.h>
 #include <esp_random.h>
+#include <time.h>
 
 #include "app/app.h"
 #include "board/board.h"
@@ -12,7 +13,9 @@
 #include "lvgl.h"
 #include "services/lid.h"
 #include "services/sound.h"
+#include "services/clock.h"
 #include "services/storage.h"
+#include "services/wifi_setup.h"
 #include "ui/screens.h"
 
 namespace {
@@ -20,34 +23,11 @@ namespace {
 services::Storage storage;
 bool lidClosed = false;
 
-// Local time: read from the RTC at boot, then counted with millis() and
-// re-read every hour so drift stays small.
-int64_t rtcBase = -1;
-uint32_t rtcBaseMs = 0;
-bool rtcValid = false;
-
-core::LocalTime localNow() {
-  if (rtcBase < 0 || millis() - rtcBaseMs > 3600u * 1000u) {
-    const int64_t t = board::rtcRead();
-    if (t >= 0) {
-      rtcBase = t;
-      rtcBaseMs = millis();
-      rtcValid = true;
-    } else if (rtcBase < 0) {
-      // Clock never set (no Wi-Fi yet): start at 2026-01-01 10:00 so the
-      // timer still works; the welcome / Wi-Fi setup (milestone 5) sets it.
-      rtcBase = core::localFromCivil(2026, 1, 1, 10, 0);
-      rtcBaseMs = millis();
-    }
-  }
-  return rtcBase + static_cast<int64_t>((millis() - rtcBaseMs) / 1000u);
-}
-
 class DevicePlatform : public app::Platform {
  public:
   core::Settings* settings = nullptr;
   uint32_t millis() override { return ::millis(); }
-  core::LocalTime localNow() override { return ::localNow(); }
+  core::LocalTime localNow() override { return services::clockLocalNow(); }
   uint32_t random() override { return esp_random(); }
   void play(app::Sound s) override { services::soundPlay(s, settings->chime, lidClosed); }
   void setBacklight(uint8_t pct) override { board::displaySetBacklight(pct); }
@@ -57,14 +37,25 @@ class DevicePlatform : public app::Platform {
   void saveSettings(const core::Settings& s) override { storage.saveSettings(s); }
   void saveMarks(const core::WrapupMarks& m) override { storage.saveMarks(m); }
   void eraseHistory() override { storage.eraseHistory(); }
-  bool clockValid() override {
-    ::localNow();
-    return rtcValid;
+  bool clockValid() override { return services::clockValid(); }
+  void setLocalTime(core::LocalTime t) override {
+    // Local wall time -> UTC through the saved zone (UTC when none is set).
+    const core::DayNum d = static_cast<core::DayNum>(core::floorDiv(t, 86400));
+    const core::Date c = core::civilFromDays(d);
+    const int64_t sec = t - static_cast<int64_t>(d) * 86400;
+    struct tm lt = {};
+    lt.tm_year = c.year - 1900;
+    lt.tm_mon = c.month - 1;
+    lt.tm_mday = c.day;
+    lt.tm_hour = static_cast<int>(sec / 3600);
+    lt.tm_min = static_cast<int>((sec / 60) % 60);
+    lt.tm_isdst = -1;
+    services::clockSetUtc(static_cast<int64_t>(mktime(&lt)));
   }
   void pruneMonths(int32_t mk) override { storage.pruneMonths(mk); }
-  void startWifiSetup() override {}  // Wi-Fi portal: next commit
-  const char* wifiName() override { return ""; }
-  const char* timeZoneName() override { return ""; }
+  void startWifiSetup() override { services::wifiStartSetup(); }
+  const char* wifiName() override { return services::wifiName(); }
+  const char* timeZoneName() override { return services::clockZoneName(); }
 };
 
 DevicePlatform platform;
@@ -90,6 +81,8 @@ struct Forward : ui::Actions {
   void onResetHeld() override { theApp->onResetHeld(); }
   void onWifiRow() override { theApp->onWifiRow(); }
   void onTimeZoneRow() override { theApp->onTimeZoneRow(); }
+  void onSetTimeByHand() override { theApp->onSetTimeByHand(); }
+  void onSaveTime() override { theApp->onSaveTime(); }
 } forward;
 
 ui::Screens* screens = nullptr;
@@ -159,9 +152,12 @@ void setup() {
   platform.settings = &theApp->settings();
 
   storage.begin();
-  const core::LocalTime now = localNow();
-  const int32_t nowMonth = rtcValid ? core::monthKey(core::logicalDay(now, theApp->settings().dayEndHour))
-                                    : INT32_MIN;  // settings are not loaded yet: default day end is close enough
+  services::clockBegin();
+  services::wifiBegin();
+  const core::LocalTime now = services::clockLocalNow();
+  const int32_t nowMonth = services::clockValid()
+                               ? core::monthKey(core::logicalDay(now, theApp->settings().dayEndHour))
+                               : INT32_MIN;  // settings are not loaded yet: default day end is close enough
   services::LoadReport rep = storage.load(theApp->settings(), theApp->marks(), theApp->history(), nowMonth);
   if (rep.anyCorrupt) Serial.println("storage: some data could not be read and was kept as a backup");
   if (rep.anyTooNew) Serial.println("storage: data from a newer firmware; history saving is off");
@@ -170,6 +166,8 @@ void setup() {
 }
 
 void loop() {
+  services::wifiPoll();
+  if (services::wifiTakeClockSynced()) theApp->onClockSet();
   theApp->update();
   bool closed;
   if (services::lidPoll(closed)) {

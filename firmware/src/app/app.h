@@ -37,6 +37,8 @@ class Platform {
   virtual bool clockValid() = 0;
   // Called once per new logical day (and at boot): drop plate months that are no longer needed.
   virtual void pruneMonths(int32_t currentMonthKey) = 0;
+  // Set by hand (Set the time screen): local wall time, converted with the saved zone.
+  virtual void setLocalTime(core::LocalTime t) = 0;
   // Wi-Fi setup (access point + portal). The portal also sends the phone's time zone.
   virtual void startWifiSetup() = 0;
   virtual const char* wifiName() = 0;      // "" when not set
@@ -84,6 +86,10 @@ class App : public ui::Actions {
   void onResetHeld() override;
   void onWifiRow() override;
   void onTimeZoneRow() override;
+  void onSetTimeByHand() override;
+  void onSaveTime() override;
+  // The clock was set (NTP): leave Welcome and redraw.
+  void onClockSet();
 
   // Screen power, from the spec "Left alone" and "Performance".
   static constexpr uint32_t kReadyDimMs = 2u * 60u * 1000u;
@@ -138,8 +144,9 @@ class App : public ui::Actions {
   uint8_t wrapPage_ = 0;
   uint8_t settingsPage_ = 0;
   bool settingsDirty_ = false;
-  uint8_t autoShown_ = 0;
-  core::DayNum lastDay_ = INT32_MIN;  // for the day-change housekeeping  // due wrap-ups already shown on their own (RAM only)
+  uint8_t autoShown_ = 0;              // due wrap-ups already shown on their own (RAM only)
+  core::DayNum lastDay_ = INT32_MIN;   // for the day-change housekeeping
+  ui::SetTimeModel setTime_{};         // Set the time screen
 };
 
 }  // namespace app

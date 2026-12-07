@@ -37,7 +37,13 @@ void App::begin(const core::PendingPlate* lostFocus) {
   lastTouchMs_ = p_.millis();
   p_.setBacklight(settings_.brightness);
   backlight_ = settings_.brightness;
-  showReady();
+  if (!p_.clockValid()) {
+    // First power-on (or the RTC lost power): learn the time first.
+    p_.startWifiSetup();
+    screens_.showWelcome("herbarium-setup");
+  } else {
+    showReady();
+  }
 }
 
 // ------------------------------------------------------------------ screens
@@ -46,6 +52,7 @@ void App::showReady() {
   ui::ReadyModel m{};
   formatDate(m.date, sizeof(m.date), p_.localNow());
   m.newWrapup = core::dueWrapups(p_.localNow(), settings_, history_, marks_) != 0;
+  m.clockUnset = !p_.clockValid();
   m.plateNo = plateNoToday();
   m.focusMin = settings_.focusMin;
   m.shortMin = settings_.shortMin;
@@ -242,6 +249,7 @@ void App::update() {
       const core::DayNum d = today();
       if (d != lastDay_) {
         lastDay_ = d;
+        history_.prune(d);
         p_.pruneMonths(core::monthKey(d));
       }
     }
@@ -278,6 +286,7 @@ void App::updateScreenPower() {
     if (idle >= kFocusDimMs) want = kDimPercent;
   }
   if (want != backlight_) {
+    if (want == 0 && screens_.kind() == ui::Screens::Kind::Settings) leaveSettings();
     backlight_ = want;
     asleep_ = want < settings_.brightness;
     p_.setBacklight(want);
@@ -298,6 +307,7 @@ bool App::onTouch() {
 void App::onLid(bool closed) {
   lidClosed_ = closed;
   if (closed) {
+    if (screens_.kind() == ui::Screens::Kind::Settings) leaveSettings();
     // Focus keeps running with the screen off and the chime still sounds;
     // on Ready or a break the device sleeps (deep sleep comes with bring-up).
     p_.setBacklight(0);

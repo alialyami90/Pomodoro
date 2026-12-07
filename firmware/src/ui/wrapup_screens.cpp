@@ -234,7 +234,7 @@ void Screens::buildMonth(lv_obj_t* s, const WrapupModel& m) {
   char more[64];
   int k = 0;
   if (m.monthPctVsPrev != INT16_MIN)
-    k = snprintf(more, sizeof(more), "%+d%% VS %s\n", m.monthPctVsPrev, m.prevMonthShort);
+    k = snprintf(more, sizeof(more), "%+d%%\nVS %s\n", m.monthPctVsPrev, m.prevMonthShort);
   snprintf(more + k, sizeof(more) - k, "NEW: %u\nSPECIES", m.monthNewSpecies);
   lv_obj_t* ml = label(s, F.mono10, blue(), 242, 119, more);
   lv_obj_set_style_text_line_space(ml, 3, 0);
@@ -407,7 +407,7 @@ void stepperCell(lv_obj_t* s, Actions& a, int x, int y, const char* title, uint8
   roundButton(s, x, y + 16, false, a, field);
   roundButton(s, x + 104, y + 16, true, a, field);
   r.value = label(s, F.value22, overprint(), 0, y + 21, "");
-  r.unit = label(s, F.mono10, overprint(), 0, y + 33, "");
+  r.unit = label(s, F.mono10, overprint(), 0, y + 31, "");
   r.cx = static_cast<int16_t>(x + 71);
 }
 
@@ -540,13 +540,57 @@ void Screens::refreshSettings(const SettingsModel& m) {
     if (brightBoxes_[i]) lv_obj_set_style_bg_color(brightBoxes_[i], i < lit ? blue() : faint(), 0);
 }
 
+// ---- Set the time by hand ----
+void Screens::showSetTime(const SetTimeModel& m) {
+  const Fonts& F = fonts();
+  lv_obj_t* s = begin(paper(), Kind::SetTime);
+  backLink(s, actions_, "\xE2\x80\xB9 READY", blue(), "SET THE TIME");
+  stepperCell(s, actions_, 12, 36, "DAY", kFieldDay, values_[kFieldDay]);
+  stepperCell(s, actions_, 166, 36, "MONTH", kFieldMonth, values_[kFieldMonth]);
+  stepperCell(s, actions_, 12, 102, "YEAR", kFieldYear, values_[kFieldYear]);
+  stepperCell(s, actions_, 166, 102, "HOUR", kFieldHour, values_[kFieldHour]);
+  stepperCell(s, actions_, 12, 168, "MINUTE", kFieldMinute, values_[kFieldMinute]);
+  label(s, F.body13, blue(), 166, 168, "Wi-Fi can fix it later.");
+  lv_obj_t* save = pill(s, 166, 190, 142, "set clock", blue(), paper(), true);
+  bindTap(save, actions_, &Actions::onSaveTime);
+  refreshSetTime(m);
+}
+
+void Screens::refreshSetTime(const SetTimeModel& m) {
+  if (kind_ != Kind::SetTime) return;
+  static const char* kMon[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+  char v[8];
+  auto set = [&](uint8_t f, const char* text, const char* unit) {
+    ValueRef& r = values_[f];
+    if (!r.value) return;
+    lv_label_set_text(r.value, text);
+    lv_label_set_text(r.unit, unit);
+    placeValue(r);
+  };
+  snprintf(v, sizeof(v), "%u", m.day);
+  set(kFieldDay, v, "");
+  set(kFieldMonth, kMon[(m.month + 11) % 12], "");
+  snprintf(v, sizeof(v), "%d", m.year);
+  set(kFieldYear, v, "");
+  if (m.clock24h) {
+    snprintf(v, sizeof(v), "%02u", m.hour);
+    set(kFieldHour, v, "");
+  } else {
+    const unsigned h = m.hour % 12 == 0 ? 12 : m.hour % 12;
+    snprintf(v, sizeof(v), "%u", h);
+    set(kFieldHour, v, m.hour < 12 ? "am" : "pm");
+  }
+  snprintf(v, sizeof(v), "%02u", m.minute);
+  set(kFieldMinute, v, "");
+}
+
 // ---- Welcome (first power-on, Wi-Fi setup) ----
 void Screens::showWelcome(const char* apName) {
   const Fonts& F = fonts();
   lv_obj_t* s = begin(paper(), Kind::Welcome);
   plate_ = new PlateView(s, 10, 39);
   plate_->setSpecies(HERB_FOCALIS);
-  plate_->setPressed(blue(), false);
+  plate_->setProgress(450, false);  // half drawn: a plate in progress
   label(s, F.mono10b, blue(), 144, 16, "HELLO \xC2\xB7 STEP 1 OF 2", 1);
   lv_obj_t* t = para(s, F.title22, blue(), 144, 35, 164, "A herbarium, one plate at a time.");
   lv_obj_update_layout(t);
@@ -555,8 +599,8 @@ void Screens::showWelcome(const char* apName) {
   lv_obj_t* ap = frameBox(s, 144, 151, 164, 27, blue());
   lv_obj_t* al = label(ap, F.mono12b, blue(), 0, 0, apName);
   lv_obj_center(al);
-  lv_obj_t* skip = pill(s, 144, 192, 145, "set time later", blue(), paper(), false);
-  bindTap(skip, actions_, &Actions::onBackToReady);
+  lv_obj_t* byHand = pill(s, 144, 192, 145, "set time by hand", blue(), paper(), false);
+  bindTap(byHand, actions_, &Actions::onSetTimeByHand);
 }
 
 }  // namespace ui

@@ -71,7 +71,13 @@ void Screens::showReady(const ReadyModel& m) {
   para(s, F.italic24, blue(), 142, 42, 178, "What will grow\nnext?");
   char sub[40];
   snprintf(sub, sizeof(sub), "%u min focus, then %u off.", m.focusMin, m.shortMin);
-  label(s, F.mono10, blue(), 142, 100, sub);
+  if (m.clockUnset) {
+    // Without a real date plates are not saved: say so, and offer the fix.
+    lv_obj_t* cl = label(s, F.mono10b, orange(), 142, 100, "CLOCK NOT SET \xE2\x80\xBA");
+    bindTap(hitArea(s, cl), actions_, &Actions::onSetTimeByHand);
+  } else {
+    label(s, F.mono10, blue(), 142, 100, sub);
+  }
 
   lv_obj_t* start = lv_button_create(s);
   lv_obj_remove_style_all(start);
