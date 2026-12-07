@@ -34,13 +34,20 @@ function dump(root) {
   const walk = (el) => {
     const cs = getComputedStyle(el);
     const r = el.getBoundingClientRect();
-    const direct = Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join('').replace(/\s+/g, ' ').trim();
+    // text directly in this element; <br> breaks are kept as ' / '
+    const direct = Array.from(el.childNodes).map((n) => (n.nodeType === 3 ? n.nodeValue : n.nodeName === 'BR' ? ' / ' : ''))
+      .join('').replace(/\s+/g, ' ').replace(/^( \/ )+|( \/ )+$/g, '').trim();
     const tag = el.tagName.toLowerCase();
     const hasBg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)';
     const bw = parseFloat(cs.borderTopWidth);
     const bbw = parseFloat(cs.borderBottomWidth);
     if (el !== root && (direct || tag === 'svg' || tag === 'button' || hasBg || bw > 0 || bbw > 0 || el.dataset.hit)) {
       const it = { tag, x: r1(r.left - R.left), y: r1(r.top - R.top), w: r1(r.width), h: r1(r.height) };
+      if (cs.transform !== 'none') {
+        // rotated: report the unrotated box around the same centre (the rotation is in `transform`)
+        const cx = r.left - R.left + r.width / 2, cy = r.top - R.top + r.height / 2;
+        Object.assign(it, { x: r1(cx - el.offsetWidth / 2), y: r1(cy - el.offsetHeight / 2), w: el.offsetWidth, h: el.offsetHeight });
+      }
       const text = tag === 'button' ? el.textContent.trim() : direct;
       if (text) {
         it.text = text;
