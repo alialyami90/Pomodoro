@@ -1,6 +1,7 @@
 // The app: joins the timer core, history and the screens. Knows nothing
 // about chips; everything hardware-ish goes through Platform.
 #pragma once
+#include <limits.h>
 #include <stdint.h>
 
 #include "core/history.h"
@@ -29,6 +30,17 @@ class Platform {
   virtual void clearPending() = 0;
   virtual void saveSettings(const core::Settings& s) = 0;
   virtual void saveMarks(const core::WrapupMarks& m) = 0;
+  // Settings > Device > hold 3 s to reset: erases history, keeps settings.
+  virtual void eraseHistory() = 0;
+  // False until the RTC holds a real time (first boot, or the backup cell ran out).
+  // Plates drawn without a real date are not recorded, so no fake date ends up in history.
+  virtual bool clockValid() = 0;
+  // Called once per new logical day (and at boot): drop plate months that are no longer needed.
+  virtual void pruneMonths(int32_t currentMonthKey) = 0;
+  // Wi-Fi setup (access point + portal). The portal also sends the phone's time zone.
+  virtual void startWifiSetup() = 0;
+  virtual const char* wifiName() = 0;      // "" when not set
+  virtual const char* timeZoneName() = 0;  // "" when not set
 };
 
 class App : public ui::Actions {
@@ -62,8 +74,16 @@ class App : public ui::Actions {
   void onKeepDrawing() override;
   void onSkipBreak() override;
   void onAddToHerbarium() override;
-  void onOpenWrapups() override {}   // milestone 5
-  void onOpenSettings() override {}  // milestone 5
+  void onOpenWrapups() override;
+  void onOpenSettings() override;
+  void onBackToReady() override;
+  void onSwipe(int dir) override;
+  void onStep(uint8_t field, int dir) override;
+  void onChimeChange() override;
+  void onClockFormat(bool h24) override;
+  void onResetHeld() override;
+  void onWifiRow() override;
+  void onTimeZoneRow() override;
 
   // Screen power, from the spec "Left alone" and "Performance".
   static constexpr uint32_t kReadyDimMs = 2u * 60u * 1000u;
@@ -83,6 +103,15 @@ class App : public ui::Actions {
   core::DayNum today() const;
   uint8_t plateNoToday() const;
   void formatDate(char* out, size_t cap, core::LocalTime t) const;
+  // Wrap-ups and settings (app_pages.cpp)
+  void openWrapups(const core::WrapupTargets& t, uint8_t page);
+  void showWrapupPage();
+  void buildWrapup(ui::WrapupModel& m) const;
+  void markPageSeen(uint8_t page);
+  void showSettingsPage();
+  ui::SettingsModel settingsModel();
+  void leaveSettings();
+  void maybeAutoWrapup();
 
   Platform& p_;
   ui::Screens& screens_;
@@ -104,6 +133,13 @@ class App : public ui::Actions {
   uint8_t backlight_ = 100;
   bool asleep_ = false;
   bool lidClosed_ = false;
+  // Wrap-ups and settings
+  core::WrapupTargets wrapTargets_{};
+  uint8_t wrapPage_ = 0;
+  uint8_t settingsPage_ = 0;
+  bool settingsDirty_ = false;
+  uint8_t autoShown_ = 0;
+  core::DayNum lastDay_ = INT32_MIN;  // for the day-change housekeeping  // due wrap-ups already shown on their own (RAM only)
 };
 
 }  // namespace app

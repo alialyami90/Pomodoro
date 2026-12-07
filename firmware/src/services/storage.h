@@ -28,7 +28,8 @@ struct LoadReport {
 class Storage {
  public:
   bool begin();
-  LoadReport load(core::Settings& s, core::WrapupMarks& m, core::History& h);
+  // nowMonthKey: year*12 + month-1 from the RTC, or INT32_MIN when the clock is not set.
+  LoadReport load(core::Settings& s, core::WrapupMarks& m, core::History& h, int32_t nowMonthKey);
 
   void saveSettings(const core::Settings& s);
   void saveMarks(const core::WrapupMarks& m);

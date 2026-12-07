@@ -51,7 +51,15 @@ class SimPlatform : public app::Platform {
   void clearPending() override {}
   void saveSettings(const core::Settings&) override {}
   void saveMarks(const core::WrapupMarks&) override {}
+  void eraseHistory() override {}
+  bool clockValid() override { return true; }
+  void pruneMonths(int32_t) override {}
+  void startWifiSetup() override {}
+  const char* wifiName() override { return "Greenhouse"; }
+  const char* timeZoneName() override { return "Europe/Berlin"; }
 };
+
+int64_t gLocalShift = 0;
 
 void advance(uint32_t ms, app::App& a) {
   // Advance in 10 ms LVGL steps, but app/timer time jumps in bigger steps for speed.
@@ -63,7 +71,20 @@ void advance(uint32_t ms, app::App& a) {
     a.update();
     lv_timer_handler();
   }
-  gLocal = core::localFromCivil(2026, 12, 8, 10, 0) + gMillis / 1000;
+  gLocal = core::localFromCivil(2026, 12, 8, 10, 0) + gLocalShift + gMillis / 1000;
+}
+
+// Horizontal swipe from x0 to x1 at height y.
+void swipe(int x0, int x1, int y, app::App& a) {
+  gTouch = {true, x0, y};
+  advance(20, a);
+  const int steps = 8;
+  for (int i = 1; i <= steps; ++i) {
+    gTouch.x = x0 + (x1 - x0) * i / steps;
+    advance(10, a);
+  }
+  gTouch.down = false;
+  advance(100, a);
 }
 
 void settle(app::App& a) {
@@ -131,13 +152,42 @@ int main(int argc, char** argv) {
     void onAddToHerbarium() override { (*a)->onAddToHerbarium(); }
     void onOpenWrapups() override { (*a)->onOpenWrapups(); }
     void onOpenSettings() override { (*a)->onOpenSettings(); }
+    void onBackToReady() override { (*a)->onBackToReady(); }
+    void onSwipe(int d) override { (*a)->onSwipe(d); }
+    void onStep(uint8_t f, int d) override { (*a)->onStep(f, d); }
+    void onChimeChange() override { (*a)->onChimeChange(); }
+    void onClockFormat(bool h) override { (*a)->onClockFormat(h); }
+    void onResetHeld() override { (*a)->onResetHeld(); }
+    void onWifiRow() override { (*a)->onWifiRow(); }
+    void onTimeZoneRow() override { (*a)->onTimeZoneRow(); }
   } fwd;
   fwd.a = &a;
   ui::Screens screens(fwd);
   app::App app(plat, screens);
   a = &app;
 
-  // Two plates already done today so Ready shows progress.
+  // Past weeks so the wrap-ups have something to show: Oct and Nov 2026, Dec 1-7.
+  // Species include ginkgo and cattail (so no rare one is forced), never catnip, and
+  // Dec 2 is empty so the streak stays under 7.
+  {
+    uint32_t seed = 7;
+    for (int day = core::daysFromCivil(2026, 10, 12); day < core::daysFromCivil(2026, 12, 8); ++day) {
+      seed = seed * 1103515245u + 12345u;
+      const core::Date c = core::civilFromDays(day);
+      if (c.month == 12 && c.day == 2) continue;
+      int n = static_cast<int>((seed >> 16) % 7);
+      if (c.month == 10) n /= 2;
+      if (core::weekday(day) == 0 && n > 1) n = 1;
+      for (int k = 0; k < n; ++k) {
+        core::Plate p{};
+        p.start = static_cast<uint32_t>(core::localFromCivil(c.year, c.month, c.day, 8 + k * 1, 15 * (k % 2)));
+        p.minutes = 25;
+        p.species = static_cast<uint8_t>((day + k) % 8);
+        p.finished = (k == 3) ? 0 : 1;
+        app.history().add(p, 8, 4);
+      }
+    }
+  }
   for (int i = 0; i < 2; ++i) {
     core::Plate p{};
     p.start = static_cast<uint32_t>(core::localFromCivil(2026, 12, 8, 7 + i, 0));
@@ -145,6 +195,11 @@ int main(int argc, char** argv) {
     p.species = static_cast<uint8_t>(i);
     p.finished = 1;
     app.history().add(p, 8, 4);
+  }
+  {
+    const core::LocalTime t0 = core::localFromCivil(2026, 12, 8, 10, 0);
+    for (int w = 0; w < 4; ++w)
+      core::markSeen(static_cast<core::Wrapup>(w), t0, app.settings(), app.history(), app.marks());
   }
   app.begin(nullptr);
   settle(app);
@@ -194,6 +249,44 @@ int main(int argc, char** argv) {
     tap(228, 194, app);
     settle(app);
   }
-  shot("break-2");
+  shot(screens.kind() == ui::Screens::Kind::Break ? "long-break" : "break-2");
+  for (int i = 0; i < 60 && screens.kind() != ui::Screens::Kind::Ready; ++i) advance(30000, app);
+  settle(app);
+
+  // 9:05 PM: the day wrap-up is due; pretend last week's was never seen so two are due.
+  app.marks().week = INT32_MIN;
+  gLocalShift = core::localFromCivil(2026, 12, 8, 21, 5) - (core::localFromCivil(2026, 12, 8, 10, 0) + gMillis / 1000);
+  tap(160, 230, app);  // wake the screen
+  advance(2000, app);
+  settle(app);
+  shot("wrapup-auto-week");
+  swipe(260, 60, 120, app);  // next: month (November)
+  settle(app);
+  shot("wrapup-month");
+  tap(30, 14, app);  // ‹ READY
+  settle(app);
+  shot("ready-unseen-dot");  // the day wrap-up is still unseen
+  tap(70, 14, app);  // date -> wrap-ups opening on today
+  settle(app);
+  shot("wrapup-day");
+  for (int i = 0; i < 3; ++i) swipe(260, 60, 120, app);
+  settle(app);
+  shot("wrapup-year");
+  swipe(260, 60, 120, app);
+  settle(app);
+  shot("wrapup-species");
+  tap(30, 14, app);
+  settle(app);
+  tap(280, 14, app);  // SETTINGS
+  settle(app);
+  tap(50, 71, app);  // focus +
+  settle(app);
+  shot("settings-timings");
+  swipe(260, 60, 120, app);
+  settle(app);
+  shot("settings-device");
+  tap(150, 47, app);  // Wi-Fi row
+  settle(app);
+  shot("welcome-wifi");
   return 0;
 }

@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 #include "lvgl.h"
+#include "theme.h"
 
 namespace ui {
 
@@ -24,6 +25,68 @@ class Actions {
   virtual void onAddToHerbarium() = 0;
   virtual void onOpenWrapups() = 0;    // date in Ready's header
   virtual void onOpenSettings() = 0;   // "SETTINGS ›" in Ready's header
+  // Wrap-ups and settings
+  virtual void onBackToReady() = 0;    // "‹ READY"
+  virtual void onSwipe(int dir) = 0;   // -1 = swipe right (previous page), +1 = swipe left (next)
+  virtual void onStep(uint8_t field, int dir) = 0;  // settings stepper, see SettingField
+  virtual void onChimeChange() = 0;
+  virtual void onClockFormat(bool h24) = 0;
+  virtual void onResetHeld() = 0;      // "hold 3 s to reset"
+  virtual void onWifiRow() = 0;
+  virtual void onTimeZoneRow() = 0;
+};
+
+enum SettingField : uint8_t { kFieldFocus, kFieldShort, kFieldLong, kFieldLongEvery, kFieldGoal, kFieldBrightness };
+
+struct SettingsModel {
+  uint8_t focusMin, shortMin, longMin, longEvery, goal, brightness;
+  uint8_t chime;  // 0 soft, 1 off, 2 full (core::Chime)
+  bool clock24h;
+  char wifi[33];
+  char timeZone[40];
+};
+
+// Wrap-up pages, in swipe order (spec "Wrap-ups (one set of pages)").
+enum WrapupPage : uint8_t { kPageDay, kPageWeek, kPageMonth, kPageYear, kPageSpecies, kPageCount };
+
+struct WrapupModel {
+  // Day
+  char dayTitle[32];        // "HERBARIUM · TUE 8 DEC"
+  uint8_t dayCount, goal, sketches;
+  uint16_t dayMinutes, streak;
+  uint8_t daySpecies;       // distinct species today
+  uint8_t cellCount;        // up to 8
+  struct Cell {
+    uint8_t species;
+    bool finished;
+    char time[6];
+  } cells[8];
+  uint8_t more;             // plates beyond the 8 cells
+  // Week
+  char weekTitle[40];       // "FOLIO · NOV 29 – DEC 5"
+  uint8_t weekCounts[7];
+  bool weekGoal[7];
+  char weekLetters[8];      // "SMTWTFS" from the week start
+  uint32_t weekPlates, weekMinutes;
+  char weekBest[16];        // "WEDNESDAY" or ""
+  // Month
+  char monthTitle[48];      // "FLORA · NOVEMBER · 24 OF 30"
+  uint8_t monthFirstCol;    // column of day 1 (0 = first column)
+  uint8_t monthDays;
+  uint8_t monthCounts[31];
+  uint32_t monthPlates, monthMinutes;
+  int16_t monthPctVsPrev;   // INT16_MIN when there is nothing to compare
+  char prevMonthShort[4];   // "OCT"
+  uint8_t monthNewSpecies;
+  char weekdayLetters[8];   // header letters, from the week start
+  // Year
+  int16_t year;
+  uint32_t yearPlates, yearMinutes;
+  uint16_t yearMonths[12];
+  uint8_t yearMostDrawn;    // 0xFF if none
+  uint16_t yearLongestStreak;
+  // Species
+  uint16_t foundMask;
 };
 
 struct ReadyModel {
@@ -59,6 +122,13 @@ struct NewSpeciesModel {
   uint8_t found;        // collection count including this one
 };
 
+// A settings value drawn centred between its - and + buttons.
+struct ValueRef {
+  lv_obj_t* value = nullptr;
+  lv_obj_t* unit = nullptr;
+  int16_t cx = 0;
+};
+
 class Screens {
  public:
   explicit Screens(Actions& a);
@@ -73,12 +143,25 @@ class Screens {
   void showBreak(const BreakModel& m);
   void breakTick(uint32_t remainingSec);
   void showNewSpecies(const NewSpeciesModel& m);
+  void showWrapup(uint8_t page, const WrapupModel& m);
+  void showSettings(uint8_t page, const SettingsModel& m);
+  // Update the stepper values in place (a held stepper keeps repeating).
+  void refreshSettings(const SettingsModel& m);
+  // Small message screens (Wi-Fi setup, time zone): title, body, one button.
+  void showWelcome(const char* apName);
 
-  enum class Kind : uint8_t { None, Ready, Focus, Paused, PressEarly, Break, NewSpecies };
+  enum class Kind : uint8_t { None, Ready, Focus, Paused, PressEarly, Break, NewSpecies, Wrapup, Settings, Welcome };
   Kind kind() const { return kind_; }
 
  private:
   lv_obj_t* begin(lv_color_t ground, Kind k);
+  void pagerDots(lv_obj_t* s, uint8_t page, uint8_t count, lv_color_t ink);
+  void enableSwipe(lv_obj_t* s);
+  void buildDay(lv_obj_t* s, const WrapupModel& m);
+  void buildWeek(lv_obj_t* s, const WrapupModel& m);
+  void buildMonth(lv_obj_t* s, const WrapupModel& m);
+  void buildYear(lv_obj_t* s, const WrapupModel& m);
+  void buildSpecies(lv_obj_t* s, const WrapupModel& m);
   void buildFocusBody(lv_obj_t* scr, const FocusModel& m, bool paused, bool confirm, uint8_t minutesLeft);
   void setTicks(uint8_t done);
 
@@ -88,14 +171,14 @@ class Screens {
   PlateView* plate_ = nullptr;
   FocusModel focus_{};
   // Focus/paused widgets
-  struct DigitsRef {
-    lv_obj_t* under = nullptr;
-    lv_obj_t* top = nullptr;
-  } digits_;
+  Digits digits_{};
   lv_obj_t* ticks_[90] = {};
   uint8_t tickCount_ = 0;
   uint8_t ticksDone_ = 0xFF;
   lv_obj_t* skip_ = nullptr;
+  // Settings values, by SettingField (brightness uses the boxes).
+  ValueRef values_[6];
+  lv_obj_t* brightBoxes_[7] = {};
   uint16_t lastProgress_ = 0;
   uint32_t lastRemaining_ = 0;
   uint8_t lastMinutesDone_ = 0;

@@ -24,6 +24,7 @@ bool lidClosed = false;
 // re-read every hour so drift stays small.
 int64_t rtcBase = -1;
 uint32_t rtcBaseMs = 0;
+bool rtcValid = false;
 
 core::LocalTime localNow() {
   if (rtcBase < 0 || millis() - rtcBaseMs > 3600u * 1000u) {
@@ -31,6 +32,7 @@ core::LocalTime localNow() {
     if (t >= 0) {
       rtcBase = t;
       rtcBaseMs = millis();
+      rtcValid = true;
     } else if (rtcBase < 0) {
       // Clock never set (no Wi-Fi yet): start at 2026-01-01 10:00 so the
       // timer still works; the welcome / Wi-Fi setup (milestone 5) sets it.
@@ -54,6 +56,15 @@ class DevicePlatform : public app::Platform {
   void clearPending() override { storage.clearPending(); }
   void saveSettings(const core::Settings& s) override { storage.saveSettings(s); }
   void saveMarks(const core::WrapupMarks& m) override { storage.saveMarks(m); }
+  void eraseHistory() override { storage.eraseHistory(); }
+  bool clockValid() override {
+    ::localNow();
+    return rtcValid;
+  }
+  void pruneMonths(int32_t mk) override { storage.pruneMonths(mk); }
+  void startWifiSetup() override {}  // Wi-Fi portal: next commit
+  const char* wifiName() override { return ""; }
+  const char* timeZoneName() override { return ""; }
 };
 
 DevicePlatform platform;
@@ -71,6 +82,14 @@ struct Forward : ui::Actions {
   void onAddToHerbarium() override { theApp->onAddToHerbarium(); }
   void onOpenWrapups() override { theApp->onOpenWrapups(); }
   void onOpenSettings() override { theApp->onOpenSettings(); }
+  void onBackToReady() override { theApp->onBackToReady(); }
+  void onSwipe(int d) override { theApp->onSwipe(d); }
+  void onStep(uint8_t f, int d) override { theApp->onStep(f, d); }
+  void onChimeChange() override { theApp->onChimeChange(); }
+  void onClockFormat(bool h) override { theApp->onClockFormat(h); }
+  void onResetHeld() override { theApp->onResetHeld(); }
+  void onWifiRow() override { theApp->onWifiRow(); }
+  void onTimeZoneRow() override { theApp->onTimeZoneRow(); }
 } forward;
 
 ui::Screens* screens = nullptr;
@@ -140,7 +159,10 @@ void setup() {
   platform.settings = &theApp->settings();
 
   storage.begin();
-  services::LoadReport rep = storage.load(theApp->settings(), theApp->marks(), theApp->history());
+  const core::LocalTime now = localNow();
+  const int32_t nowMonth = rtcValid ? core::monthKey(core::logicalDay(now, theApp->settings().dayEndHour))
+                                    : INT32_MIN;  // settings are not loaded yet: default day end is close enough
+  services::LoadReport rep = storage.load(theApp->settings(), theApp->marks(), theApp->history(), nowMonth);
   if (rep.anyCorrupt) Serial.println("storage: some data could not be read and was kept as a backup");
   if (rep.anyTooNew) Serial.println("storage: data from a newer firmware; history saving is off");
   theApp->begin(rep.hadPending ? &rep.pending : nullptr);

@@ -28,12 +28,12 @@ uint8_t App::plateNoToday() const {
 void App::begin(const core::PendingPlate* lostFocus) {
   rng_.state = p_.random() | 1u;
   settings_.sanitize();
-  if (lostFocus) {
+  if (lostFocus && p_.clockValid()) {
     const core::Plate sketch = core::sketchFromPending(*lostFocus);
     history_.add(sketch, settings_.dailyGoal, settings_.dayEndHour);
     p_.savePlate(history_, sketch, settings_.dayEndHour);
-    p_.clearPending();
   }
+  if (lostFocus) p_.clearPending();
   lastTouchMs_ = p_.millis();
   p_.setBacklight(settings_.brightness);
   backlight_ = settings_.brightness;
@@ -145,7 +145,7 @@ void App::onSkipBreak() { handle(timer_.skipBreak(p_.millis())); }
 void App::onAddToHerbarium() {
   if (!waitingNewSpecies_) return;
   waitingNewSpecies_ = false;
-  handle(timer_.beginBreak(p_.millis(), history_.finishedOn(today())));
+  handle(timer_.beginBreak(p_.millis(), history_.finishedOn(core::logicalDay(plateStart_, settings_.dayEndHour))));
 }
 
 // ------------------------------------------------------------------ events
@@ -156,8 +156,15 @@ void App::finishPlate() {
   p.minutes = timer_.lastFocusMinutes();
   p.species = species_;
   p.finished = 1;
-  const core::AddResult r = history_.add(p, settings_.dailyGoal, settings_.dayEndHour);
-  p_.savePlate(history_, p, settings_.dayEndHour);
+  // The plate's own logical day (a plate started 03:40 and pressed 04:05 belongs to yesterday).
+  const core::DayNum plateDay = core::logicalDay(plateStart_, settings_.dayEndHour);
+  core::AddResult r{};
+  if (p_.clockValid()) {
+    r = history_.add(p, settings_.dailyGoal, settings_.dayEndHour);
+    p_.savePlate(history_, p, settings_.dayEndHour);
+  }
+  // TODO(M5): plates drawn before the clock is set are dropped; keep them flagged
+  // in RAM and re-date them after the first NTP sync instead.
   p_.clearPending();
   if (settings_.chime != core::Chime::Off) p_.play(Sound::Press);
   if (r.newSpecies) {
@@ -169,7 +176,7 @@ void App::finishPlate() {
     screens_.showNewSpecies(m);
     if (settings_.chime != core::Chime::Off) p_.play(Sound::NewSpecies);
   } else {
-    handle(timer_.beginBreak(p_.millis(), history_.finishedOn(today())));
+    handle(timer_.beginBreak(p_.millis(), history_.finishedOn(plateDay)));
   }
 }
 
@@ -179,8 +186,10 @@ void App::abandonPlate() {
   p.minutes = timer_.lastFocusMinutes();
   p.species = species_;
   p.finished = 0;
-  history_.add(p, settings_.dailyGoal, settings_.dayEndHour);
-  p_.savePlate(history_, p, settings_.dayEndHour);
+  if (p_.clockValid()) {
+    history_.add(p, settings_.dailyGoal, settings_.dayEndHour);
+    p_.savePlate(history_, p, settings_.dayEndHour);
+  }
   p_.clearPending();
   showReady();
 }
@@ -191,7 +200,7 @@ void App::handle(Event e) {
       core::PendingPlate pend{};
       pend.start = static_cast<uint32_t>(plateStart_);
       pend.species = species_;
-      p_.savePending(pend);
+      if (p_.clockValid()) p_.savePending(pend);
       showFocus();
       break;
     }
@@ -202,7 +211,7 @@ void App::handle(Event e) {
       pend.start = static_cast<uint32_t>(plateStart_);
       pend.species = species_;
       pend.minutesDone = static_cast<uint8_t>(timer_.elapsedMs(p_.millis()) / 60000u);
-      p_.savePending(pend);
+      if (p_.clockValid()) p_.savePending(pend);
       screens_.showPaused(0);
       break;
     }
@@ -229,6 +238,13 @@ void App::update() {
   const uint32_t sec = now / 1000u;
   if (sec != lastSecond_) {
     lastSecond_ = sec;
+    if (p_.clockValid()) {
+      const core::DayNum d = today();
+      if (d != lastDay_) {
+        lastDay_ = d;
+        p_.pruneMonths(core::monthKey(d));
+      }
+    }
     if (m == Mode::Focus && screens_.kind() == ui::Screens::Kind::Focus) {
       const uint32_t elapsed = timer_.elapsedMs(now);
       screens_.focusTick(timer_.remainingSec(now), timer_.progressPermille(now),
@@ -241,6 +257,8 @@ void App::update() {
       }
     } else if (timer_.isBreak()) {
       screens_.breakTick(timer_.remainingSec(now));
+    } else if (m == Mode::Ready) {
+      maybeAutoWrapup();
     }
   }
   updateScreenPower();

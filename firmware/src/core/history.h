@@ -73,7 +73,10 @@ enum class LoadStatus : uint8_t {
 struct PendingPlate {
   uint32_t start;       // local seconds
   uint8_t species;
-  uint8_t minutesDone;  // updated only at pause, which is also a boundary
+  // Updated only at pause (a session boundary, no per-minute writes). After a resume
+  // and a power loss the sketch is credited the minutes before the pause; fine,
+  // since sketches never count.
+  uint8_t minutesDone;
   uint8_t _pad[2];
 };
 static_assert(sizeof(PendingPlate) == 8, "PendingPlate layout is part of the flash format");

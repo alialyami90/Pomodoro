@@ -7,124 +7,10 @@
 #include "assets/herb_species.h"
 #include "plate_view.h"
 #include "theme.h"
+#include "widgets.h"
 
 namespace ui {
 
-namespace {
-
-struct CbCtx {
-  Actions* a;
-  void (Actions::*fn)();
-};
-
-// Tap handler that calls an Actions member. The context lives as long as the screen.
-void onClicked(lv_event_t* e) {
-  CbCtx* c = static_cast<CbCtx*>(lv_event_get_user_data(e));
-  (c->a->*(c->fn))();
-}
-void freeCtx(lv_event_t* e) { lv_free(lv_event_get_user_data(e)); }
-
-void bindTap(lv_obj_t* obj, Actions& a, void (Actions::*fn)()) {
-  CbCtx* c = static_cast<CbCtx*>(lv_malloc(sizeof(CbCtx)));
-  c->a = &a;
-  c->fn = fn;
-  lv_obj_add_flag(obj, LV_OBJ_FLAG_CLICKABLE);
-  lv_obj_add_event_cb(obj, onClicked, LV_EVENT_CLICKED, c);
-  lv_obj_add_event_cb(obj, freeCtx, LV_EVENT_DELETE, c);
-}
-
-// "end" must be held for 1 s (spec: nothing destructive on a single tap).
-struct HoldCtx {
-  Actions* a;
-  uint32_t pressedAt;
-  bool fired;
-};
-void onHoldEvent(lv_event_t* e) {
-  HoldCtx* c = static_cast<HoldCtx*>(lv_event_get_user_data(e));
-  switch (lv_event_get_code(e)) {
-    case LV_EVENT_PRESSED:
-      c->pressedAt = lv_tick_get();
-      c->fired = false;
-      break;
-    case LV_EVENT_PRESSING:
-      if (!c->fired && lv_tick_elaps(c->pressedAt) >= 1000) {
-        c->fired = true;
-        c->a->onEndHeld();
-      }
-      break;
-    case LV_EVENT_DELETE: lv_free(c); break;
-    default: break;
-  }
-}
-void bindHold(lv_obj_t* obj, Actions& a) {
-  HoldCtx* c = static_cast<HoldCtx*>(lv_malloc(sizeof(HoldCtx)));
-  c->a = &a;
-  c->pressedAt = 0;
-  c->fired = false;
-  lv_obj_add_event_cb(obj, onHoldEvent, LV_EVENT_ALL, c);
-}
-
-// An invisible hit area at least 44x36 around a small header label.
-lv_obj_t* hitArea(lv_obj_t* parent, lv_obj_t* around) {
-  lv_obj_update_layout(around);
-  const int w = lv_obj_get_width(around) < 44 ? 44 : lv_obj_get_width(around) + 8;
-  lv_obj_t* h = lv_obj_create(parent);
-  lv_obj_remove_style_all(h);
-  lv_obj_set_size(h, w, 36);
-  lv_obj_set_pos(h, lv_obj_get_x(around) - 4, 0);
-  return h;
-}
-
-// Dashed rectangle from four lines (LVGL dashes only work straight across/down).
-void dashedRect(lv_obj_t* parent, int x, int y, int w, int h, lv_color_t c) {
-  static lv_point_precise_t pts[4][2];
-  static bool init = false;
-  (void)init;
-  for (int i = 0; i < 4; ++i) {
-    lv_obj_t* l = lv_line_create(parent);
-    lv_point_precise_t* p = static_cast<lv_point_precise_t*>(lv_malloc(sizeof(lv_point_precise_t) * 2));
-    switch (i) {
-      case 0: p[0] = {0, 0}, p[1] = {static_cast<lv_value_precise_t>(w - 1), 0}; lv_obj_set_pos(l, x, y); break;
-      case 1: p[0] = {0, 0}, p[1] = {static_cast<lv_value_precise_t>(w - 1), 0}; lv_obj_set_pos(l, x, y + h - 1); break;
-      case 2: p[0] = {0, 0}, p[1] = {0, static_cast<lv_value_precise_t>(h - 1)}; lv_obj_set_pos(l, x, y); break;
-      default: p[0] = {0, 0}, p[1] = {0, static_cast<lv_value_precise_t>(h - 1)}; lv_obj_set_pos(l, x + w - 1, y); break;
-    }
-    lv_line_set_points(l, p, 2);
-    lv_obj_set_style_line_color(l, c, 0);
-    lv_obj_set_style_line_width(l, 1, 0);
-    lv_obj_set_style_line_dash_width(l, 4, 0);
-    lv_obj_set_style_line_dash_gap(l, 3, 0);
-    lv_obj_add_event_cb(l, [](lv_event_t* e) { lv_free(lv_event_get_user_data(e)); }, LV_EVENT_DELETE, p);
-  }
-  (void)pts;
-}
-
-lv_obj_t* box(lv_obj_t* parent, int x, int y, int w, int h) {
-  lv_obj_t* b = lv_obj_create(parent);
-  lv_obj_remove_style_all(b);
-  lv_obj_set_pos(b, x, y);
-  lv_obj_set_size(b, w, h);
-  lv_obj_remove_flag(b, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_remove_flag(b, LV_OBJ_FLAG_CLICKABLE);
-  return b;
-}
-
-const char* numberWord(int n) {
-  static const char* w[] = {"Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
-                            "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen",
-                            "Eighteen", "Nineteen", "Twenty"};
-  return (n >= 0 && n <= 20) ? w[n] : nullptr;
-}
-
-// A stepper-free text block with wrapping.
-lv_obj_t* para(lv_obj_t* parent, const lv_font_t* f, lv_color_t c, int x, int y, int w, const char* text) {
-  lv_obj_t* l = label(parent, f, c, x, y, text);
-  lv_obj_set_width(l, w);
-  lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
-  return l;
-}
-
-}  // namespace
 
 Screens::Screens(Actions& a) : actions_(a) {}
 
@@ -137,6 +23,8 @@ lv_obj_t* Screens::begin(lv_color_t ground, Kind k) {
   plate_ = nullptr;
   skip_ = nullptr;
   digits_ = {};
+  for (ValueRef& v : values_) v = {};
+  for (lv_obj_t*& b : brightBoxes_) b = nullptr;
   tickCount_ = 0;
   ticksDone_ = 0xFF;
   lv_obj_t* old = screen_;
@@ -180,7 +68,7 @@ void Screens::showReady(const ReadyModel& m) {
   lv_obj_update_layout(pl);
   lv_obj_set_x(pl, 12 + (118 - lv_obj_get_width(pl)) / 2);
 
-  para(s, F.italic24, blue(), 142, 42, 166, "What will grow next?");
+  para(s, F.italic24, blue(), 142, 42, 178, "What will grow\nnext?");
   char sub[40];
   snprintf(sub, sizeof(sub), "%u min focus, then %u off.", m.focusMin, m.shortMin);
   label(s, F.mono10, blue(), 142, 100, sub);
@@ -248,7 +136,9 @@ void Screens::buildFocusBody(lv_obj_t* s, const FocusModel& m, bool paused, bool
   if (paused) {
     label(s, F.italic18, blue(), 148, 38, "Ink drying\xE2\x80\xA6");
   } else {
-    label(s, F.italic18, blue(), 148, 38, sp.latin);
+    lv_obj_t* title = label(s, F.italic18, blue(), 148, 38, sp.latin);
+    lv_obj_set_width(title, 160);
+    lv_label_set_long_mode(title, LV_LABEL_LONG_DOT);
     char line[48];
     char common[32];
     snprintf(common, sizeof(common), "%s", sp.common);
@@ -258,13 +148,8 @@ void Screens::buildFocusBody(lv_obj_t* s, const FocusModel& m, bool paused, bool
     label(s, F.mono10, blue(), 148, 60, line);
   }
 
-  Digits d = digits(s, F.digits60, blue(), orange(), 148, 73, -2);
-  digits_.under = d.under;
-  digits_.top = d.top;
-  if (paused) {
-    lv_obj_set_style_opa(d.under, 115, 0);
-    lv_obj_set_style_opa(d.top, 115, 0);
-  }
+  digits_ = digits(s, F.digits60, 60, blue(), orange(), 148, 79.9f, -2);
+  if (paused) setDigitsOpa(digits_, 115);
 
   // Scale bar: one tick per focus minute, a taller one every 5.
   tickCount_ = m.focusMin > 90 ? 90 : m.focusMin;
@@ -282,7 +167,7 @@ void Screens::buildFocusBody(lv_obj_t* s, const FocusModel& m, bool paused, bool
     lv_obj_t* res = pill(s, 148, 178, 78, "resume", blue(), paper(), true);
     bindTap(res, actions_, &Actions::onResume);
     lv_obj_t* end = pill(s, 232, 178, 56, "end", blue(), paper(), false);
-    bindHold(end, actions_);
+    bindHold(end, actions_, &Actions::onEndHeld, 1000);
   } else {
     lv_obj_t* pause = pill(s, 148, 178, 70, "pause", blue(), paper(), true);
     bindTap(pause, actions_, &Actions::onPause);
@@ -322,7 +207,7 @@ void Screens::focusTick(uint32_t remainingSec, uint16_t progressPermille, uint8_
   if (digits_.top) {
     char t[8];
     formatMinSec(t, sizeof(t), remainingSec);
-    setDigits(Digits{digits_.under, digits_.top}, t);
+    setDigits(digits_, t);
   }
   setTicks(minutesDone);
   if (plate_ && progressPermille != lastProgress_) plate_->setProgress(progressPermille, kind_ == Kind::Focus);
@@ -339,7 +224,7 @@ void Screens::showPaused(uint8_t minutesAgo) {
   buildFocusBody(s, focus_, true, false, 0);
   char t[8];
   formatMinSec(t, sizeof(t), lastRemaining_);
-  setDigits(Digits{digits_.under, digits_.top}, t);
+  setDigits(digits_, t);
   setTicks(lastMinutesDone_);
   // Paused minutes are shown under the title.
   char ago[32];
@@ -403,10 +288,8 @@ void Screens::showBreak(const BreakModel& m) {
     if (w) snprintf(msg, sizeof(msg), "%s minute%s off the page. Look out a window.", w, m.minutes == 1 ? "" : "s");
     else snprintf(msg, sizeof(msg), "%u minutes off the page. Look out a window.", m.minutes);
     para(s, F.body14, paper(), 154, 58, 154, msg);
-    Digits d = digits(s, F.digits40, paper(), orange(), 154, 118, -1);
-    digits_.under = d.under;
-    digits_.top = d.top;
-    setDigits(d, t);
+    digits_ = digits(s, F.digits40, 40, paper(), orange(), 154, 122.7f, -1);
+    setDigits(digits_, t);
     lv_obj_t* skip = pill(s, 154, 194, 121, "skip break \xE2\x86\x92", paper(), blue(), false);
     bindTap(skip, actions_, &Actions::onSkipBreak);
     return;
@@ -414,14 +297,10 @@ void Screens::showBreak(const BreakModel& m) {
 
   lv_obj_t* s = begin(orange(), Kind::Break);
   label(s, F.title34, overprint(), 12, 10, "Long break.");
-  Digits d = digits(s, F.digits34, overprint(), paper(), 0, 6, -1);
-  digits_.under = d.under;
-  digits_.top = d.top;
-  setDigits(d, t);
-  lv_obj_update_layout(d.top);
-  const int dx = kW - kMarginX - lv_obj_get_width(d.top) - 3;
-  lv_obj_set_x(d.top, dx);
-  lv_obj_set_x(d.under, dx + 3);
+  digits_ = digits(s, F.digits34, 34, overprint(), paper(), 0, 10.0f, -1);
+  setDigits(digits_, t);
+  lv_obj_update_layout(digits_.box);
+  lv_obj_set_x(digits_.box, kW - kMarginX - lv_obj_get_width(digits_.top) - 3);
   const char* w = numberWord(m.folioCount);
   char msg[64];
   snprintf(msg, sizeof(msg), "%s plate%s bound into a folio. Go for a walk.", w ? w : "Your",
@@ -451,11 +330,18 @@ void Screens::breakTick(uint32_t remainingSec) {
   if (kind_ != Kind::Break || !digits_.top) return;
   char t[8];
   formatMinSec(t, sizeof(t), remainingSec);
-  setDigits(Digits{digits_.under, digits_.top}, t);
+  setDigits(digits_, t);
   // Last 10 seconds: digits pulse once a second.
   if (remainingSec > 0 && remainingSec <= 10) {
-    lv_obj_set_style_opa(digits_.top, LV_OPA_60, 0);
-    lv_obj_fade_in(digits_.top, 400, 0);
+    lv_anim_t a;
+    lv_anim_init(&a);
+    lv_anim_set_var(&a, digits_.box);
+    lv_anim_set_values(&a, LV_OPA_60, LV_OPA_COVER);
+    lv_anim_set_duration(&a, 400);
+    lv_anim_set_exec_cb(&a, [](void* o, int32_t v) {
+      lv_obj_set_style_opa_layered(static_cast<lv_obj_t*>(o), static_cast<lv_opa_t>(v), 0);
+    });
+    lv_anim_start(&a);
   }
 }
 
@@ -490,13 +376,18 @@ void Screens::showNewSpecies(const NewSpeciesModel& m) {
   lv_anim_start(&a);
 
   const herb_species_t& sp = herb_species[m.species < HERB_SPECIES_COUNT ? m.species : 0];
-  label(s, F.title22, blue(), 148, 38, sp.latin);
+  // Long Latin names wrap to two lines inside the 160 px column; the lines below follow.
+  lv_obj_t* title = label(s, F.title22, blue(), 148, 38, sp.latin);
+  lv_obj_set_width(title, 160);
+  lv_label_set_long_mode(title, LV_LABEL_LONG_WRAP);
+  lv_obj_update_layout(title);
+  const int dy = lv_obj_get_height(title) - F.title22->line_height;
   char common[48];
   snprintf(common, sizeof(common), "%s", sp.common);
   for (char* p = common; *p; ++p)
     if (*p >= 'a' && *p <= 'z') *p = static_cast<char>(*p - 32);
   if (m.species == HERB_NEPETA) snprintf(common, sizeof(common), "CATNIP \xC2\xB7 THE RARE ONE");
-  label(s, F.mono10, blue(), 148, 65, common);
+  label(s, F.mono10, blue(), 148, 65 + dy, common);
   static const char* kWhere[HERB_SPECIES_COUNT] = {
       "The first flower of focus. It grows wherever you sit still.",
       "Unrolls one leaflet at a time, like a long afternoon.",
@@ -508,7 +399,7 @@ void Screens::showNewSpecies(const NewSpeciesModel& m) {
       "Found after 100 plates. Soft as a cat's tail.",
       "Found on a 7-day streak. Every cat you know will approve.",
   };
-  para(s, F.body13, blue(), 148, 86, 160, kWhere[m.species < HERB_SPECIES_COUNT ? m.species : 0]);
+  para(s, F.body13, blue(), 148, 86 + dy, 160, kWhere[m.species < HERB_SPECIES_COUNT ? m.species : 0]);
   lv_obj_t* add = pill(s, 148, 174, 160, "add to herbarium", blue(), paper(), true);
   lv_obj_set_height(add, 40);
   lv_obj_set_style_radius(add, 20, 0);

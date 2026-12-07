@@ -54,15 +54,22 @@ Header header(lv_obj_t* parent, const char* left, const char* right, lv_color_t 
 lv_obj_t* pill(lv_obj_t* parent, int x, int y, int w, const char* text, lv_color_t ink, lv_color_t ground,
                bool filled);
 // Timer digits as two copies: an orange copy 3 px right and 2 px down, ink on top
-// (layout.json: the "off-register" print). Returns the top label; the orange copy
-// is kept in the user data of the top label.
+// (layout.json: the "off-register" print). Both labels live in one transparent
+// container, so fading `box` (setDigitsOpa) fades the print as one layer instead of
+// letting the faded inks mix where they overlap.
 struct Digits {
-  lv_obj_t* under;
-  lv_obj_t* top;
+  lv_obj_t* box = nullptr;
+  lv_obj_t* under = nullptr;
+  lv_obj_t* top = nullptr;
 };
-Digits digits(lv_obj_t* parent, const lv_font_t* f, lv_color_t top, lv_color_t under, int x, int y,
-              int letterSpace);
+// cssY is the top of the mockup's line-height:1 box and px the font size, so the
+// baseline lands where the browser put it (Fraunces baseline = 0.86 em).
+Digits digits(lv_obj_t* parent, const lv_font_t* f, int px, lv_color_t top, lv_color_t under, int x,
+              float cssY, int letterSpace);
 void setDigits(const Digits& d, const char* text);
+void setDigitsOpa(const Digits& d, lv_opa_t opa);
+// LVGL y for a Fraunces label so its baseline matches a CSS line-height:1 box at cssY.
+int frauncesY(const lv_font_t* f, int px, float cssY);
 // Instant "ink press" feedback: pressed controls darken to overprint for 120 ms.
 void addPressFeedback(lv_obj_t* obj);
 

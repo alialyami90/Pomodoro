@@ -1,0 +1,323 @@
+// Wrap-up pages and settings: building their models from History and Settings,
+// and the taps and swipes on them.
+#include <limits.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "app.h"
+
+namespace app {
+
+using core::Mode;
+
+namespace {
+
+const char* kDayShort[] = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
+const char* kDayLong[] = {"SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"};
+const char* kMonShort[] = {"JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"};
+const char* kMonLong[] = {"JANUARY", "FEBRUARY", "MARCH",     "APRIL",   "MAY",      "JUNE",
+                          "JULY",    "AUGUST",   "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"};
+const char kLetters[] = "SMTWTFS";
+
+int popcount16(uint16_t v) {
+  int n = 0;
+  for (; v; v &= static_cast<uint16_t>(v - 1)) ++n;
+  return n;
+}
+
+}  // namespace
+
+// ------------------------------------------------------------------ wrap-ups
+
+void App::onOpenWrapups() {
+  // From the date on Ready: the current day, week, month and year.
+  const core::LocalTime now = p_.localNow();
+  const core::DayNum d = today();
+  core::WrapupTargets t;
+  t.day = d;
+  t.week = core::weekStartOf(d, settings_.weekStart);
+  t.month = core::monthKey(d);
+  t.year = core::civilFromDays(d).year;
+  (void)now;
+  openWrapups(t, ui::kPageDay);
+}
+
+void App::openWrapups(const core::WrapupTargets& t, uint8_t page) {
+  wrapTargets_ = t;
+  wrapPage_ = page;
+  showWrapupPage();
+}
+
+void App::showWrapupPage() {
+  static ui::WrapupModel m;  // about 300 bytes; static keeps it off the loop task stack
+  memset(&m, 0, sizeof(m));
+  buildWrapup(m);
+  screens_.showWrapup(wrapPage_, m);
+  markPageSeen(wrapPage_);
+  if (settings_.chime == core::Chime::Full) p_.play(Sound::Page);
+}
+
+void App::markPageSeen(uint8_t page) {
+  // A page counts as seen when it is on screen for the period it shows.
+  const core::LocalTime now = p_.localNow();
+  const core::WrapupTargets cur = core::wrapupTargets(now, settings_, history_);
+  core::WrapupMarks before = marks_;
+  switch (page) {
+    case ui::kPageDay:
+      if (wrapTargets_.day >= cur.day && wrapTargets_.day > marks_.day) marks_.day = cur.day;
+      break;
+    case ui::kPageWeek:
+      if (wrapTargets_.week >= cur.week && wrapTargets_.week > marks_.week) marks_.week = cur.week;
+      break;
+    case ui::kPageMonth:
+      if (wrapTargets_.month >= cur.month && wrapTargets_.month > marks_.month) marks_.month = cur.month;
+      break;
+    case ui::kPageYear:
+      if (wrapTargets_.year >= cur.year && wrapTargets_.year > marks_.year) marks_.year = cur.year;
+      break;
+    default:
+      break;
+  }
+  if (memcmp(&before, &marks_, sizeof(marks_)) != 0) p_.saveMarks(marks_);
+}
+
+void App::maybeAutoWrapup() {
+  // Only on Ready, never during focus or a break; the biggest due one first.
+  if (timer_.mode() != Mode::Ready || screens_.kind() != ui::Screens::Kind::Ready || lidClosed_) return;
+  const uint8_t due = core::dueWrapups(p_.localNow(), settings_, history_, marks_);
+  autoShown_ &= due;  // forget the ones that were seen
+  // Once tapped away, the rest sit behind the date (orange dot) instead of popping up again.
+  if (!(due & static_cast<uint8_t>(~autoShown_))) return;
+  autoShown_ |= due;
+  const core::WrapupTargets t = core::wrapupTargets(p_.localNow(), settings_, history_);
+  for (int w = static_cast<int>(core::Wrapup::Year); w >= 0; --w) {
+    if (due & (1u << w)) {
+      // Wrapup enum order matches the first four pages.
+      openWrapups(t, static_cast<uint8_t>(w));
+      return;
+    }
+  }
+}
+
+void App::buildWrapup(ui::WrapupModel& m) const {
+  const int deh = settings_.dayEndHour;
+  m.goal = settings_.dailyGoal;
+
+  // ---- Day
+  {
+    const core::DayNum d = wrapTargets_.day;
+    const core::Date c = core::civilFromDays(d);
+    snprintf(m.dayTitle, sizeof(m.dayTitle), "HERBARIUM \xC2\xB7 %s %d %s", kDayShort[core::weekday(d)], c.day,
+             kMonShort[c.month - 1]);
+    const core::DaySummary s = history_.day(d);
+    m.dayCount = s.plates;
+    if (s.goal) m.goal = s.goal;
+    m.sketches = s.sketches;
+    m.dayMinutes = s.minutes;
+    m.streak = history_.currentStreak(d);
+    core::Plate plates[64];
+    const size_t n = history_.platesOn(d, deh, plates, 64);
+    uint16_t seen = 0;
+    for (size_t i = 0; i < n; ++i) {
+      if (plates[i].finished) seen |= static_cast<uint16_t>(1u << plates[i].species);
+      if (m.cellCount < 8) {
+        ui::WrapupModel::Cell& cell = m.cells[m.cellCount++];
+        cell.species = plates[i].species;
+        cell.finished = plates[i].finished != 0;
+        const core::LocalTime t = plates[i].start;
+        int h = core::hourOf(t);
+        const int mi = static_cast<int>(core::floorDiv(t, 60) % 60 + 60) % 60;
+        if (!settings_.clock24h) {
+          h %= 12;
+          if (h == 0) h = 12;
+        }
+        snprintf(cell.time, sizeof(cell.time), "%d:%02d", h, mi);
+      } else {
+        ++m.more;
+      }
+    }
+    m.daySpecies = static_cast<uint8_t>(popcount16(seen));
+  }
+
+  // ---- Week
+  {
+    const core::DayNum w0 = wrapTargets_.week;
+    const core::Date a = core::civilFromDays(w0), b = core::civilFromDays(w0 + 6);
+    snprintf(m.weekTitle, sizeof(m.weekTitle), "FOLIO \xC2\xB7 %s %d \xE2\x80\x93 %s %d", kMonShort[a.month - 1], a.day,
+             kMonShort[b.month - 1], b.day);
+    for (int i = 0; i < 7; ++i) {
+      const core::DaySummary s = history_.day(w0 + i);
+      m.weekCounts[i] = s.plates;
+      m.weekGoal[i] = s.goalMet();
+      m.weekLetters[i] = kLetters[(settings_.weekStart + i) % 7];
+      m.weekdayLetters[i] = m.weekLetters[i];
+    }
+    const core::RangeStats r = history_.range(w0, w0 + 6, deh);
+    m.weekPlates = r.plates;
+    m.weekMinutes = r.minutes;
+    if (r.bestCount > 0) snprintf(m.weekBest, sizeof(m.weekBest), "%s", kDayLong[core::weekday(r.bestDay)]);
+  }
+
+  // ---- Month
+  {
+    const int32_t key = wrapTargets_.month;
+    const core::DayNum first = core::monthFirstDay(key), last = core::monthLastDay(key);
+    m.monthDays = static_cast<uint8_t>(last - first + 1);
+    m.monthFirstCol = static_cast<uint8_t>((core::weekday(first) - settings_.weekStart + 7) % 7);
+    for (int i = 0; i < m.monthDays && i < 31; ++i) m.monthCounts[i] = history_.day(first + i).plates;
+    const core::RangeStats r = history_.range(first, last, deh);
+    m.monthPlates = r.plates;
+    m.monthMinutes = r.minutes;
+    m.monthNewSpecies = static_cast<uint8_t>(popcount16(r.newSpeciesMask));
+    const int mon = static_cast<int>(((key % 12) + 12) % 12);
+    snprintf(m.monthTitle, sizeof(m.monthTitle), "FLORA \xC2\xB7 %s \xC2\xB7 %u OF %u", kMonLong[mon], r.activeDays,
+             m.monthDays);
+    const core::RangeStats prev = history_.range(core::monthFirstDay(key - 1), core::monthLastDay(key - 1), deh);
+    m.monthPctVsPrev = INT16_MIN;
+    if (prev.plates > 0) {
+      const long pct = (static_cast<long>(r.plates) - static_cast<long>(prev.plates)) * 100 / static_cast<long>(prev.plates);
+      m.monthPctVsPrev = static_cast<int16_t>(pct > 999 ? 999 : pct);
+    }
+    snprintf(m.prevMonthShort, sizeof(m.prevMonthShort), "%s", kMonShort[(mon + 11) % 12]);
+  }
+
+  // ---- Year
+  {
+    m.year = static_cast<int16_t>(wrapTargets_.year);
+    const core::YearTotal* y = history_.year(m.year);
+    m.yearMostDrawn = 0xFF;
+    if (y) {
+      m.yearPlates = y->plates;
+      m.yearMinutes = y->minutes;
+      m.yearLongestStreak = y->longestStreak;
+      m.yearMostDrawn = history_.mostDrawn(m.year);
+    }
+    for (int i = 0; i < 12; ++i) {
+      const int32_t key = m.year * 12 + i;
+      m.yearMonths[i] = static_cast<uint16_t>(history_.range(core::monthFirstDay(key), core::monthLastDay(key), deh).plates);
+    }
+  }
+
+  m.foundMask = history_.foundMask();
+}
+
+void App::onSwipe(int dir) {
+  const ui::Screens::Kind k = screens_.kind();
+  if (k == ui::Screens::Kind::Wrapup) {
+    const int next = wrapPage_ + (dir > 0 ? 1 : -1);
+    if (next < 0 || next >= ui::kPageCount) return;
+    wrapPage_ = static_cast<uint8_t>(next);
+    showWrapupPage();
+  } else if (k == ui::Screens::Kind::Settings) {
+    const int next = settingsPage_ + (dir > 0 ? 1 : -1);
+    if (next < 0 || next > 1) return;
+    settingsPage_ = static_cast<uint8_t>(next);
+    showSettingsPage();
+  }
+}
+
+void App::onBackToReady() {
+  if (screens_.kind() == ui::Screens::Kind::Settings) leaveSettings();
+  showReady();
+}
+
+// ------------------------------------------------------------------ settings
+
+void App::onOpenSettings() {
+  settingsPage_ = 0;
+  settingsDirty_ = false;
+  showSettingsPage();
+}
+
+ui::SettingsModel App::settingsModel() {
+  ui::SettingsModel m{};
+  m.focusMin = settings_.focusMin;
+  m.shortMin = settings_.shortMin;
+  m.longMin = settings_.longMin;
+  m.longEvery = settings_.longEvery;
+  m.goal = settings_.dailyGoal;
+  m.brightness = settings_.brightness;
+  m.chime = static_cast<uint8_t>(settings_.chime);
+  m.clock24h = settings_.clock24h;
+  snprintf(m.wifi, sizeof(m.wifi), "%s", p_.wifiName());
+  snprintf(m.timeZone, sizeof(m.timeZone), "%s", p_.timeZoneName());
+  return m;
+}
+
+void App::showSettingsPage() { screens_.showSettings(settingsPage_, settingsModel()); }
+
+void App::leaveSettings() {
+  // One flash write per visit, not one per stepper press.
+  if (settingsDirty_) {
+    settings_.sanitize();
+    p_.saveSettings(settings_);
+    settingsDirty_ = false;
+  }
+}
+
+void App::onStep(uint8_t field, int dir) {
+  switch (field) {
+    case ui::kFieldFocus:
+      settings_.focusMin = static_cast<uint8_t>(core::stepValue(core::kFocusRange, settings_.focusMin, dir));
+      break;
+    case ui::kFieldShort:
+      settings_.shortMin = static_cast<uint8_t>(core::stepValue(core::kShortRange, settings_.shortMin, dir));
+      break;
+    case ui::kFieldLong:
+      settings_.longMin = static_cast<uint8_t>(core::stepValue(core::kLongRange, settings_.longMin, dir));
+      break;
+    case ui::kFieldLongEvery:
+      settings_.longEvery = static_cast<uint8_t>(core::stepValue(core::kLongEveryRange, settings_.longEvery, dir));
+      break;
+    case ui::kFieldGoal:
+      settings_.dailyGoal = static_cast<uint8_t>(core::stepValue(core::kGoalRange, settings_.dailyGoal, dir));
+      break;
+    case ui::kFieldBrightness:
+      settings_.brightness = static_cast<uint8_t>(core::stepValue(core::kBrightnessRange, settings_.brightness, dir));
+      backlight_ = settings_.brightness;
+      p_.setBacklight(backlight_);
+      break;
+    default:
+      return;
+  }
+  settingsDirty_ = true;
+  screens_.refreshSettings(settingsModel());
+}
+
+void App::onChimeChange() {
+  // soft -> full -> off -> soft; play the new one so it can be heard.
+  switch (settings_.chime) {
+    case core::Chime::Soft: settings_.chime = core::Chime::Full; break;
+    case core::Chime::Full: settings_.chime = core::Chime::Off; break;
+    default: settings_.chime = core::Chime::Soft; break;
+  }
+  settingsDirty_ = true;
+  if (settings_.chime != core::Chime::Off) p_.play(Sound::Bell);
+  showSettingsPage();
+}
+
+void App::onClockFormat(bool h24) {
+  if (settings_.clock24h == h24) return;
+  settings_.clock24h = h24;
+  settingsDirty_ = true;
+  showSettingsPage();
+}
+
+void App::onResetHeld() {
+  history_.clear();
+  marks_ = core::WrapupMarks{};
+  p_.eraseHistory();
+  leaveSettings();
+  showReady();
+}
+
+void App::onWifiRow() {
+  leaveSettings();
+  p_.startWifiSetup();
+  screens_.showWelcome("herbarium-setup");
+}
+
+// The setup page reads the phone's time zone, so both rows open it.
+void App::onTimeZoneRow() { onWifiRow(); }
+
+}  // namespace app

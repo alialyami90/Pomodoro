@@ -101,17 +101,33 @@ lv_obj_t* pill(lv_obj_t* parent, int x, int y, int w, const char* text, lv_color
   return b;
 }
 
-Digits digits(lv_obj_t* parent, const lv_font_t* f, lv_color_t top, lv_color_t under, int x, int y,
-              int letterSpace) {
+int frauncesY(const lv_font_t* f, int px, float cssY) {
+  const float baseline = cssY + 0.86f * static_cast<float>(px);
+  return static_cast<int>(baseline + 0.5f) - (f->line_height - f->base_line);
+}
+
+Digits digits(lv_obj_t* parent, const lv_font_t* f, int px, lv_color_t top, lv_color_t under, int x,
+              float cssY, int letterSpace) {
   Digits d;
-  d.under = label(parent, f, under, x + 3, y + 2, "00:00", letterSpace);
-  d.top = label(parent, f, top, x, y, "00:00", letterSpace);
+  d.box = lv_obj_create(parent);
+  lv_obj_remove_style_all(d.box);
+  lv_obj_remove_flag(d.box, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_remove_flag(d.box, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_size(d.box, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+  lv_obj_set_pos(d.box, x, frauncesY(f, px, cssY));
+  d.under = label(d.box, f, under, 3, 2, "00:00", letterSpace);
+  d.top = label(d.box, f, top, 0, 0, "00:00", letterSpace);
   return d;
 }
 
 void setDigits(const Digits& d, const char* text) {
   lv_label_set_text(d.under, text);
   lv_label_set_text(d.top, text);
+}
+
+void setDigitsOpa(const Digits& d, lv_opa_t opa) {
+  // opa_layered renders the container into one layer first, then blends it once.
+  lv_obj_set_style_opa_layered(d.box, opa, 0);
 }
 
 void formatMinSec(char* out, size_t cap, uint32_t seconds) {
