@@ -1,0 +1,779 @@
+"""Flora of Focus: parametric enclosure for the Pomodoro desk timer.
+
+A small cloth-bound field album, bound along its top (long) edge, that opens
+like a laptop. The Waveshare ESP32-S3-Touch-LCD-2.8 sits landscape in the lid.
+
+Coordinate system (book CLOSED, lying on a desk):
+    X  along the spine (left to right as you face the front edge)
+    Y  from the front edge (Y=0, nearest you) back to the spine
+    Z  up. Z=0 is the underside of the back cover board (P2).
+The hinge axis runs along X at (Y = p.depth, Z = seam).
+Opening the lid is a rotation of -angle about +X through the axis.
+
+Every dimension lives in `Params`. Values marked MEASURE are best guesses until
+the real board / battery are measured; change them and rebuild.
+
+Parts
+    P1  base shell        cream  tray, open underneath, prints top face down
+    P2  back cover board  blue   underside of the book, screws to P1 from below
+    P3  lid frame         cream  frame around the board, prints seam face down
+    P4  front cover board blue+  cover art relief, glued to P3/P8 on pins
+    P5  lower spine       blue   base half of the hinge + rear foot, prints on end
+    P6  plate bezel       cream  frames the screen, the lid's service panel
+    P7  contents inlay    cream  contents page (or a printed card) over the speaker
+    P8  upper spine       blue   lid half of the hinge, prints on end
+    P9  pin caps (x2)     orange press-in caps that keep the hinge pins in
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+import cadquery as cq
+
+
+# --------------------------------------------------------------------------- #
+# Parameters
+# --------------------------------------------------------------------------- #
+@dataclass
+class Params:
+    # ---- overall book ----
+    width: float = 130.0          # cover width along the spine (X)
+    depth: float = 100.0          # front edge of cover to hinge axis (Y)
+    min_half_t: float = 13.0      # minimum thickness of each half (cover board + shell)
+    cover_t: float = 2.6          # cover board thickness (P2, P4)
+    overhang: float = 2.0         # cover boards overhang the page block (front, sides)
+    wall: float = 1.6             # shell walls (4 perimeters at 0.4 mm)
+    joint_y: float = 88.0         # where the shells (P1/P3) meet the spine parts (P5/P8)
+    groove_w: float = 2.0         # joint groove between front cover and upper spine
+    cover_end_y: float = 96.0     # rear edge of front cover P4
+
+    # ---- hinge ----
+    stop_angle: float = 105.0     # lid hard stop (deg). Base rear face is sloped (stop-90) deg
+    stop_clear: float = 0.2       # gap between lid rear face and base slope at the stop
+    spine_inner_clear: float = 0.4  # radial gap between the lid's round edge and P5
+    spine_outer_r: float = 16.0   # P5 outer radius about the axis (closed depth = depth + this)
+    spine_foot_back: float = 16.0 # flat rear foot reaches this far behind the axis (Y)
+    spine_corner_r: float = 3.0   # rounding of the foot's rear bottom corner
+    knuckle_r: float = 5.0        # end-knuckle radius around the pin
+    knuckle_clear: float = 0.4    # radial / axial clearance around knuckles
+    base_knuckle_len: float = 14.0  # P5 end knuckles, from the cover edge inward
+    lid_knuckle_len: float = 20.0   # P8 knuckles next to them (the pin ends inside these)
+    pin_d: float = 3.0            # steel pin diameter
+    pin_len: float = 30.0
+    pin_hole_base: float = 3.15   # slip fit in P5 (pin is held by the P9 cap)
+    pin_hole_lid: float = 3.3     # running fit in P8
+    cap_d: float = 6.0            # P9 cap diameter (counterbore in P5 end face)
+    cap_t: float = 1.6            # cap head depth (sits flush)
+    cap_peg_d: float = 3.0        # cap peg, press into the pin hole
+    cap_peg_l: float = 2.0
+    wire_bore_d: float = 7.0      # hollow middle of the hinge (MX1.25 plug ~5 x 3.5 passes)
+    wire_slot_w: float = 7.0      # radial exits into lid and base
+    wire_x: tuple = (52.0, 78.0)  # X range of the hollow wire passage
+
+    # ---- board (Waveshare ESP32-S3-Touch-LCD-2.8, landscape) ----
+    board_w: float = 73.06        # outline, Waveshare wiki
+    board_h: float = 50.54
+    board_stack: float = 8.0      # MEASURE: front of glass to tallest part on the back
+    board_clear: float = 0.3      # gap around board outline
+    board_foam: float = 0.5       # minimum foam pad between board back and P4
+    screen_active: tuple = (57.6, 43.2)
+    screen_window_clear: float = 0.3
+    screen_offset: tuple = (0.0, 0.0)  # MEASURE: active-area centre minus board centre (X, Y)
+    screen_above_centre: float = 4.0   # screen sits this far toward the lid's top edge
+    board_mount_holes: list = field(default_factory=list)  # MEASURE: [(x, y)] from board centre; empty = clamp only
+
+    # ---- ports on the board edge (MEASURE) ----
+    usb_side: int = +1            # +1 = port on the +X edge, -1 = -X edge
+    usb_y: float = 0.0            # port centre along the edge, from board centre (lid Y)
+    usb_z: float = 7.7            # port centre above the front of the glass
+    usb_tunnel: tuple = (13.0, 7.0)  # opening for a slim USB-C plug (W x H)
+    button_holes: list = field(default_factory=lambda: [(-12.0, 7.7), (12.0, 7.7)])  # (y, z) like usb
+    button_hole_d: float = 1.8    # pin-press holes for BOOT / RESET / PWR
+
+    # ---- bezel P6 ----
+    bezel_t: float = 1.2          # = window lip depth (spec: <= 1.2)
+    bezel_size: tuple = (100.0, 74.0)
+    bezel_ledge: float = 1.5      # P3 ledge the bezel rests on
+    bezel_screw_x: tuple = (-30.0, 30.0)  # two M2 screws on the hinge-side edge (from centre)
+    bezel_rule_off: float = 2.0   # engraved rule around the window
+    bezel_rule_w: float = 0.6
+    engrave: float = 0.4
+    bezel_title: str = "FLORA OF FOCUS"
+    bezel_caption: str = "Drawn from life, one quiet hour at a time"
+    snap_w: float = 8.0
+    snap_h: float = 3.0
+    snap_t: float = 1.2
+    snap_bump: float = 0.5
+
+    # ---- base contents ----
+    ballast: tuple = (104.0, 30.0, 8.0)   # steel flat bar 30 x 8, cut to 104 (~196 g); fits between the corner bosses
+    ballast_y0: float = 5.0
+    battery: tuple = (60.0, 50.0, 6.5)    # MEASURE: LiPo, X x Y x Z (max 6.5 thick)
+    battery_pos: tuple = (14.0, 35.5)     # min corner (X, Y)
+    speaker: tuple = (30.0, 20.0, 4.5)    # 2030 speaker
+    speaker_pos: tuple = (86.0, 45.0)
+    speaker_hole_d: float = 1.5
+    speaker_slots: int = 3
+    speaker_slot: tuple = (12.0, 1.5)     # side page-edge slots (Y length x Z height)
+    inlay_rect: tuple = (14.0, 116.0, 12.0, 80.0)  # x0, x1, y0, y1 of the contents recess
+    inlay_t: float = 0.6
+
+    # ---- magnets and sensor ----
+    magnet: tuple = (6.0, 2.0)            # disc d x t
+    magnet_clear: float = 0.15
+    magnet_xy: list = field(default_factory=lambda: [(8.5, 8.5), (121.5, 8.5)])
+    sensor_xy: tuple = (65.0, 16.0)       # hall sensor in lid / target magnet in base
+    screws_p2: list = field(default_factory=lambda: [(8.5, 8.5), (121.5, 8.5), (8.5, 81.0), (121.5, 81.0)])
+    insert_hole: float = 3.2              # M2 heat-set insert hole
+    insert_depth: float = 4.0
+    m2_clear: float = 2.4
+    m2_head: float = 4.2
+    boss_d: float = 8.0
+    spine_screws_x: list = field(default_factory=lambda: [30.0, 100.0])  # P1->P5, P3->P8
+
+    # ---- feet ----
+    foot: tuple = (7.9, 2.2)              # silicone bumper d x h (e.g. 3M SJ5302)
+    foot_xy: list = field(default_factory=lambda: [(12.0, 12.0), (118.0, 12.0)])
+
+    # ---- cover art (placeholder; final art designed separately) ----
+    relief: float = 0.4                   # per ink layer
+    title: str = "Flora of Focus"
+    volume: str = "VOL. I"
+    font: str = "DejaVu Serif"
+    font_path: str | None = None          # e.g. a Fraunces Italic .ttf
+    mono_font: str = "DejaVu Sans Mono"
+    locate_pin_d: float = 1.75          # dowels: offcuts of 1.75 mm filament
+    locate_pin_h: float = 2.0
+    locate_pin_clear: float = 0.25
+
+    # ------------------------------------------------------------------ #
+    # derived values
+    # ------------------------------------------------------------------ #
+    @property
+    def lid_needed(self) -> float:
+        return self.bezel_t + self.board_stack + self.board_foam + self.cover_t
+
+    @property
+    def half_t(self) -> float:
+        """Both halves share one thickness so the hinge geometry stays symmetric."""
+        return max(self.min_half_t, round(self.lid_needed + 0.05, 1))
+
+    @property
+    def seam(self) -> float:
+        return self.half_t
+
+    @property
+    def top(self) -> float:
+        return 2 * self.half_t
+
+    @property
+    def x0(self) -> float:   # page block (shells) X range
+        return self.overhang
+
+    @property
+    def x1(self) -> float:
+        return self.width - self.overhang
+
+    @property
+    def y0(self) -> float:
+        return self.overhang
+
+    @property
+    def axis(self) -> tuple:
+        return (self.depth, self.seam)
+
+    @property
+    def slope(self) -> float:
+        return self.stop_angle - 90.0
+
+    @property
+    def desk(self) -> float:
+        return -self.foot[1]
+
+    @property
+    def lid_r(self) -> float:
+        return self.half_t
+
+    @property
+    def screen_centre(self) -> tuple:
+        lid_mid = (self.y0 + self.depth) / 2
+        return (self.width / 2, lid_mid - self.screen_above_centre)
+
+    @property
+    def board_rect(self) -> tuple:
+        cx, cy = self.screen_centre
+        cx -= self.screen_offset[0]
+        cy -= self.screen_offset[1]
+        return (cx - self.board_w / 2, cx + self.board_w / 2, cy - self.board_h / 2, cy + self.board_h / 2)
+
+    @property
+    def bezel_rect(self) -> tuple:
+        cx, cy = self.screen_centre
+        w, h = self.bezel_size
+        return (cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2)
+
+    @property
+    def lid_cavity(self) -> tuple:
+        bx0, bx1, by0, by1 = self.bezel_rect
+        e = self.bezel_ledge
+        return (bx0 + e, bx1 - e, by0 + e, by1 - e)
+
+
+# --------------------------------------------------------------------------- #
+# Small geometry helpers
+# --------------------------------------------------------------------------- #
+def box(x0, x1, y0, y1, z0, z1) -> cq.Workplane:
+    return cq.Workplane("XY").box(x1 - x0, y1 - y0, z1 - z0, centered=False).translate((x0, y0, z0))
+
+
+def cyl_x(y, z, r, x0, x1) -> cq.Workplane:
+    """Cylinder along X."""
+    return cq.Workplane("YZ", origin=(x0, 0, 0)).center(y, z).circle(r).extrude(x1 - x0)
+
+
+def cyl_z(x, y, r, z0, z1) -> cq.Workplane:
+    return cq.Workplane("XY", origin=(0, 0, z0)).center(x, y).circle(r).extrude(z1 - z0)
+
+
+def cyl_y(x, z, r, y0, y1) -> cq.Workplane:
+    # XZ workplane normal is -Y; build at y1 and extrude toward +Y by negative trick
+    return cq.Workplane("XZ", origin=(0, y1, 0)).center(x, z).circle(r).extrude(y1 - y0)
+
+
+def knuckle_x(p: "Params", xa: float, xb: float, taper_half: str) -> cq.Workplane:
+    """Knuckle cylinder on the hinge axis whose `taper_half` ('upper' or 'lower') starts as a
+    45 deg cone at xa, so the part prints standing on its -X end without support."""
+    ay, az = p.axis
+    r = p.knuckle_r
+    full = cyl_x(ay, az, r, xa, xb)
+    zlo, zhi = (az, az + r + 1) if taper_half == "upper" else (az - r - 1, az)
+    half_start = box(xa - 0.01, xa + r, ay - r - 1, ay + r + 1, zlo, zhi)
+    cone = cq.Workplane("XY").add(cq.Solid.makeCone(0.2, r, r - 0.2, cq.Vector(xa, ay, az), cq.Vector(1, 0, 0)))
+    return full.cut(half_start).union(cone.intersect(half_start))
+
+
+def prism_yz(pts, x0, x1) -> cq.Workplane:
+    return cq.Workplane("YZ", origin=(x0, 0, 0)).polyline(pts).close().extrude(x1 - x0)
+
+
+def polar(c, r, a_deg):
+    a = math.radians(a_deg)
+    return (c[0] + r * math.cos(a), c[1] + r * math.sin(a))
+
+
+def sector_yz(c, r, a0, a1, x0, x1, r_in=0.0, n=48) -> cq.Workplane:
+    """Annular sector in the YZ plane (angles from +Y toward +Z), extruded along X."""
+    pts = [polar(c, r, a0 + (a1 - a0) * i / n) for i in range(n + 1)]
+    if r_in > 0:
+        pts += [polar(c, r_in, a1 - (a1 - a0) * i / n) for i in range(n + 1)]
+    else:
+        pts.append(c)
+    return prism_yz(pts, x0, x1)
+
+
+def rounded_rect_pts(y0, y1, z0, z1, r_br, n=16):
+    """Rectangle in YZ with only the (max-Y, min-Z) corner rounded."""
+    pts = [(y0, z0), (y1 - r_br, z0)]
+    c = (y1 - r_br, z0 + r_br)
+    for i in range(1, n):
+        pts.append(polar(c, r_br, -90 + 90 * i / n))
+    pts += [(y1, z0 + r_br), (y1, z1), (y0, z1)]
+    return pts
+
+
+def slope_front_pts(p: Params, z_lo: float, z_hi: float, y_front: float, clear: float):
+    """Polygon (YZ) of everything in front of the base's sloped rear face, between two heights.
+
+    The face is the plane through the hinge axis tilted `slope` deg from vertical,
+    moved `clear` toward the front.
+    """
+    ay, az = p.axis
+    t = math.tan(math.radians(p.slope))
+    off = clear / math.cos(math.radians(p.slope))
+
+    def y_at(z):
+        return ay - (az - z) * t - off
+
+    return [(y_front, z_lo), (y_at(z_lo), z_lo), (y_at(z_hi), z_hi), (y_front, z_hi)]
+
+
+# --------------------------------------------------------------------------- #
+# Hinge zone (shared by P5 and P8)
+# --------------------------------------------------------------------------- #
+def knuckle_ranges(p: Params):
+    """X ranges: base (P5) end knuckles, lid (P8) knuckles next to them."""
+    L = p.width
+    b = [(0.0, p.base_knuckle_len), (L - p.base_knuckle_len, L)]
+    c = p.knuckle_clear
+    lid = [(p.base_knuckle_len + c, p.base_knuckle_len + c + p.lid_knuckle_len),
+           (L - p.base_knuckle_len - c - p.lid_knuckle_len, L - p.base_knuckle_len - c)]
+    return b, lid
+
+
+def wire_passage(p: Params, part: str) -> cq.Workplane:
+    """Hollow hinge middle plus a radial exit into the lid or the base."""
+    ay, az = p.axis
+    xa, xb = p.wire_x
+    bore = cyl_x(ay, az, p.wire_bore_d / 2, xa, xb)
+    w = p.wire_slot_w / 2
+    if part == "lid":
+        ang = 150.0   # toward the lid cavity
+        length = 26.0
+    else:
+        ang = -150.0  # toward the base cavity
+        length = 26.0
+    a = math.radians(ang)
+    d = (math.cos(a), math.sin(a))
+    n = (-d[1], d[0])
+    pts = [(ay + n[0] * w, az + n[1] * w),
+           (ay + n[0] * w + d[0] * length, az + n[1] * w + d[1] * length),
+           (ay - n[0] * w + d[0] * length, az - n[1] * w + d[1] * length),
+           (ay - n[0] * w, az - n[1] * w)]
+    slot = prism_yz(pts, xa + 3, xb - 3)
+    return bore.union(slot)
+
+
+# --------------------------------------------------------------------------- #
+# Parts
+# --------------------------------------------------------------------------- #
+def p5_lower_spine(p: Params) -> cq.Workplane:
+    """Base half of the hinge: sloped stop face, end knuckles, lower spine and the flat rear foot."""
+    ay, az = p.axis
+    yb = ay + p.spine_foot_back
+    # outline: rect from joint to foot, desk to seam, rear-bottom corner rounded,
+    # rear-top region bounded by the spine radius
+    outline = prism_yz(rounded_rect_pts(p.joint_y, yb, p.desk, az, p.spine_corner_r), 0, p.width)
+    round_top = sector_yz(p.axis, p.spine_outer_r, -90, 0, 0, p.width)
+    keep_round = box(0, p.width, ay, yb + 1, p.desk + p.spine_corner_r + 4, az + 1)
+    outline = outline.cut(keep_round.cut(round_top))
+    # lid sweep: everything within (lid_r + clear) of the axis, from the slope face round to the seam
+    r_sw = p.lid_r + p.spine_inner_clear
+    sweep = sector_yz(p.axis, r_sw, -p.slope - 90 - 0.0, 0.0, -1, p.width + 1)
+    # keep the slope face itself exact (plane with clearance): rebuild front region
+    front = prism_yz(slope_front_pts(p, p.desk - 1, az, p.joint_y - 1, p.stop_clear), -1, p.width + 1)
+    sweep = sweep.cut(front)
+    body = outline.cut(sweep)
+
+    base_k, lid_k = knuckle_ranges(p)
+    for (xa, xb) in base_k:
+        # the far ear's upper half starts in the air when printed on end: taper it
+        ear = cyl_x(ay, az, p.knuckle_r, xa, xb) if xa == 0.0 else knuckle_x(p, xa, xb, "upper")
+        body = body.union(ear)
+    for (xa, xb) in lid_k:
+        c = p.knuckle_clear
+        body = body.cut(cyl_x(ay, az, p.knuckle_r + c, xa - c, xb + c))
+    # pin holes (slip) from each end face, plus cap counterbores
+    for (xa, xb), outer in zip(base_k, (0.0, p.width)):
+        body = body.cut(cyl_x(ay, az, p.pin_hole_base / 2, xa - 1, xb + 1))
+        if outer == 0.0:
+            body = body.cut(cyl_x(ay, az, p.cap_d / 2 + 0.1, -1, p.cap_t))
+        else:
+            body = body.cut(cyl_x(ay, az, p.cap_d / 2 + 0.1, p.width - p.cap_t, p.width + 1))
+    body = body.cut(wire_passage(p, "base"))
+    # horizontal screws from inside P1 into inserts in P5
+    for x in p.spine_screws_x:
+        body = body.cut(cyl_y(x, p.cover_t + 4.0, p.insert_hole / 2, p.joint_y - 0.1, p.joint_y + p.insert_depth + 0.5))
+    # ribbon slot (bookmark glued in here, peeks out at the front when closed)
+    body = body.cut(box(p.width / 2 - 3.5, p.width / 2 + 3.5, p.joint_y - 0.1, p.joint_y + 1.2, az - 1.4, az + 0.1))
+    return body
+
+
+def p8_upper_spine(p: Params) -> cq.Workplane:
+    """Lid half of the hinge: rounded upper spine (rolls into P5) and lid knuckles."""
+    ay, az = p.axis
+    zc = p.top - p.cover_t
+    g0, g1 = p.cover_end_y, p.cover_end_y + p.groove_w
+    pts = [(p.joint_y, az), (ay, az), (ay, zc), (g1, zc), (g1, p.top), (ay, p.top)]
+    # body under the cover and the groove, then the quarter round
+    body = prism_yz([(p.joint_y, az), (ay, az), (ay, p.top), (g1, p.top), (g1, zc), (p.joint_y, zc)], 0, p.width)
+    body = body.union(sector_yz(p.axis, p.lid_r, 0, 90, 0, p.width))
+    base_k, lid_k = knuckle_ranges(p)
+    c = p.knuckle_clear
+    for (xa, xb) in base_k:
+        body = body.cut(cyl_x(ay, az, p.knuckle_r + c, xa - c if xa > 0 else -1, xb + c if xb < p.width else p.width + 1))
+    for (xa, xb) in lid_k:
+        body = body.union(knuckle_x(p, xa, xb, "lower"))
+    # pin holes: from each base knuckle into the lid knuckle
+    for (bxa, bxb), (lxa, lxb) in zip(base_k, lid_k):
+        if bxa == 0.0:
+            x_end = p.pin_len - 0.0 + 0.5
+            body = body.cut(cyl_x(ay, az, p.pin_hole_lid / 2, lxa - 1, max(lxb, x_end)))
+        else:
+            x_start = p.width - p.pin_len - 0.5
+            body = body.cut(cyl_x(ay, az, p.pin_hole_lid / 2, min(lxa, x_start), lxb + 1))
+    body = body.cut(wire_passage(p, "lid"))
+    # inserts for screws coming from inside P3
+    for x in p.spine_screws_x:
+        body = body.cut(cyl_y(x, az + 5.0, p.insert_hole / 2, p.joint_y - 0.1, p.joint_y + p.insert_depth + 0.5))
+    # locating pin holes for P4
+    for x in (12.0, p.width - 12.0):
+        body = body.cut(cyl_z(x, (p.joint_y + p.cover_end_y) / 2, (p.locate_pin_d + p.locate_pin_clear) / 2, zc - 2.5, zc + 0.1))
+    return body
+
+
+def p1_base(p: Params) -> cq.Workplane:
+    z0, z1 = p.cover_t, p.seam
+    w = p.wall
+    body = box(p.x0, p.x1, p.y0, p.joint_y, z0, z1)
+    cav = box(p.x0 + w, p.x1 - w, p.y0 + w, p.joint_y - w, z0 - 1, z1 - w)
+    body = body.cut(cav)
+    # bosses: P2 screws (insert from below) + magnet pockets from the top
+    for (x, y) in p.screws_p2:
+        body = body.union(cyl_z(x, y, p.boss_d / 2, z0, z1))
+        body = body.cut(cyl_z(x, y, p.insert_hole / 2, z0 - 0.1, z0 + p.insert_depth + 0.5))
+    md, mt = p.magnet
+    for (x, y) in list(p.magnet_xy) + [p.sensor_xy]:
+        if (x, y) not in p.screws_p2:   # short boss, stays clear of the ballast below
+            ballast_top = p.cover_t - 0.6 + p.ballast[2]
+            body = body.union(cyl_z(x, y, md / 2 + 1.6, max(z1 - p.inlay_t - mt - 0.6, ballast_top + 0.3), z1))
+    # contents recess
+    ix0, ix1, iy0, iy1 = p.inlay_rect
+    body = body.cut(box(ix0, ix1, iy0, iy1, z1 - p.inlay_t, z1 + 1))
+    for (x, y) in list(p.magnet_xy) + [p.sensor_xy]:
+        ztop = z1 - (p.inlay_t if (ix0 < x < ix1 and iy0 < y < iy1) else 0.0)
+        body = body.cut(cyl_z(x, y, md / 2 + p.magnet_clear, ztop - mt - 0.1, z1 + 1))
+    # speaker: locating ribs + "dotted leader" sound holes + side slots
+    sx, sy = p.speaker_pos
+    sw, sh, st = p.speaker
+    rib = 1.2
+    ring = box(sx - rib - 0.3, sx + sw + rib + 0.3, sy - rib - 0.3, sy + sh + rib + 0.3, z1 - w - 2.0, z1 - w)
+    ring = ring.cut(box(sx - 0.3, sx + sw + 0.3, sy - 0.3, sy + sh + 0.3, z1 - w - 3, z1))
+    ring = ring.cut(box(sx + 4, sx + sw - 4, sy - 5, sy + sh + 5, z1 - w - 3, z1))   # leave corners only
+    ring = ring.cut(box(sx - 5, sx + sw + 5, sy + 4, sy + sh - 4, z1 - w - 3, z1))
+    body = body.union(ring)
+    for row in range(5):
+        yy = sy + 2.5 + row * (sh - 5) / 4
+        for k in range(9):
+            xx = sx + 3 + k * (sw - 6) / 8
+            body = body.cut(cyl_z(xx, yy, p.speaker_hole_d / 2, z1 - w - 1, z1 + 1))
+    sl, sz = p.speaker_slot
+    ymid = sy + sh / 2
+    for i in range(p.speaker_slots):
+        zc = z0 + 2.2 + i * 2.6
+        body = body.cut(box(p.x1 - w - 1, p.x1 + 1, ymid - sl / 2, ymid + sl / 2, zc - sz / 2, zc + sz / 2))
+    # wire hole through the rear wall, lined up with P5's exit
+    xa, xb = p.wire_x
+    body = body.cut(box(xa + 3, xb - 3, p.joint_y - w - 1, p.joint_y + 1, z0 + 0.5, z0 + 0.5 + p.wire_slot_w))
+    # screws into P5 (from inside the tray, heads inside)
+    for x in p.spine_screws_x:
+        body = body.cut(cyl_y(x, p.cover_t + 4.0, p.m2_clear / 2, p.joint_y - w - 1, p.joint_y + 1))
+    return body
+
+
+def p2_back_cover(p: Params) -> cq.Workplane:
+    body = box(0, p.width, 0, p.joint_y, 0, p.cover_t)
+    for (x, y) in p.screws_p2:
+        body = body.cut(cyl_z(x, y, p.m2_clear / 2, -1, p.cover_t + 1))
+        body = body.cut(cq.Workplane("XY").center(x, y).circle(p.m2_head / 2).extrude(1.3)
+                        .union(cq.Workplane("XY", origin=(0, 0, 1.3)).center(x, y).circle(p.m2_head / 2)
+                               .workplane(offset=0.9).circle(p.m2_clear / 2).loft()))
+    # ballast locating recess on the inside face
+    bx, by, bz = p.ballast
+    x0 = (p.width - bx) / 2
+    body = body.cut(box(x0 - 0.3, x0 + bx + 0.3, p.ballast_y0 - 0.3, p.ballast_y0 + by + 0.3, p.cover_t - 0.6, p.cover_t + 1))
+    # foot locating dimples
+    for (x, y) in p.foot_xy:
+        body = body.cut(cyl_z(x, y, p.foot[0] / 2 + 0.2, -1, 0.3))
+    return body
+
+
+def p3_lid_frame(p: Params) -> cq.Workplane:
+    z0 = p.seam
+    zc = p.top - p.cover_t
+    body = box(p.x0, p.x1, p.y0, p.joint_y, z0, zc)
+    bx0, bx1, by0, by1 = p.bezel_rect
+    cx0, cx1, cy0, cy1 = p.lid_cavity
+    body = body.cut(box(bx0, bx1, by0, by1, z0 - 1, z0 + p.bezel_t))        # bezel pocket
+    body = body.cut(box(cx0, cx1, cy0, cy1, z0 - 1, zc + 1))                # open frame (P4 is the back)
+    # bezel screw bosses on the hinge side (inserts)
+    cx = p.width / 2
+    for dx in p.bezel_screw_x:
+        x, y = cx + dx, by1 - 3.0
+        body = body.union(cyl_z(x, y, 3.0, z0 + p.bezel_t, zc).intersect(box(x - 4, x + 4, y - 4, cy1 + 0.0 + 4, z0, zc)))
+        body = body.cut(cyl_z(x, y, p.insert_hole / 2, z0, z0 + p.bezel_t + p.insert_depth + 0.5))
+    # snap windows for the bezel tabs (front, left, right)
+    for (x, y, nx, ny) in _snap_sites(p):
+        g = 0.8
+        if nx:
+            xs = cx0 if nx < 0 else cx1
+            body = body.cut(box(xs - g if nx < 0 else xs, xs if nx < 0 else xs + g,
+                                y - p.snap_w / 2 - 0.3, y + p.snap_w / 2 + 0.3,
+                                z0 + p.bezel_t + p.snap_h - 1.6, z0 + p.bezel_t + p.snap_h + 0.2))
+        else:
+            body = body.cut(box(x - p.snap_w / 2 - 0.3, x + p.snap_w / 2 + 0.3, cy0 - g, cy0,
+                                z0 + p.bezel_t + p.snap_h - 1.6, z0 + p.bezel_t + p.snap_h + 0.2))
+    # closing magnets in the seam face
+    md, mt = p.magnet
+    for (x, y) in p.magnet_xy:
+        body = body.cut(cyl_z(x, y, md / 2 + p.magnet_clear, z0 - 1, z0 + mt + 0.1))
+    # USB-C tunnel and button pin-holes through the side page edge
+    bx0_, bx1_, by0_, by1_ = p.board_rect
+    bcy = (by0_ + by1_) / 2
+    zg = z0 + p.bezel_t
+    tw, th = p.usb_tunnel
+    zu = zg + p.usb_z
+    zlo, zhi = max(zg, zu - th / 2), min(zc, zu + th / 2)
+    if p.usb_side > 0:
+        body = body.cut(box(bx1_ - 1, p.x1 + 1, bcy + p.usb_y - tw / 2, bcy + p.usb_y + tw / 2, zlo, zhi))
+    else:
+        body = body.cut(box(p.x0 - 1, bx0_ + 1, bcy + p.usb_y - tw / 2, bcy + p.usb_y + tw / 2, zlo, zhi))
+    for (yy, zz) in p.button_holes:
+        xa, xb = (bx1_ - 1, p.x1 + 1) if p.usb_side > 0 else (p.x0 - 1, bx0_ + 1)
+        body = body.cut(cyl_x(bcy + yy, zg + zz, p.button_hole_d / 2, xa, xb))
+    # wire passage from P8 into the cavity
+    xa, xb = p.wire_x
+    body = body.cut(box(xa + 3, xb - 3, cy1 - 1, p.joint_y + 1, z0 + 2.0, z0 + 2.0 + p.wire_slot_w))
+    # screws into P8 (counterbored from the cavity side)
+    for x in p.spine_screws_x:
+        body = body.cut(cyl_y(x, z0 + 5.0, p.m2_clear / 2, cy1 - 1, p.joint_y + 1))
+    # locating pin holes for P4
+    for (x, y) in _p4_pins(p):
+        if y < p.joint_y:
+            body = body.cut(cyl_z(x, y, (p.locate_pin_d + p.locate_pin_clear) / 2, zc - 2.5, zc + 0.1))
+    return body
+
+
+def _snap_sites(p: Params):
+    cx0, cx1, cy0, cy1 = p.lid_cavity
+    cy = (cy0 + cy1) / 2
+    return [((cx0 + cx1) / 2, cy0, 0, -1), (cx0, cy, -1, 0), (cx1, cy, +1, 0)]
+
+
+def _p4_pins(p: Params):
+    zc_y = (p.joint_y + p.cover_end_y) / 2
+    return [(10.0, 10.0), (p.width - 10.0, 10.0), (12.0, zc_y), (p.width - 12.0, zc_y)]
+
+
+def p6_bezel(p: Params, with_text: bool = True) -> cq.Workplane:
+    z0 = p.seam
+    c = 0.2
+    bx0, bx1, by0, by1 = p.bezel_rect
+    body = box(bx0 + c, bx1 - c, by0 + c, by1 - c, z0, z0 + p.bezel_t)
+    scx, scy = p.screen_centre
+    ww = p.screen_active[0] + 2 * p.screen_window_clear
+    wh = p.screen_active[1] + 2 * p.screen_window_clear
+    body = body.cut(box(scx - ww / 2, scx + ww / 2, scy - wh / 2, scy + wh / 2, z0 - 1, z0 + 5))
+    # board locating corners on the inside face
+    b = p.board_rect
+    bc = p.board_clear
+    corner = 6.0
+    for (x, y, sx, sy) in ((b[0], b[2], 1, 1), (b[1], b[2], -1, 1), (b[0], b[3], 1, -1), (b[1], b[3], -1, -1)):
+        xo, yo = x - sx * bc, y - sy * bc
+        L = box(min(xo, xo - sx * 1.2), max(xo, xo - sx * 1.2), min(yo - sy * 1.2, yo + sy * corner), max(yo - sy * 1.2, yo + sy * corner), z0 + p.bezel_t, z0 + p.bezel_t + 2.0)
+        L2 = box(min(xo - sx * 1.2, xo + sx * corner), max(xo - sx * 1.2, xo + sx * corner), min(yo, yo - sy * 1.2), max(yo, yo - sy * 1.2), z0 + p.bezel_t, z0 + p.bezel_t + 2.0)
+        body = body.union(L).union(L2)
+    # snap tabs (front, left, right)
+    for (x, y, nx, ny) in _snap_sites(p):
+        zt0, zt1 = z0 + p.bezel_t, z0 + p.bezel_t + p.snap_h
+        t, bump = p.snap_t, p.snap_bump
+        if nx:
+            xs = (x + 0.15) if nx < 0 else (x - 0.15)
+            arm = box(min(xs, xs - nx * t), max(xs, xs - nx * t), y - p.snap_w / 2, y + p.snap_w / 2, zt0, zt1)
+            nub = box(min(xs, xs + nx * bump), max(xs, xs + nx * bump), y - p.snap_w / 2, y + p.snap_w / 2, zt1 - 1.4, zt1)
+        else:
+            ys = y + 0.15
+            arm = box(x - p.snap_w / 2, x + p.snap_w / 2, ys, ys + t, zt0, zt1)
+            nub = box(x - p.snap_w / 2, x + p.snap_w / 2, ys - bump, ys, zt1 - 1.4, zt1)
+        body = body.union(arm).union(nub)
+    # screw holes (countersunk on the visible face)
+    for dx in p.bezel_screw_x:
+        x, y = p.width / 2 + dx, by1 - 3.0
+        body = body.cut(cyl_z(x, y, p.m2_clear / 2, z0 - 1, z0 + 5))
+        body = body.cut(cq.Workplane("XY", origin=(0, 0, z0 - 0.01)).center(x, y).circle(p.m2_head / 2)
+                        .workplane(offset=1.0).circle(p.m2_clear / 2).loft())
+    if with_text:
+        # visible face is z = seam (facing down when closed). Reading "up" = -Y.
+        face = cq.Plane(origin=(0, 0, z0), xDir=(1, 0, 0), normal=(0, 0, -1))
+        rule = (cq.Workplane(face).center(scx, -scy)
+                .rect(ww + 2 * p.bezel_rule_off + p.bezel_rule_w, wh + 2 * p.bezel_rule_off + p.bezel_rule_w)
+                .rect(ww + 2 * p.bezel_rule_off - p.bezel_rule_w, wh + 2 * p.bezel_rule_off - p.bezel_rule_w)
+                .extrude(-p.engrave))
+        body = body.cut(rule)
+        top_gap = (scy - wh / 2) - (by0 + c)
+        bot_gap = (by1 - c) - (scy + wh / 2)
+        t1 = (cq.Workplane(face).center(scx, -(scy - wh / 2 - top_gap / 2 - 0.6))
+              .text(p.bezel_title, 3.6, -p.engrave, font=p.mono_font, halign="center", valign="center", combine=False))
+        t2 = (cq.Workplane(face).center(scx, -(scy + wh / 2 + bot_gap / 2 + 0.3))
+              .text(p.bezel_caption, 2.6, -p.engrave, font=p.font, kind="italic", halign="center", valign="center", combine=False))
+        body = body.cut(t1).cut(t2)
+    return body
+
+
+def p7_inlay(p: Params) -> cq.Workplane:
+    ix0, ix1, iy0, iy1 = p.inlay_rect
+    c = 0.2
+    z1 = p.seam
+    body = box(ix0 + c, ix1 - c, iy0 + c, iy1 - c, z1 - p.inlay_t, z1)
+    sx, sy = p.speaker_pos
+    sw, sh, _ = p.speaker
+    for row in range(5):
+        yy = sy + 2.5 + row * (sh - 5) / 4
+        for k in range(9):
+            xx = sx + 3 + k * (sw - 6) / 8
+            body = body.cut(cyl_z(xx, yy, p.speaker_hole_d / 2, z1 - 2, z1 + 1))
+    return body
+
+
+def p4_cover_layers(p: Params, art: bool = True) -> dict:
+    """Front cover as ink layers: blue board, cream (+0.4), orange (+0.8), blue linework (+1.2).
+
+    Every layer body starts on the board's top face, so a single-extruder printer
+    can make it as one STL with colour changes at those heights.
+    """
+    zc = p.top - p.cover_t
+    zt = p.top
+    r = p.relief
+    board = box(0, p.width, 0, p.cover_end_y, zc, zt)
+    # locating pins on the underside go into P3/P8: model them as holes in P4 instead
+    for (x, y) in _p4_pins(p):
+        board = board.cut(cyl_z(x, y, (p.locate_pin_d + p.locate_pin_clear) / 2, zc - 0.1, zc + 1.5))
+    layers = {"blue": board}
+    if not art:
+        return layers
+    W = p.width
+    # cream plate panel and band text (reading up = +Y, toward the spine)
+    panel = box(12, W - 12, 32, p.cover_end_y - 8, zt, zt + r)
+    title = (cq.Workplane("XY", origin=(0, 0, zt)).center(W / 2, 17.5)
+             .text(p.title, 8.0, r, font=p.font, fontPath=p.font_path, kind="italic", halign="center", valign="center", combine=False))
+    vol = (cq.Workplane("XY", origin=(0, 0, zt)).center(W / 2, 8.5)
+           .text(p.volume, 5.0, r, font=p.mono_font, halign="center", valign="center", combine=False))
+    frame = box(10, W - 10, 3.5, 26, zt, zt + r).cut(box(10.9, W - 10.9, 4.4, 25.1, zt - 1, zt + 2))
+    cream = panel.union(title).union(vol).union(frame)
+    # orange flower heads + fern leaflets (inside the panel)
+    orange = None
+    heads = [(42.0, 70.0, 7.5), (68.0, 78.0, 6.0), (90.0, 64.0, 8.0)]
+    for (hx, hy, hr) in heads:
+        flower = cyl_z(hx, hy, hr * 0.38, zt, zt + 2 * r)
+        for k in range(6):
+            a = math.radians(k * 60 + 15)
+            flower = flower.union(cyl_z(hx + math.cos(a) * hr * 0.62, hy + math.sin(a) * hr * 0.62, hr * 0.36, zt, zt + 2 * r))
+        orange = flower if orange is None else orange.union(flower)
+    for i in range(6):
+        fy = 42 + i * 5.5
+        for side in (-1, 1):
+            leaf = (cq.Workplane("XY", origin=(0, 0, zt)).center(24 + side * (4.5 - i * 0.4), fy)
+                    .ellipse(3.6 - i * 0.35, 1.5).extrude(2 * r)
+                    .rotate((24 + side * (4.5 - i * 0.4), fy, 0), (24 + side * (4.5 - i * 0.4), fy, 1), side * 25))
+            orange = orange.union(leaf)
+    # blue linework over the top (>= 0.8 mm wide)
+    lw = 1.0
+    lines = None
+
+    def stroke(pts):
+        wp = cq.Workplane("XY", origin=(0, 0, zt))
+        s = None
+        for (a, b) in zip(pts[:-1], pts[1:]):
+            L = math.dist(a, b)
+            ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+            seg = (cq.Workplane("XY", origin=(0, 0, zt)).center((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+                   .rect(L + lw, lw).extrude(3 * r)
+                   .rotate(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0), ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 1), ang))
+            s = seg if s is None else s.union(seg)
+        return s
+
+    stems = [
+        [(46, 34), (44, 48), (43, 60), (42, 70)],
+        [(64, 34), (66, 50), (67, 66), (68, 78)],
+        [(84, 34), (86, 44), (89, 55), (90, 64)],
+        [(24, 34), (24, 50), (24, 64), (24, 74)],
+        [(66, 50), (74, 54)], [(44, 50), (36, 55)], [(87, 47), (96, 49)],
+    ]
+    for s in stems:
+        st = stroke(s)
+        lines = st if lines is None else lines.union(st)
+    for (hx, hy, hr) in heads:
+        ring = cyl_z(hx, hy, hr * 0.3, zt, zt + 3 * r).cut(cyl_z(hx, hy, hr * 0.3 - lw, zt - 1, zt + 2))
+        lines = lines.union(ring)
+    # "Pressed." stamp outline (cream panel corner)
+    stamp = cyl_z(W - 26, 44, 7.0, zt, zt + 3 * r).cut(cyl_z(W - 26, 44, 6.0, zt - 1, zt + 2))
+    lines = lines.union(stamp)
+    layers["cream"] = cream
+    layers["orange"] = orange
+    layers["lines"] = lines
+    return layers
+
+
+def p4_front_cover(p: Params, art: bool = True) -> cq.Workplane:
+    L = p4_cover_layers(p, art)
+    body = L["blue"]
+    for k in ("cream", "orange", "lines"):
+        if k in L:
+            body = body.union(L[k])
+    return body
+
+
+def p9_pin_cap(p: Params) -> cq.Workplane:
+    """Orange press-in cap, modelled in place at the -X end (mirror for the other end)."""
+    ay, az = p.axis
+    head = cyl_x(ay, az, p.cap_d / 2 - 0.05, 0.0, p.cap_t)
+    peg = cyl_x(ay, az, p.cap_peg_d / 2 + 0.05, p.cap_t, p.cap_t + p.cap_peg_l)
+    return head.union(peg)
+
+
+# --------------------------------------------------------------------------- #
+# Non-printed parts (for checks and renders)
+# --------------------------------------------------------------------------- #
+def board_dummy(p: Params) -> cq.Workplane:
+    b = p.board_rect
+    z = p.seam + p.bezel_t
+    return box(b[0], b[1], b[2], b[3], z, z + p.board_stack)
+
+
+def ballast_dummy(p: Params) -> cq.Workplane:
+    bx, by, bz = p.ballast
+    x0 = (p.width - bx) / 2
+    return box(x0, x0 + bx, p.ballast_y0, p.ballast_y0 + by, p.cover_t - 0.6, p.cover_t - 0.6 + bz)
+
+
+def battery_dummy(p: Params) -> cq.Workplane:
+    bx, by, bz = p.battery
+    x0, y0 = p.battery_pos
+    return box(x0, x0 + bx, y0, y0 + by, p.cover_t, p.cover_t + bz)
+
+
+def speaker_dummy(p: Params) -> cq.Workplane:
+    sx, sy = p.speaker_pos
+    sw, sh, st = p.speaker
+    z1 = p.seam - p.wall
+    return box(sx, sx + sw, sy, sy + sh, z1 - st, z1)
+
+
+def pins_dummy(p: Params) -> cq.Workplane:
+    ay, az = p.axis
+    a = cyl_x(ay, az, p.pin_d / 2, p.cap_t + p.cap_peg_l, p.cap_t + p.cap_peg_l + p.pin_len)
+    b = cyl_x(ay, az, p.pin_d / 2, p.width - p.cap_t - p.cap_peg_l - p.pin_len, p.width - p.cap_t - p.cap_peg_l)
+    return a.union(b)
+
+
+# --------------------------------------------------------------------------- #
+# Assembly
+# --------------------------------------------------------------------------- #
+PARTS = {
+    "P1_base_shell": ("cream", p1_base),
+    "P2_back_cover": ("blue", p2_back_cover),
+    "P3_lid_frame": ("cream", p3_lid_frame),
+    "P4_front_cover": ("blue", p4_front_cover),
+    "P5_lower_spine": ("blue", p5_lower_spine),
+    "P6_plate_bezel": ("cream", p6_bezel),
+    "P7_contents_inlay": ("cream", p7_inlay),
+    "P8_upper_spine": ("blue", p8_upper_spine),
+    "P9_pin_cap": ("orange", p9_pin_cap),
+}
+LID_PARTS = ("P3_lid_frame", "P4_front_cover", "P6_plate_bezel", "P8_upper_spine")
+
+COLOURS = {
+    "cream": (0xF6 / 255, 0xF1 / 255, 0xE6 / 255),
+    "blue": (0x2F / 255, 0x52 / 255, 0xA0 / 255),
+    "orange": (0xFF / 255, 0x6A / 255, 0x2B / 255),
+    "deep": (0x1E / 255, 0x2F / 255, 0x5C / 255),
+}
+
+
+def open_lid(shape: cq.Workplane, p: Params, angle: float) -> cq.Workplane:
+    ay, az = p.axis
+    return shape.rotate((0, ay, az), (1, ay, az), -angle)
+
+
+def build_all(p: Params) -> dict:
+    return {name: fn(p) for name, (_, fn) in PARTS.items()}
