@@ -3,7 +3,7 @@
 
 Fraunces is a variable font; each size is cut as a static instance at its own optical size
 (opsz = pixel size), which is what the browser mockups use. IBM Plex Mono is static.
-Output: firmware/src/ui/assets/fonts/*.c (4 bpp, compressed) and firmware/src/ui/assets/herb_fonts.h.
+Output: firmware/src/ui/assets/fonts/*.c (4 bpp, uncompressed (no LV_USE_FONT_COMPRESSED needed)) and firmware/src/ui/assets/herb_fonts.h.
 
 Needs: pip install fonttools brotli; npm i -g lv_font_conv (or `npm i` in tools/ui-assets).
 Usage: python3 tools/ui-assets/build-fonts.py
@@ -103,7 +103,7 @@ def main():
             if weight is not None:
                 path = instance(path, weight, size, tmp)
             out = os.path.join(OUT, f'herb_font_{name}.c')
-            cmd = conv + ['--font', path, '-r', ranges, '--size', str(size), '--bpp', '4', '--format', 'lvgl',
+            cmd = conv + ['--font', path, '-r', ranges, '--size', str(size), '--bpp', '4', '--no-compress', '--format', 'lvgl',
                           '--lv-include', 'lvgl.h', '--lv-font-name', f'herb_font_{name}', '-o', out]
             subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
             body = open(out).read()

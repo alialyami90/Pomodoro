@@ -243,7 +243,7 @@ Everything here fits the Waveshare ESP32-S3 2.8 inch board (320×240 in landscap
 | Colors | Five RGB565 constants: paper, riso blue, orange, overprint, faint | Two inks plus paper keeps the screen calm and cheap to draw |
 | Plates | Each species is a list of polylines (`herb_species.c`), drawn with lv_line while growing. Finished lines, orange fills and dotted outlines are A8 masks at four sizes (`herb_images.h`). | Generated from `assets/ui/species/species.js`, the same vector data as the canvas |
 | Off-register look | Draw orange first, blue on top, blue at 100% | No blending needed |
-| Fonts | 21 cuts in `herb_fonts.h`: big numbers digits-only, the rest Latin. Fraunces cut at its optical size for each pixel size. 4 bpp, about 76 KB in all. | Both fonts are open licence (SIL OFL). |
+| Fonts | 21 cuts in `herb_fonts.h`: big numbers digits-only, the rest Latin. Fraunces cut at its optical size for each pixel size. 4 bpp, about 103 KB in all, uncompressed. | Both fonts are open licence (SIL OFL). |
 | Stamp | A ring container with a live label, rotated with `transform_rotation` | Drawn on a small layer while shown |
 | Scale bar | Simple rectangles, one per minute | Redraw only the newest tick |
 | Wrap-ups | Grids of small plates (plate thumbnails as cached images) and dot calendars | Build when opened, free when closed |
@@ -254,7 +254,7 @@ Performance: during focus only the new stroke and the timer digits change, so re
 **To check early in the build**
 
 - **Dotted strokes.** LVGL only draws dashed lines when they are straight across or straight down, so the dotted "still to come" outline cannot be drawn as dashed lines. Use one small pre-made outline image per species instead, and draw the finished blue strokes over it.
-- **Font size on flash.** Measured: about 76 KB for all 21 cuts, so no need to drop sizes.
+- **Font size on flash.** Measured: about 103 KB for all 21 cuts (uncompressed), so no need to drop sizes.
 - **Sound.** Four synthesised clips (press, new-species chime, bell, page) in `herb_sounds.h`. Test the volume inside the closed case.
 - **Lid sensing.** See "Closing the book" above.
 
