@@ -110,6 +110,10 @@ def run_checks(p: fb.Params, parts: dict, R: Report):
     for i in range(len(keys)):
         for j in range(i + 1, len(keys)):
             v = inter_vol(allp[keys[i]], allp[keys[j]])
+            pair = {keys[i], keys[j]}
+            if "P5_lower_spine" in pair and pair & {"P9_pin_cap", "P9_pin_cap_far"} and v <= 3.0:
+                R(f"  {keys[i]} x {keys[j]}: {v:.2f} (intended press fit of the cap peg)")
+                continue
             if v > 0.5 or v != v:
                 R(f"  {keys[i]} x {keys[j]}: {v:.2f}", ok=False)
             worst = max(worst, v if v == v else 1e9)
@@ -205,22 +209,20 @@ def run_checks(p: fb.Params, parts: dict, R: Report):
     R("")
     R("== Fits ==")
     z_back = p.top - p.cover_t
-    gap = z_back - (p.seam + p.bezel_t + p.board_stack)
+    zg = p.bezel_face + p.bezel_t
+    gap = z_back - (zg + p.board_stack)
     R(f"board stack {p.board_stack:.1f} mm leaves {gap:.2f} mm for foam behind the board", ok=gap >= p.board_foam - 1e-6)
-    zg = p.seam + p.bezel_t
     zu = zg + p.usb_z
-    tw, th = p.usb_tunnel
+    pw, ph = p.usb_plug
     room_hi = z_back - zu
     room_lo = zu - zg
-    R(f"USB-C opening: port centre {p.usb_z:.1f} mm behind the glass; room for the plug {room_lo:.1f} mm toward the "
-      f"glass and {room_hi:.1f} mm toward the cover (plug needs {th / 2:.1f} each way)",
-      ok=None)
-    if min(room_lo, room_hi) < th / 2:
-        R("WARN  a standard USB-C overmould will not fit at this port height; use a slim plug or a short extension")
-    bx0, bx1, by0, by1 = p.board_rect
-    reach = (p.x1 - bx1) if p.usb_side > 0 else (bx0 - p.x0)
-    R(f"USB-C port is {reach:.1f} mm inside the page edge: a plug with >= {reach + 6.5:.0f} mm of rigid length reaches it, "
-      f"otherwise use a short USB-C extension")
+    R(f"USB-C: FPC extension plug at the board port ({p.usb_z:.1f} mm behind the glass) has {room_lo:.1f} mm toward the "
+      f"glass and {room_hi:.1f} mm toward the cover; it needs {ph / 2:.1f} each way")
+    if min(room_lo, room_hi) < ph / 2:
+        R("WARN  the extension's plug body won't fit at this (guessed) port height; re-check once usb_z is measured")
+    sy, sx, sz = p.usb_socket
+    R(f"USB-C socket pocket {sx:.0f} x {sy:.0f} x {sz:.1f} mm in the {'+X' if p.usb_side > 0 else '-X'} page edge, "
+      f"mouth {p.usb_opening[0]} x {p.usb_opening[1]} mm", ok=sz <= (z_back - p.seam) - 2 * 1.2)
     for k, s in parts.items():
         bb = s.val().BoundingBox()
         o = PRINT_ORIENT[k]
@@ -243,6 +245,10 @@ def export(p: fb.Params, parts: dict, R: Report):
     step.mkdir(exist_ok=True)
     for k, s in parts.items():
         cq.exporters.export(s, str(stl / f"{k}.stl"), tolerance=0.02, angularTolerance=0.1)
+    # P5/P8 with breakaway stabiliser fins for the tall on-end prints
+    for k, tag in (("P5_lower_spine", "P5"), ("P8_upper_spine", "P8")):
+        cq.exporters.export(parts[k].union(fb.print_fin(p, tag)), str(stl / f"{k}_with_fin.stl"),
+                            tolerance=0.02, angularTolerance=0.1)
     # hinge test piece: the first 40 mm of both spine halves (end knuckles + stop face)
     cut = fb.box(-1, 40, -50, 200, -50, 100)
     for k, tag in (("P5_lower_spine", "T1_hinge_test_lower"), ("P8_upper_spine", "T2_hinge_test_upper")):

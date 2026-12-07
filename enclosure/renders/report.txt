@@ -1,6 +1,8 @@
-Half thickness 13.0 mm (needed for lid: 12.3); closed size 130 x 116 x 29.4 mm (incl. feet and cover relief)
+Half thickness 13.0 mm (needed for lid: 12.9); closed size 130 x 118 x 29.4 mm (incl. feet and cover relief)
 
 == Closed-state interference (mm^3, should be ~0) ==
+  P5_lower_spine x P9_pin_cap: 1.52 (intended press fit of the cap peg)
+  P5_lower_spine x P9_pin_cap_far: 1.52 (intended press fit of the cap peg)
 PASS worst pair overlap 0.000 mm^3
 
 == Hinge sweep: lid group vs base group ==
@@ -8,37 +10,37 @@ PASS lid clears the base from 0 to 105 deg (worst 0.000 mm^3)
 PASS hard stop: at 108 deg the upper spine would push 506.5 mm^3 into the stop face
 
 == Tip-over at the stop angle ==
-  P1_base_shell          25.1 g   CoG y=  44.5 z=  10.3
+  P1_base_shell          30.2 g   CoG y=  44.7 z=  10.7
   P2_back_cover          28.1 g   CoG y=  45.7 z=   1.2
-  P5_lower_spine         21.3 g   CoG y= 100.3 z=   4.4
-  P7_contents_inlay       5.1 g   CoG y=  45.9 z=  12.7
-  P3_lid_frame           22.9 g   CoG y= 120.4 z=  68.8
+  P5_lower_spine         21.6 g   CoG y= 101.2 z=   4.7
+  P7_contents_inlay       4.9 g   CoG y=  45.9 z=  13.3
+  P3_lid_frame           23.3 g   CoG y= 120.5 z=  68.9
   P4_front_cover         32.3 g   CoG y= 124.7 z=  59.4
-  P6_plate_bezel          7.3 g   CoG y= 114.5 z=  64.3
+  P6_plate_bezel          7.1 g   CoG y= 115.3 z=  64.9
   P8_upper_spine         16.4 g   CoG y= 105.2 z=  11.3
-  caps                    0.1 g   CoG y= 100.0 z=  13.0
-  board                  35.0 g   CoG y= 118.7 z=  62.8
+  caps                    0.2 g   CoG y= 100.0 z=  13.0
+  board                  35.0 g   CoG y= 119.3 z=  62.7
   ballast               195.9 g   CoG y=  20.0 z=   6.0
   battery                38.0 g   CoG y=  60.5 z=   5.8
   speaker                 4.0 g   CoG y=  55.0 z=   9.2
   pins                    3.3 g   CoG y= 100.0 z=  13.0
-total 435 g (lid side 114 g, CoG +18.5 mm from axis); ballast 196 g; book CoG y=57.6; rear tipping edge y=113.0
-a push into the screen tips the book at: 3.67 N (screen centre, 66 mm up), 2.75 N (top row of the screen), 2.16 N (top edge of the lid)
+total 440 g (lid side 114 g, CoG +18.8 mm from axis); ballast 196 g; book CoG y=57.6; rear tipping edge y=115.0
+a push into the screen tips the book at: 3.88 N (screen centre, 66 mm up), 2.90 N (top row of the screen), 2.28 N (top edge of the lid)
 PASS target from the spec: 2 N at the top edge of the open lid
-PASS lid weight alone keeps the book on its feet (restoring moment 236 N*mm)
+PASS lid weight alone keeps the book on its feet (restoring moment 248 N*mm)
 
 == Fits ==
-PASS board stack 8.0 mm leaves 1.20 mm for foam behind the board
-USB-C opening: port centre 7.7 mm behind the glass; room for the plug 7.7 mm toward the glass and 1.5 mm toward the cover (plug needs 3.5 each way)
-WARN  a standard USB-C overmould will not fit at this port height; use a slim plug or a short extension
-USB-C port is 26.5 mm inside the page edge: a plug with >= 33 mm of rigid length reaches it, otherwise use a short USB-C extension
-PASS   P1_base_shell        prints z-up: footprint  126.0 x   86.0, height   10.4, ~ 25.1 g
+PASS board stack 8.0 mm leaves 0.60 mm for foam behind the board
+USB-C: FPC extension plug at the board port (7.7 mm behind the glass) has 7.7 mm toward the glass and 0.9 mm toward the cover; it needs 1.4 each way
+WARN  the extension's plug body won't fit at this (guessed) port height; re-check once usb_z is measured
+PASS USB-C socket pocket 12 x 14 x 5.2 mm in the +X page edge, mouth 9.4 x 3.6 mm
+PASS   P1_base_shell        prints z-up: footprint  126.0 x   86.0, height   10.4, ~ 30.2 g
 PASS   P2_back_cover        prints z-up: footprint  130.0 x   88.0, height    2.6, ~ 28.1 g
-PASS   P3_lid_frame         prints z-up: footprint  126.0 x   86.0, height   10.4, ~ 22.9 g
+PASS   P3_lid_frame         prints z-up: footprint  126.0 x   86.0, height   10.4, ~ 23.3 g
 PASS   P4_front_cover       prints z-up: footprint  130.0 x   96.0, height    3.8, ~ 32.3 g
-PASS   P5_lower_spine       prints x-up: footprint   28.0 x   20.2, height  130.0, ~ 21.3 g
-PASS   P6_plate_bezel       prints z-up: footprint   99.6 x   73.6, height    4.2, ~  7.3 g
-PASS   P7_contents_inlay    prints z-up: footprint  101.6 x   67.6, height    0.6, ~  5.1 g
+PASS   P5_lower_spine       prints x-up: footprint   30.0 x   19.7, height  130.0, ~ 21.6 g
+PASS   P6_plate_bezel       prints z-up: footprint   99.6 x   73.6, height    7.2, ~  7.1 g
+PASS   P7_contents_inlay    prints z-up: footprint   98.4 x   67.6, height    0.6, ~  4.9 g
 PASS   P8_upper_spine       prints x-up: footprint   25.0 x   18.0, height  130.0, ~ 16.4 g
 PASS   P9_pin_cap           prints x-up: footprint    5.9 x    5.9, height    3.6, ~  0.1 g
 exported 9 part STLs, 4 cover layer STLs and closed/open assembly STEPs

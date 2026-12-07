@@ -1,6 +1,6 @@
 # Enclosure: Flora of Focus book
 
-Design spec: [docs/enclosure-spec.md](../docs/enclosure-spec.md). This folder is the parametric CAD for it, revision 1 (not yet test-printed).
+Design spec: [docs/enclosure-spec.md](../docs/enclosure-spec.md). This folder is the parametric CAD for it, revision 2 (not yet test-printed).
 
 ![Closed](renders/closed.png)
 ![Open at the stop](renders/open.png)
@@ -30,24 +30,24 @@ python build.py --checks      # checks only
 - tip-over: the push into the screen that lifts the front of the book, at screen centre, top row and lid top edge (spec target: 2 N at the lid top edge);
 - board stack vs. lid depth, USB-C plug room, and that every part fits a 140 × 125 mm bed.
 
-Current report (defaults): closed 130 × 116 × 29.4 mm including feet and cover relief, about 435 g. The book tips at 3.7 N on the screen centre, 2.8 N on the top row and 2.2 N at the lid's top edge. Full numbers in [renders/report.txt](renders/report.txt).
+Current report (defaults): closed 130 × 118 × 29.4 mm including feet and cover relief, about 440 g. The book tips at 3.9 N on the screen centre, 2.9 N on the top row and 2.3 N at the lid's top edge (board weight still a guess). Full numbers in [renders/report.txt](renders/report.txt).
 
 ## Parts
 
 | # | Part | Colour | Print | Notes |
 | --- | --- | --- | --- | --- |
-| P1 | Base shell | cream | top face down | Tray, open underneath. Magnet pockets, contents recess, speaker grille and ribs, 3 side sound slots, P2 screw bosses. |
+| P1 | Base shell | cream | top face down | Tray, open underneath, flat top. Magnet pockets, speaker grille and ribs, 3 side sound slots, P2 screw bosses. |
 | P2 | Back cover board | blue | outer face down, textured plate | Screws to P1 from below (4 × M2 countersunk). Holds the ballast in a shallow recess. |
-| P3 | Lid frame | cream | seam face down | Open frame: P4 is its back, P6 its front. Corner magnets, USB-C tunnel, button pinholes. |
+| P3 | Lid frame | cream | seam face down | Open frame: P4 is its back, P6 its front. Corner magnets, USB-C socket pocket, button pinholes. The bezel pocket is 0.6 mm deeper than P6 so the lid closes over P7. |
 | P4 | Front cover board | blue + cream + orange + blue | art up | Layered relief, see below. Glued to P3 and P8 on 4 dowels (1.75 mm filament offcuts). |
-| P5 | Lower spine | blue | on its end, **x = 0 end down** | Sloped stop face, two base knuckles, wire passage, flat rear foot. Fixed to P1 with 2 × M2 from inside the tray, plus glue. |
-| P6 | Plate bezel | cream | visible face down | Window 58.2 × 43.8, engraved rule and captions. Snaps in on three sides, 2 × M2 on the hinge side. |
-| P7 | Contents inlay | cream | flat | Or a printed card, with the dots punched over the speaker holes. |
-| P8 | Upper spine | blue | on its end, **x = 0 end down** | The lid's rounded rear edge and its two knuckles. Fixed to P3 with 2 × M2 from inside the frame, plus glue; P4 overlaps it. |
-| P9 | Pin cap × 2 | orange | on its end | Press into the counterbores at each end of the spine; they keep the pins in. |
+| P5 | Lower spine | blue | on its end, **x = 0 end down** | Sloped stop face, two base knuckles, wire passage, flat rear foot (18 mm behind the axis, raised 0.5 mm for a silicone strip). Fixed to P1 with 2 × M2 from inside the tray, plus glue. `P5_lower_spine_with_fin.stl` adds a breakaway stabiliser. |
+| P6 | Plate bezel | cream | visible face down | Window 58.2 × 43.8, engraved 0.9 mm rule and 5 mm bold title, 72 × 6 mm recess for the printed caption label. Snaps in on three sides (6 mm × 0.8 mm arms, 0.3 mm catch, about 1 % strain), 2 × M2 on the hinge side. |
+| P7 | Contents plate | cream | flat | Tipped on (glued) on top of P1, like a plate in a herbarium. Or a 0.6 mm printed card, with the dots punched over the speaker holes. |
+| P8 | Upper spine | blue | on its end, **x = 0 end down** | The lid's rounded rear edge and its two knuckles. Fixed to P3 with 2 × M2 from inside the frame, plus glue; P4 overlaps it. `P8_upper_spine_with_fin.stl` adds a breakaway stabiliser. |
+| P9 | Pin cap × 2 | orange | on its end | 3.3 mm peg pressed into the 3.15 pin hole (≈ 0.15 interference) with a drop of CA glue; keeps the pins in. |
 | T1/T2 | Hinge test | blue | as P5/P8 | First 40 mm of P5 and P8: print these first to check the pin fit, the stop and the spine clearance. |
 
-Print settings: PLA (matte for blue parts), 0.4 mm nozzle, 0.2 mm layers, 4 walls, 15 % infill. P5 and P8 stand 130 mm tall on a small footprint: use a brim. The knuckles start with 45° cones so nothing needs support.
+Print settings: PLA (matte for blue parts), 0.4 mm nozzle, 0.2 mm layers, 4 walls, 15 % infill. P5 and P8 stand 130 mm tall on a small footprint (about 10:1): print the `_with_fin` versions, or the plain ones with a 6–8 mm brim and mouse ears; snap the fin off afterwards. The knuckles start with 45° cones so nothing needs support. After printing, run a 3 mm drill through P5's pin holes by hand so the pin slips (vertical holes print about 0.1 mm small).
 
 ### Cover (P4)
 
@@ -57,9 +57,12 @@ Print settings: PLA (matte for blue parts), 0.4 mm nozzle, 0.2 mm layers, 4 wall
 
 | Item | Qty | Notes |
 | --- | --- | --- |
-| Steel hinge pins, 3 mm × 30 mm | 2 | Slip fit in P5 (3.15 hole), running fit in P8 (3.3 hole). Service: pry off the P9 cap, pull the pin out with pliers or a magnet. |
+| Steel hinge pins, 3 mm × 30 mm | 2 | Slip fit in P5 (3.15 hole, reamed 3 mm), running fit in P8 (3.3 hole). Service: pry off the P9 cap, pull the pin out with pliers or a magnet. |
+| USB-C FPC extension, female socket to 90° male plug, 5–10 cm | 1 | The flat ribbon kind sold for handhelds and Raspberry Pi builds. The socket board goes in the lid's page-edge pocket (modelled 14 × 12 × 5.2 mm, mouth 9.4 × 3.6); the male end plugs into the board. Measure the socket board on arrival and set `usb_socket`. |
 | Steel flat bar 30 × 8 mm, cut to 104 mm | 1 | Ballast, ≈ 196 g. Sits in P2's recess, in front of the battery. |
-| Silicone bumpers 7.9 × 2.2 mm (e.g. 3M SJ5302) | 2 | Under the front corners of P2. The back of the book rests on P5's flat foot. |
+| Silicone bumpers 7.9 × 2.2 mm (e.g. 3M SJ5302) | 2 | Under the front corners of P2. |
+| Silicone or felt strip, 0.5 mm, self-adhesive | ~10 × 120 mm | Under P5's flat foot, so the back doesn't scratch or skate. |
+| Printed paper caption label, 72 × 6 mm | 1 | "Drawn from life, one quiet hour at a time", risograph or laser print, glued into P6's recess. |
 | Neodymium discs 6 × 2 mm | 5 | Two pairs at the front corners, plus one in the base under the lid sensor. |
 | Hall-effect switch, 3.3 V (or reed switch) | 1 | Glued behind P6 at the front centre, over the fifth magnet. To a spare GPIO. |
 | M2 heat-set inserts + M2 screws | 12 | 4 in P1 (for P2), 2 in P3 (bezel), 2 in P5, 2 in P8; screws 5–6 mm, 8 mm for P8. |
@@ -73,11 +76,11 @@ Print settings: PLA (matte for blue parts), 0.4 mm nozzle, 0.2 mm layers, 4 wall
 1. Heat-set the inserts in P1, P3, P5 and P8. Glue the magnets in (check polarity across the closed book).
 2. Screw P5 to P1 and P8 to P3 from the inside, with glue on the joint faces.
 3. Glue P4 onto P3 and P8 on its four filament dowels.
-4. Put the sensor behind P6's top margin, the board face-down onto P6's locating corners, foam on its back.
+4. Glue the USB-C socket board into its pocket from inside the lid. Put the sensor behind P6's top margin, the board face-down onto P6's locating corners, foam on its back, and plug the extension into the board.
 5. Lay the ballast in P2, the battery and speaker in P1. Feed the battery and speaker leads through the hollow middle of the hinge (7 mm, an MX1.25 plug passes) into the lid.
 6. Bring the halves together, slide the pins in from each end, press the P9 caps in.
 7. Plug everything into the board, snap P6 into the lid and fit its two screws.
-8. Screw P2 on from below, stick on the feet, lay in P7, glue in the ribbon.
+8. Screw P2 on from below, stick on the feet and the rear strip, glue P7 on top of P1, glue in the ribbon and the caption label.
 
 ## Measurements still needed (defaults are guesses)
 
@@ -93,10 +96,11 @@ All of these are `Params` fields; change them and rebuild.
 | `battery` | 60 × 50 × 6.5 | The cell you buy. |
 | `BOARD_G` in `build.py` | 35 g | Board weight, for the tip-over check. |
 
-## Known issues in revision 1
+## Known issues in revision 2
 
-- **USB-C reach.** The port is about 26 mm inside the page edge, and a normal plug overmould is taller than the room left by the 13 mm lid. The tunnel suits a slim plug with a long rigid body; otherwise fit a short USB-C extension. Settle once the port position is measured.
+- **USB-C plug at the board.** The extension's male plug needs about 1.4 mm of room each side of the port; at the guessed port height there is only 0.9 mm toward the cover. `build.py` warns until `usb_z` is measured; if it's real, the lid grows a little (raise `min_half_t`).
 - **Wires show at the hinge.** When open, the 7 mm wire passage is visible as a short gap in the gutter between the halves.
 - **Bezel screw bosses** in P3 start over the bezel pocket, a 4.5 mm overhang when printing seam-face down. Most printers manage it; add a small support if yours sags.
-- **Ballast is heavier than the spec's 125 g** (196 g, total ≈ 435 g), because the lid's centre of mass sits 18 mm behind the hinge at the stop. A lighter bar works if the 2 N target is relaxed: `build.py` reports the tipping force for any `ballast`.
+- **Ballast is heavier than the spec's 125 g** (196 g, total ≈ 440 g), because the lid's centre of mass sits 19 mm behind the hinge at the stop. Re-run the check with the real board weight.
+- **Fonts.** Cover and bezel use DejaVu because Fraunces / IBM Plex Mono couldn't be downloaded here. Set `font_path` to a local Fraunces Italic .ttf before the final export.
 - The cloth crosshatch texture on P5 and P4 is not modelled yet; P2 relies on a textured build plate.
