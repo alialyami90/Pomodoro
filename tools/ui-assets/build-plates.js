@@ -258,8 +258,14 @@ ${sizeDoc}
  * Fill masks already include the 3,2 unit off-register shift. Draw order: fill (orange), then line (blue).
  * todo masks are the dotted outline; draw them at 55% opacity under the finished strokes. */
 #pragma once
-#include "lvgl.h"
 #include "herb_species.h"
+#if defined(__has_include)
+#if __has_include("lvgl.h")
+#define HERB_HAVE_LVGL 1
+#endif
+#endif
+#ifdef HERB_HAVE_LVGL   /* empty until LVGL is in lib_deps */
+#include "lvgl.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -291,6 +297,7 @@ extern const herb_plate_images_t herb_plate_images[HERB_SPECIES_COUNT];
 #ifdef __cplusplus
 }
 #endif
+#endif /* HERB_HAVE_LVGL */
 `);
   let tbl = GUARD_OPEN + '#include "herb_images.h"\n\nconst herb_plate_images_t herb_plate_images[HERB_SPECIES_COUNT] = {\n';
   tbl += imgTable.map((r, i) => `    { /* ${SPECIES[i].id} */\n${fields.map((f) => `        .${f} = ${r[f]},`).join('\n')}\n    }`).join(',\n');

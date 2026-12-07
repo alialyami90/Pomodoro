@@ -12,6 +12,8 @@ Everything in `firmware/src/ui/assets/` is generated. Change the sources and re-
 
 The Node tools need Playwright with Chromium (`npm i -D playwright && npx playwright install chromium`). The Python tools need `fonttools brotli numpy` and Node's `lv_font_conv` (`npm i -g lv_font_conv`).
 
+`tools/ui-assets/lvgl-smoke/run.sh` builds LVGL 9.2 and the generated assets with the host gcc and renders a Focus-like frame to `docs/ui/reference/lvgl-smoke.png` (`lvgl-smoke-stamp.png` is a zoomed crop showing the stamp rotated −14° with live text): a quick check that masks, strokes, fonts and the rotated stamp work in real LVGL.
+
 All `.c` files that use LVGL are wrapped in `#if __has_include("lvgl.h")`, so the firmware still builds before LVGL is added to `lib_deps`.
 
 ## Species and plates
@@ -62,6 +64,16 @@ lv_obj_set_style_image_recolor_opa(img, LV_OPA_COVER, 0);
 Also: `herb_img_ready_outline` (Ready's placeholder: the focus flower dotted, 90 x 117 frame; the real species stays a surprise), and `herb_img_leaf_line` / `herb_img_leaf_fill` (the Week folio leaf, 26 x 14).
 
 Total image data is about 235 KB of flash.
+
+## Fonts
+
+`herb_fonts.h` declares 21 cuts (`herb_font_<face>_<size>`): `fr_sb` Fraunces SemiBold, `fr_sbi` SemiBold Italic, `fr_i` Italic, `fr_r` Regular, `mono_sb` / `mono_r` IBM Plex Mono. Fraunces is cut at its optical size for each pixel size, like the mockups. Big-number fonts (60, 52, 40, 36, 34, 24, 13) hold only digits, `:`, `,`, `/` and space; Latin fonts hold ASCII plus `· – — ’ … ‹ › −` (mono adds `→`). 4 bpp, uncompressed, so `LV_USE_FONT_COMPRESSED` is not needed; about 103 KB in all. Which font goes where is in `docs/ui/screens.md`.
+
+Both families are SIL Open Font License 1.1; the licences are in `assets/ui/fonts/`.
+
+## Sounds
+
+`herb_sounds.h`: `herb_snd_press`, `herb_snd_chime_new`, `herb_snd_bell`, `herb_snd_page`, as 16-bit mono PCM at 22050 Hz. When and how loud they play is in `docs/ui/build-notes.md`. WAV copies to listen to are in `assets/ui/sounds/`.
 
 ### Drawing a plate during focus
 
