@@ -35,3 +35,14 @@ jobs:
         run: pio test -e native
       - name: Build firmware (ESP32-S3)
         run: pio run -e waveshare_s3_28
+      - name: UI simulator screenshots
+        run: |
+          git clone --depth 1 -b v9.2.2 https://github.com/lvgl/lvgl /tmp/lvgl
+          cmake -S sim -B build/sim -DLVGL_DIR=/tmp/lvgl
+          cmake --build build/sim -j
+          mkdir -p build/shots
+          ./build/sim/flora_sim build/shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ui-sim-screenshots
+          path: firmware/build/shots
