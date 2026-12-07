@@ -12,7 +12,7 @@ Everything in `firmware/src/ui/assets/` is generated. Change the sources and re-
 
 The Node tools need Playwright with Chromium (`npm i -D playwright && npx playwright install chromium`). The Python tools need `fonttools brotli numpy` and Node's `lv_font_conv` (`npm i -g lv_font_conv`).
 
-`tools/ui-assets/lvgl-smoke/run.sh` builds LVGL 9.2 and the generated assets with the host gcc and renders a Focus-like frame to `docs/ui/reference/lvgl-smoke.png`: a quick check that masks, strokes, fonts and the rotated stamp work in real LVGL.
+`tools/ui-assets/lvgl-smoke/run.sh` builds LVGL 9.2 and the generated assets with the host gcc and renders a Focus-like frame to `docs/ui/reference/lvgl-smoke.png` (`lvgl-smoke-stamp.png` is a zoomed crop showing the stamp rotated −14° with live text): a quick check that masks, strokes, fonts and the rotated stamp work in real LVGL.
 
 All `.c` files that use LVGL are wrapped in `#if __has_include("lvgl.h")`, so the firmware still builds before LVGL is added to `lib_deps`.
 

@@ -74,8 +74,8 @@ a{color:#2F52A0}a:hover{color:#FF6A2B}
 <sc-for list="{{month}}" as="m" hint-placeholder-count="35">
 <div style="position: relative; height: 32px">
 <span style="position: absolute; left: 1px; top: -1px; font-size: 10px; color: #2F52A0">{{m.d}}</span>
-<span style="position: absolute; left: {{m.x}}px; top: {{m.y}}px; width: {{m.s}}px; height: {{m.s}}px; border-radius: 50%; background: #FF6A2B"></span>
-<span style="position: absolute; left: {{m.x2}}px; top: {{m.y2}}px; width: {{m.s}}px; height: {{m.s}}px; border-radius: 50%; border: 1.5px solid #2F52A0; box-sizing: border-box"></span>
+<sc-if value="{{m.d}}"><span style="position: absolute; left: {{m.x}}px; top: {{m.y}}px; width: {{m.s}}px; height: {{m.s}}px; border-radius: 50%; background: #FF6A2B"></span>
+<span style="position: absolute; left: {{m.x2}}px; top: {{m.y2}}px; width: {{m.s}}px; height: {{m.s}}px; border-radius: 50%; border: 1.5px solid #2F52A0; box-sizing: border-box"></span></sc-if>
 </div>
 </sc-for>
 </div>

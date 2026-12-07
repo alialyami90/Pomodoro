@@ -40,6 +40,8 @@ Pressed state for every control: bg (or border and label) turns overprint for 12
 
 **Header link.** "‹ READY", "TUE 8 DEC ›", "SETTINGS ›", "‹ DAY", "‹ HERBARIUM", "CHANGE ›". Drawn as header text, but the touch area is at least 44 x 36: `lv_obj_set_ext_click_area(label, 12)` plus `LV_OBJ_FLAG_CLICKABLE`, or a transparent 44 x 36 parent. On Device settings the whole 38 px row is the target.
 
+**Text from outside.** The Wi-Fi name and the time-zone label come from the phone setup and can hold characters the fonts lack (the fonts are Latin only). Before showing them, replace any glyph the font does not have with `?` (`lv_font_get_glyph_dsc` returns false) and cut to fit with `LV_LABEL_LONG_DOT`.
+
 **Unseen dot.** 5 x 5 orange circle, 4 px right of "TUE 8 DEC ›", vertically centred on the text. Shown while a wrap-up is waiting.
 
 **Pager dots.** Wrap-ups (5) only: 5 x 5 circles, 5 px apart, centred, bottom edge at y 235. Current page filled, others a 1 px ring, in the screen's text ink.
@@ -48,9 +50,9 @@ Pressed state for every control: bg (or border and label) turns overprint for 12
 
 **Timer digits (option B, pending Ali's pick).** Two labels with the same text and font: the offset copy at (+3, +2) in orange, drawn first; the main copy on top in the screen's ink (blue on paper, paper on the blue break, overprint on orange screens, where the copy is paper). Option A, if chosen: a single orange label (paper screens), and no offset copy. Fonts: Focus and Paused `fr_sb_60`, short break `fr_sb_40`, long break `fr_sb_34`, year total `fr_sb_60` (same two-label build).
 
-**Paused.** The plate column and both timer labels at 45% opacity (`lv_obj_set_style_opa(obj, 115, 0)`), faded over 300 ms.
+**Paused.** The plate column and both timer labels at 45% opacity (about 2.1 : 1 on purpose: paused should look faded; the 60 px digits stay legible) (`lv_obj_set_style_opa(obj, 115, 0)`), faded over 300 ms.
 
-**Stamp.** A 60 x 60 container (54 x 54 on Plate detail), radius `LV_RADIUS_CIRCLE`, 2 px orange border, transparent bg (paper bg on Plate detail), holding one centred label, `mono_sb_10` orange, line space −1, three lines: "NO. 4", "11:35", "8 DEC". Rotate the container: `lv_obj_set_style_transform_rotation(stamp, -140, 0)` with the pivot at its centre (`transform_pivot_x/y` = 30). LVGL draws a transformed object on a layer, so the text stays live; the layer is 60 x 60 and costs about 11 KB of RAM while shown. Its position is in the tables (centre of the box). On Pressed it drops in: scale 130% → 100% with `lv_anim_path_overshoot`, 250 ms, after the fill has landed.
+**Stamp.** A 60 x 60 container (54 x 54 on Plate detail), radius `LV_RADIUS_CIRCLE`, 2 px orange border, transparent bg (paper bg on Plate detail), holding one centred label, `mono_sb_10` orange, line space −1, three lines: "NO. 4", "11:35", "8 DEC". Rotate the container: `lv_obj_set_style_transform_rotation(stamp, -140, 0)` with the pivot at its centre (`transform_pivot_x/y` = 30). LVGL draws a transformed object on a layer, so the text stays live; the layer is 60 x 60 and costs about 11 KB of RAM while shown. Its position is in the tables (centre of the box). The stamp is decoration: the plate number and time it repeats are shown in full on the Day page and Plate detail, so its small orange text is allowed. On Pressed it drops in: scale 130% → 100% with `lv_anim_path_overshoot`, 250 ms, after the fill has landed.
 
 **Dashed frames.** LVGL borders cannot dash, but horizontal and vertical `lv_line`s can (`line_dash_width` 4, `line_dash_gap` 3, width 1). Draw empty goal cells and the Ready plate frame as four such lines. A plate frame with a sketch in it uses dash 1 / gap 2 (dotted).
 
@@ -62,7 +64,7 @@ Pressed state for every control: bg (or border and label) turns overprint for 12
 
 ## Plates
 
-See `docs/ui/assets.md`. In short: dotted `todo` mask at 55%, blue strokes grow by length during focus (one step per minute, 600 ms fade), at Pressed swap to the `line` mask and slide the `fill` mask in. On the blue break screen the same masks are recoloured paper (lines) and orange (fill).
+See `docs/ui/assets.md`. In short: dotted `todo` mask at 55%, blue strokes grow by length during focus (one step per minute, 600 ms fade), at Pressed swap to the `line` mask and slide the `fill` mask in. Check on the device that the swap from `lv_line`s to the mask does not visibly jump; if it does, keep the lines and only add the fill. On the blue break screen the same masks are recoloured paper (lines) and orange (fill).
 
 Ready always shows `herb_img_ready_outline` (the focus flower, dotted) in its dashed frame. The species is picked at Start and only revealed as the drawing grows.
 

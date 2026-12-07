@@ -449,16 +449,6 @@ Wrap-up page 3 of 5: Month. Ground: **paper**. Source: `docs/ui/mockups/HerbWrap
 | 30 | 44.7 | 183 | 12 | 13 | mono_r_10 | blue |  |  |
 | (box) | 53.7 | 195 | 18 | 18 |  |  | orange | radius 50% |
 | (box) | 55.7 | 193.5 | 18 | 18 |  |  | 1px solid blue | radius 50% |
-| (box) | -23.6 | 184 | 0 | 0 |  |  | orange | radius 50% |
-| (box) | -23.6 | 184 | 2 | 2 |  |  | 1px solid blue | radius 50% |
-| (box) | 8.1 | 184 | 0 | 0 |  |  | orange | radius 50% |
-| (box) | 8.1 | 184 | 2 | 2 |  |  | 1px solid blue | radius 50% |
-| (box) | 39.8 | 184 | 0 | 0 |  |  | orange | radius 50% |
-| (box) | 39.8 | 184 | 2 | 2 |  |  | 1px solid blue | radius 50% |
-| (box) | 71.6 | 184 | 0 | 0 |  |  | orange | radius 50% |
-| (box) | 71.6 | 184 | 2 | 2 |  |  | 1px solid blue | radius 50% |
-| (box) | 103.3 | 184 | 0 | 0 |  |  | orange | radius 50% |
-| (box) | 103.3 | 184 | 2 | 2 |  |  | 1px solid blue | radius 50% |
 | 142 | 242 | 44 | 66 | 32.4 | fr_sb_36 | orange |  |  |
 | PLATES / 59 HOURS | 242 | 80.4 | 66 | 30 | mono_r_10 | blue |  |  |
 | +18% VS OCT / NEW: 2 / SPECIES | 242 | 114.4 | 66 | 50 | mono_r_10 | blue | 1px solid blue |  |
