@@ -3,7 +3,7 @@
 How to turn the herbarium design into LVGL 9 screens. Read with:
 
 - `docs/ui-spec.md`: what the screens are and how they behave (flow, gestures, edge cases, data).
-- `docs/ui/screens.md`: the exact box, font and ink of every element on all 18 screens, with a 2x picture of each.
+- `docs/ui/screens.md`: the exact box, font and ink of every element on all 20 screens, with a 2x picture of each.
 - `docs/ui/assets.md`: the generated plates, fonts and sounds, and how to use them.
 
 The mockups in `docs/ui/mockups/` are the source of the pictures and tables. They started as the design canvas boards and carry the fixes listed at the end of this file.
@@ -110,3 +110,4 @@ The canvas (https://claude.ai/artifact/QB2bihsucabG18qLzq9wMH) is the concept; t
 13. New species: a thin orange ring behind the plate (stamp-like) instead of a tinted disc.
 14. Readable text is at least 10 px (plate times, calendar numbers, Latin names, labels). Mono 9 px and 8 px are gone.
 15. Font sizes rounded to the font set: welcome title 22 (was 21), sketch note 13 (was 12), plate detail name SemiBold Italic 22, year "most drawn" Italic 18.
+16. Added with the firmware: Set the time (by-hand clock) and Ready's "CLOCK NOT SET ›" state.

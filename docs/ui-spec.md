@@ -2,7 +2,7 @@
 
 > Mirrored from the [Herbarium UI design spec](https://claude.ai/artifact/MuZZvPzdeqDbxx3bv9meWC) doc on 2026-12-07. The flow diagram and mockups live in the original doc and on the [design canvas](https://claude.ai/artifact/QB2bihsucabG18qLzq9wMH). If the two disagree, update both.
 
-> **Build reference (2026-12-07).** The screens as they will be built, with the UI review's fixes, are in [`docs/ui/`](ui/): [`screens.md`](ui/screens.md) (exact boxes, fonts and inks of all 18 screens, with pictures), [`build-notes.md`](ui/build-notes.md) (LVGL recipes, motion, sound, and the list of changes from the canvas) and [`assets.md`](ui/assets.md) (generated plates, fonts, sounds). This file is updated to match them.
+> **Build reference (2026-12-07).** The screens as they will be built, with the UI review's fixes, are in [`docs/ui/`](ui/): [`screens.md`](ui/screens.md) (exact boxes, fonts and inks of all 20 screens, with pictures), [`build-notes.md`](ui/build-notes.md) (LVGL recipes, motion, sound, and the list of changes from the canvas) and [`assets.md`](ui/assets.md) (generated plates, fonts, sounds). This file is updated to match them.
 
 The Pomodoro device's screen is a two-ink risograph herbarium: every focus session draws one botanical plate, and the wrap-ups collect those plates into a herbarium, a folio, a flora and a yearly index. Mockups of every screen, at actual size, are on the [design canvas](https://claude.ai/artifact/QB2bihsucabG18qLzq9wMH) (page "Herbarium (final)").
 
@@ -100,6 +100,8 @@ The scale bar always shows one tick per minute of the chosen focus time, so it h
 - "Press it early?" confirmation
 - Welcome and Wi-Fi setup at first power-on
 - Settings page two (Device)
+- Set the time: a by-hand clock (day, month, year, hour, minute steppers and "set clock") for setups without Wi-Fi, opened from "set time by hand" on Welcome or from Ready
+- Ready while the clock has never been set: "CLOCK NOT SET ›" with an orange dot replaces the timings line and opens Set the time
 
 ## Flow
 

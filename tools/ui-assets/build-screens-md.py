@@ -33,6 +33,8 @@ ORDER = [
     ('settings', 'Settings page 1 of 2: Timings.'),
     ('settings-page-two-device', 'Settings page 2 of 2: Device.'),
     ('welcome-and-wi-fi-setup', 'First power-on.'),
+    ('set-the-time', 'By-hand clock: from "set time by hand" on Welcome or "CLOCK NOT SET ›" on Ready.'),
+    ('ready-clock-not-set', 'Ready while the clock has never been set.'),
 ]
 
 

@@ -640,3 +640,63 @@ First power-on. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
 | To learn the time, join this Wi-Fi from your phone: | 144 | 110.3 | 164 | 35.1 | fr_r_13 | blue |  |  |
 | herbarium-setup | 144 | 151.4 | 164 | 27 | mono_sb_12 | blue | 1px solid blue |  |
 | set time by hand | 144 | 192 | 145.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+
+## Set the time
+
+By-hand clock: from "set time by hand" on Welcome or "CLOCK NOT SET ›" on Ready. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
+
+![Set the time](reference/set-the-time@2x.png)
+
+| Element | x | y | w | h | Font | Ink | Fill / border | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
+| ‹ READY | 12 | 10 | 46.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px; hit 44x36 |
+| SET THE TIME | 228.8 | 10 | 79.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| (box) | 12 | 36 | 142 | 60 |  |  | bottom 1px solid faint |  |
+| DAY | 12 | 36 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| − | 12 | 52 | 38 | 38 | fr_r_22 | blue | 1px solid blue | radius 19px; button |
+| 9 | 76.2 | 57 | 13.6 | 28 | fr_sb_22 | overprint |  |  |
+| + | 116 | 52 | 38 | 38 | fr_r_22 | paper | blue | radius 19px; button |
+| (box) | 166 | 36 | 142 | 60 |  |  | bottom 1px solid faint |  |
+| MONTH | 166 | 36 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| − | 166 | 52 | 38 | 38 | fr_r_22 | blue | 1px solid blue | radius 19px; button |
+| Dec | 216.7 | 57 | 40.6 | 28 | fr_sb_22 | overprint |  |  |
+| + | 270 | 52 | 38 | 38 | fr_r_22 | paper | blue | radius 19px; button |
+| (box) | 12 | 102 | 142 | 60 |  |  | bottom 1px solid faint |  |
+| YEAR | 12 | 102 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| − | 12 | 118 | 38 | 38 | fr_r_22 | blue | 1px solid blue | radius 19px; button |
+| 2026 | 55.3 | 123 | 55.4 | 28 | fr_sb_22 | overprint |  |  |
+| + | 116 | 118 | 38 | 38 | fr_r_22 | paper | blue | radius 19px; button |
+| (box) | 166 | 102 | 142 | 60 |  |  | bottom 1px solid faint |  |
+| HOUR | 166 | 102 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| − | 166 | 118 | 38 | 38 | fr_r_22 | blue | 1px solid blue | radius 19px; button |
+| 9 | 221.2 | 123 | 31.6 | 28 | fr_sb_22 | overprint |  |  |
+| pm | 234.8 | 135 | 18 | 13 | mono_r_10 | overprint |  |  |
+| + | 270 | 118 | 38 | 38 | fr_r_22 | paper | blue | radius 19px; button |
+| (box) | 12 | 168 | 142 | 60 |  |  | bottom 1px solid faint |  |
+| MINUTE | 12 | 168 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| − | 12 | 184 | 38 | 38 | fr_r_22 | blue | 1px solid blue | radius 19px; button |
+| 05 | 69.2 | 189 | 27.7 | 28 | fr_sb_22 | overprint |  |  |
+| + | 116 | 184 | 38 | 38 | fr_r_22 | paper | blue | radius 19px; button |
+| Wi-Fi can fix it later. | 166 | 168 | 142 | 16 | fr_r_13 | blue |  |  |
+| set clock | 166 | 190 | 142 | 36 | mono_sb_12 | paper | blue, 1px solid blue | radius 18px; button |
+
+## Ready (clock not set)
+
+Ready while the clock has never been set. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
+
+![Ready (clock not set)](reference/ready-clock-not-set@2x.png)
+
+| Element | x | y | w | h | Font | Ink | Fill / border | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
+| TUE 8 DEC › | 12 | 10 | 72.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px; hit 44x36 |
+| SETTINGS › | 242 | 10 | 66 | 13 | mono_sb_10 | blue |  | letter space 0.6px; hit 44x36 |
+| (box) | 12 | 36 | 118 | 170 |  |  | 1px dashed blue |  |
+| (plate frame) | 26 | 54 | 90 | 117 |  |  |  |  |
+| PLATE 05 | 47 | 175 | 48 | 13 | mono_sb_10 | blue |  |  |
+| What will grow next? | 142 | 42 | 166 | 50.4 | fr_i_24 | blue |  |  |
+| CLOCK NOT SET › | 142 | 100.4 | 96 | 13 | mono_sb_10 | blue |  | letter space 0.4px; hit 44x36 |
+| (box) | 242 | 104.4 | 5 | 5 |  |  | orange | radius 50% |
+| Start drawing | 142 | 122.4 | 166 | 48 | fr_sb_20 | overprint | orange | radius 24px; button |
+| 8 boxes, every 18 px | 142 | 180.4 | 140 | 18 |  |  |  | each 14 wide; heights 18, bottoms aligned; 4 orange, then 4 1px solid blue |
