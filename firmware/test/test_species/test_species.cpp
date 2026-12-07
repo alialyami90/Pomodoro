@@ -10,8 +10,9 @@ void tearDown() {}
 static PickContext ctx(int hour) {
   PickContext c{};
   c.hour = hour;
+  c.dayEndHour = 4;
   c.finishedTotal = 0;
-  c.streakIfFinished = 1;
+  c.streak = 0;
   c.foundMask = 0;
   c.last = kNoSpecies;
   return c;
@@ -51,7 +52,9 @@ static void test_rare_unlock_is_next_plate() {
   c.foundMask = 1u << static_cast<int>(Species::MemoryGinkgo);
   c.finishedTotal = 100;
   TEST_ASSERT_EQUAL(Species::CatTail, pickSpecies(c, r));
-  c.streakIfFinished = 7;
+  c.streak = 6;
+  TEST_ASSERT_NOT_EQUAL(Species::Catnip, pickSpecies(c, r));  // day 7 not reached yet
+  c.streak = 7;
   TEST_ASSERT_EQUAL(Species::Catnip, pickSpecies(c, r));
 }
 
@@ -65,6 +68,23 @@ static void test_found_rare_joins_pool() {
   TEST_ASSERT_TRUE(saw);
 }
 
+static void test_small_hours_are_evening() {
+  // Under the 4 AM rule, 1 AM belongs to the evening before.
+  Rng r{5};
+  bool sawLavender = false;
+  for (int i = 0; i < 400; ++i) {
+    Species s = pickSpecies(ctx(1), r);
+    TEST_ASSERT_TRUE(s != Species::MorningTulip);
+    if (s == Species::QuietLavender) sawLavender = true;
+  }
+  TEST_ASSERT_TRUE(sawLavender);
+  TEST_ASSERT_TRUE(isMorning(4, 4));
+  TEST_ASSERT_FALSE(isMorning(3, 4));
+  TEST_ASSERT_TRUE(isEvening(3, 4));
+  TEST_ASSERT_FALSE(isEvening(4, 4));
+  TEST_ASSERT_FALSE(isMorning(11, 4));
+}
+
 static void test_info_names() {
   TEST_ASSERT_EQUAL_STRING("Nepeta cataria", speciesInfo(Species::Catnip).latin);
   TEST_ASSERT_EQUAL_STRING("focus flower", speciesInfo(Species::FocusFlower).common);
@@ -76,6 +96,7 @@ int main(int, char**) {
   RUN_TEST(test_time_gated_species);
   RUN_TEST(test_rare_unlock_is_next_plate);
   RUN_TEST(test_found_rare_joins_pool);
+  RUN_TEST(test_small_hours_are_evening);
   RUN_TEST(test_info_names);
   return UNITY_END();
 }

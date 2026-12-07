@@ -13,7 +13,7 @@ struct Settings {
   uint8_t longEvery = 4;     // 2..8
   uint8_t dailyGoal = 8;     // 1..12
   Chime chime = Chime::Soft;
-  uint8_t dayEndHour = 4;    // a day ends at 04:00 local
+  uint8_t dayEndHour = 4;    // a day ends at 04:00 local (0..6, see kMaxDayEndHour)
   uint8_t weekStart = 0;     // 0 = Sunday
   bool clock24h = false;
   uint8_t brightness = 80;   // 10..100 %
@@ -26,6 +26,9 @@ struct Settings {
 struct Range {
   int min, max, step;
 };
+
+// The day boundary must stay well before the 9 PM wrap-up and the 11 AM tulip window.
+constexpr uint8_t kMaxDayEndHour = 6;
 
 constexpr Range kFocusRange{5, 90, 5};
 constexpr Range kShortRange{1, 30, 1};
@@ -53,7 +56,7 @@ inline bool Settings::sanitize() {
   dailyGoal = static_cast<uint8_t>(clampToRange(kGoalRange, dailyGoal));
   brightness = static_cast<uint8_t>(clampToRange(kBrightnessRange, brightness));
   if (static_cast<uint8_t>(chime) > 2) chime = Chime::Soft;
-  if (dayEndHour > 23) dayEndHour = 4;
+  if (dayEndHour > kMaxDayEndHour) dayEndHour = kMaxDayEndHour;
   if (weekStart > 6) weekStart = 0;
   if (tzOffsetMin < -12 * 60 || tzOffsetMin > 14 * 60) tzOffsetMin = 0;
   return before.focusMin != focusMin || before.shortMin != shortMin || before.longMin != longMin ||

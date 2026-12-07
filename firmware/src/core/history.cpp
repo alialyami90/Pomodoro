@@ -4,8 +4,6 @@
 
 namespace core {
 
-static constexpr uint32_t kMagic = 0x48524231;  // "HRB1"
-static constexpr uint16_t kVersion = 1;
 
 uint32_t crc32(const uint8_t* data, size_t len) {
   uint32_t c = 0xFFFFFFFFu;
@@ -132,18 +130,12 @@ AddResult History::add(const Plate& p, uint8_t goal, int dayEndHour) {
   AddResult r;
   const DayNum d = logicalDay(p.start, dayEndHour);
 
-  // Keep the plate list; drop the oldest if full.
-  if (plateCount_ == kPlateCap) {
-    memmove(&plates_[0], &plates_[1], sizeof(Plate) * (kPlateCap - 1));
-    --plateCount_;
-  }
-  uint16_t pos = plateCount_;
-  while (pos > 0 && plates_[pos - 1].start > p.start) --pos;
-  memmove(&plates_[pos + 1], &plates_[pos], sizeof(Plate) * (plateCount_ - pos));
-  plates_[pos] = p;
-  ++plateCount_;
+  insertPlate(p);
 
   DaySummary& s = dayFor(d, goal);
+  // The last species counts sketches too, so the screen never shows the same
+  // species twice in a row (decided in review of PR 1).
+  if (p.species < kSpeciesCount) lastSpecies_ = p.species;
   if (!p.finished) {
     if (s.sketches < 255) ++s.sketches;
     r.streak = currentStreak(d);
@@ -163,7 +155,6 @@ AddResult History::add(const Plate& p, uint8_t goal, int dayEndHour) {
     firstFound_[sp] = d;
     r.newSpecies = true;
   }
-  lastSpecies_ = sp;
 
   r.streak = currentStreak(d);
   if (r.streak > longestStreak_) longestStreak_ = r.streak;
@@ -228,104 +219,184 @@ void History::prune(DayNum today) {
 }
 
 // ---- serialization --------------------------------------------------------
+//
+// Each section is its own small blob so a save rewrites only what changed and
+// stays well under the NVS page size:
+//   header  magic u32 ('H','R','B',section), version u16, count u16
+//   payload count records (raw structs, sizes pinned by static_assert)
+//   crc32   over header + payload
+// Version rule: bump kVersion when any record layout changes, and add a
+// migration from the old layout in loadSection(). Never drop old versions.
+
+static_assert(sizeof(Plate) == 8, "Plate layout is part of the flash format; bump kVersion");
+static_assert(sizeof(DaySummary) == 12, "DaySummary layout is part of the flash format; bump kVersion");
+static_assert(sizeof(YearTotal) == 28, "YearTotal layout is part of the flash format; bump kVersion");
 
 namespace {
-struct Writer {
-  uint8_t* p;
-  size_t cap, n = 0;
-  bool ok = true;
-  void put(const void* src, size_t len) {
-    if (n + len > cap) {
-      ok = false;
-      return;
-    }
-    memcpy(p + n, src, len);
-    n += len;
-  }
-  template <typename T> void v(const T& x) { put(&x, sizeof(T)); }
+constexpr size_t kHeader = 4 + 2 + 2;
+constexpr size_t kCrc = 4;
+
+uint32_t magicFor(Section s) { return 0x00425248u | (static_cast<uint32_t>('0' + static_cast<int>(s)) << 24); }
+
+struct MetaV1 {
+  uint32_t finishedTotal;
+  uint16_t foundMask;
+  uint16_t longestStreak;
+  DayNum firstFound[kSpeciesCount];
+  uint8_t lastSpecies;
+  uint8_t _pad[3];
 };
-struct Reader {
-  const uint8_t* p;
-  size_t len, n = 0;
-  bool ok = true;
-  void get(void* dst, size_t l) {
-    if (n + l > len) {
-      ok = false;
-      return;
-    }
-    memcpy(dst, p + n, l);
-    n += l;
-  }
-  template <typename T> void v(T& x) { get(&x, sizeof(T)); }
-};
+static_assert(sizeof(MetaV1) == 48, "MetaV1 layout is part of the flash format; bump kVersion");
+
+size_t writeBlob(Section s, const void* payload, size_t recSize, uint16_t count, uint8_t* out, size_t cap) {
+  const size_t n = kHeader + recSize * count + kCrc;
+  if (n > cap) return 0;
+  const uint32_t magic = magicFor(s);
+  memcpy(out, &magic, 4);
+  memcpy(out + 4, &History::kVersion, 2);
+  memcpy(out + 6, &count, 2);
+  if (count) memcpy(out + kHeader, payload, recSize * count);
+  const uint32_t c = crc32(out, n - kCrc);
+  memcpy(out + n - kCrc, &c, 4);
+  return n;
+}
 }  // namespace
 
-size_t History::serializedSize() {
-  return sizeof(uint32_t) + sizeof(uint16_t) +            // magic, version
-         sizeof(uint16_t) + sizeof(Plate) * kPlateCap +   // plates (full array)
-         sizeof(uint16_t) + sizeof(DaySummary) * kDayCap + sizeof(uint8_t) +
-         sizeof(YearTotal) * kYearCap + sizeof(uint32_t) + sizeof(uint16_t) +
-         sizeof(DayNum) * kSpeciesCount + sizeof(uint16_t) + sizeof(uint8_t) +
-         sizeof(uint32_t);  // crc
+size_t History::maxBlobSize(Section s) {
+  switch (s) {
+    case Section::Meta: return kHeader + sizeof(MetaV1) + kCrc;
+    case Section::Days: return kHeader + sizeof(DaySummary) * kDayCap + kCrc;
+    case Section::Years: return kHeader + sizeof(YearTotal) * kYearCap + kCrc;
+    case Section::Plates: return kHeader + sizeof(Plate) * kPlatesPerMonthCap + kCrc;
+    case Section::Pending: return kHeader + sizeof(PendingPlate) + kCrc;
+  }
+  return 0;
 }
 
-size_t History::serialize(uint8_t* out, size_t cap) const {
-  Writer w{out, cap};
-  w.v(kMagic);
-  w.v(kVersion);
-  w.v(plateCount_);
-  w.put(plates_, sizeof(Plate) * plateCount_);
-  w.v(dayCount_);
-  w.put(days_, sizeof(DaySummary) * dayCount_);
-  w.v(yearCount_);
-  w.put(years_, sizeof(YearTotal) * yearCount_);
-  w.v(finishedTotal_);
-  w.v(foundMask_);
-  w.put(firstFound_, sizeof(firstFound_));
-  w.v(longestStreak_);
-  w.v(lastSpecies_);
-  if (!w.ok) return 0;
-  uint32_t c = crc32(out, w.n);
-  w.v(c);
-  return w.ok ? w.n : 0;
+int32_t History::plateMonth(const Plate& p, int dayEndHour) {
+  return monthKey(logicalDay(p.start, dayEndHour));
 }
 
-bool History::deserialize(const uint8_t* in, size_t len) {
-  // Any failure leaves an empty history (the caller starts fresh).
-  if (len < 4 + 2 + 4) return fail();
-  uint32_t stored;
-  memcpy(&stored, in + len - 4, 4);
-  if (crc32(in, len - 4) != stored) return fail();
-  Reader r{in, len - 4};
-  uint32_t magic;
-  uint16_t ver;
-  r.v(magic);
-  r.v(ver);
-  if (!r.ok || magic != kMagic || ver != kVersion) return fail();
-  // The CRC matched, so the blob is intact; read straight into this object
-  // (a temporary History is ~10 KB, too big for the Arduino loop stack).
-  clear();
-  r.v(plateCount_);
-  if (!r.ok || plateCount_ > kPlateCap) return fail();
-  r.get(plates_, sizeof(Plate) * plateCount_);
-  r.v(dayCount_);
-  if (!r.ok || dayCount_ > kDayCap) return fail();
-  r.get(days_, sizeof(DaySummary) * dayCount_);
-  r.v(yearCount_);
-  if (!r.ok || yearCount_ > kYearCap) return fail();
-  r.get(years_, sizeof(YearTotal) * yearCount_);
-  r.v(finishedTotal_);
-  r.v(foundMask_);
-  r.get(firstFound_, sizeof(firstFound_));
-  r.v(longestStreak_);
-  r.v(lastSpecies_);
-  if (!r.ok || r.n != r.len) return fail();
+size_t History::save(Section s, uint8_t* out, size_t cap, int32_t month, int dayEndHour) const {
+  switch (s) {
+    case Section::Meta: {
+      MetaV1 m;
+      memset(&m, 0, sizeof(m));
+      m.finishedTotal = finishedTotal_;
+      m.foundMask = foundMask_;
+      m.longestStreak = longestStreak_;
+      memcpy(m.firstFound, firstFound_, sizeof(firstFound_));
+      m.lastSpecies = lastSpecies_;
+      return writeBlob(s, &m, sizeof(m), 1, out, cap);
+    }
+    case Section::Days: return writeBlob(s, days_, sizeof(DaySummary), dayCount_, out, cap);
+    case Section::Years: return writeBlob(s, years_, sizeof(YearTotal), yearCount_, out, cap);
+    case Section::Plates: {
+      // Plates of one month are contiguous because plates_ is sorted by time.
+      uint16_t first = 0, count = 0;
+      for (uint16_t i = 0; i < plateCount_; ++i) {
+        if (plateMonth(plates_[i], dayEndHour) != month) continue;
+        if (count == 0) first = i;
+        ++count;
+      }
+      if (count > kPlatesPerMonthCap) {
+        first = static_cast<uint16_t>(first + count - kPlatesPerMonthCap);
+        count = kPlatesPerMonthCap;
+      }
+      return writeBlob(s, plates_ + first, sizeof(Plate), count, out, cap);
+    }
+    case Section::Pending:
+      break;  // use savePending()
+  }
+  return 0;
+}
+
+LoadStatus History::load(Section s, const uint8_t* in, size_t len) {
+  if (len < kHeader + kCrc) return LoadStatus::Corrupt;
+  uint32_t magic, stored;
+  uint16_t ver, count;
+  memcpy(&magic, in, 4);
+  memcpy(&ver, in + 4, 2);
+  memcpy(&count, in + 6, 2);
+  memcpy(&stored, in + len - kCrc, 4);
+  if (magic != magicFor(s) || crc32(in, len - kCrc) != stored) return LoadStatus::Corrupt;
+  if (ver > kVersion) return LoadStatus::TooNew;
+  // ver < kVersion: migrate here when a version 2 exists. Version 1 is the first.
+  const uint8_t* p = in + kHeader;
+  const size_t payload = len - kHeader - kCrc;
+  switch (s) {
+    case Section::Meta: {
+      if (count != 1 || payload != sizeof(MetaV1)) return LoadStatus::Corrupt;
+      MetaV1 m;
+      memcpy(&m, p, sizeof(m));
+      finishedTotal_ = m.finishedTotal;
+      foundMask_ = m.foundMask;
+      longestStreak_ = m.longestStreak;
+      memcpy(firstFound_, m.firstFound, sizeof(firstFound_));
+      lastSpecies_ = m.lastSpecies;
+      return LoadStatus::Ok;
+    }
+    case Section::Days:
+      if (count > kDayCap || payload != sizeof(DaySummary) * count) return LoadStatus::Corrupt;
+      memcpy(days_, p, payload);
+      dayCount_ = count;
+      return LoadStatus::Ok;
+    case Section::Years:
+      if (count > kYearCap || payload != sizeof(YearTotal) * count) return LoadStatus::Corrupt;
+      memcpy(years_, p, payload);
+      yearCount_ = static_cast<uint8_t>(count);
+      return LoadStatus::Ok;
+    case Section::Plates: {
+      if (count > kPlatesPerMonthCap || payload != sizeof(Plate) * count) return LoadStatus::Corrupt;
+      // Merge into the sorted list (months may load in any order).
+      for (uint16_t i = 0; i < count; ++i) {
+        Plate pl;
+        memcpy(&pl, p + i * sizeof(Plate), sizeof(Plate));
+        insertPlate(pl);
+      }
+      return LoadStatus::Ok;
+    }
+    case Section::Pending:
+      break;  // use loadPending()
+  }
+  return LoadStatus::Corrupt;
+}
+
+void History::insertPlate(const Plate& p) {
+  if (plateCount_ == kPlateCap) {
+    memmove(&plates_[0], &plates_[1], sizeof(Plate) * (kPlateCap - 1));
+    --plateCount_;
+  }
+  uint16_t pos = plateCount_;
+  while (pos > 0 && plates_[pos - 1].start > p.start) --pos;
+  memmove(&plates_[pos + 1], &plates_[pos], sizeof(Plate) * (plateCount_ - pos));
+  plates_[pos] = p;
+  ++plateCount_;
+}
+
+// ---- pending plate (power lost during focus) --------------------------------
+
+size_t savePending(const PendingPlate& p, uint8_t* out, size_t cap) {
+  return writeBlob(Section::Pending, &p, sizeof(p), 1, out, cap);
+}
+
+bool loadPending(const uint8_t* in, size_t len, PendingPlate& p) {
+  if (len != kHeader + sizeof(PendingPlate) + kCrc) return false;
+  uint32_t magic, stored;
+  memcpy(&magic, in, 4);
+  memcpy(&stored, in + len - kCrc, 4);
+  if (magic != magicFor(Section::Pending) || crc32(in, len - kCrc) != stored) return false;
+  memcpy(&p, in + kHeader, sizeof(p));
   return true;
 }
 
-bool History::fail() {
-  clear();
-  return false;
+Plate sketchFromPending(const PendingPlate& p) {
+  Plate s{};
+  s.start = p.start;
+  s.minutes = p.minutesDone;
+  s.species = p.species;
+  s.finished = 0;
+  return s;
 }
 
 }  // namespace core

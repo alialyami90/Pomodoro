@@ -19,6 +19,9 @@ const SpeciesInfo& speciesInfo(Species s) {
   return kInfo[i < kSpeciesCount ? i : 0];
 }
 
+bool isMorning(int hour, int dayEndHour) { return hour >= dayEndHour && hour < kTulipBeforeHour; }
+bool isEvening(int hour, int dayEndHour) { return hour >= kLavenderFromHour || hour < dayEndHour; }
+
 static bool found(const PickContext& c, Species s) {
   return (c.foundMask >> static_cast<uint8_t>(s)) & 1u;
 }
@@ -27,7 +30,7 @@ bool rareRuleMet(Species s, const PickContext& c) {
   switch (s) {
     case Species::MemoryGinkgo: return c.finishedTotal >= kGinkgoPlates;
     case Species::CatTail: return c.finishedTotal >= kCatTailPlates;
-    case Species::Catnip: return c.streakIfFinished >= kCatnipStreak;
+    case Species::Catnip: return c.streak >= kCatnipStreak;
     default: return false;
   }
 }
@@ -45,8 +48,8 @@ Species pickSpecies(const PickContext& c, Rng& rng) {
     Species s = static_cast<Species>(i);
     bool ok;
     switch (s) {
-      case Species::MorningTulip: ok = c.hour < kTulipBeforeHour; break;
-      case Species::QuietLavender: ok = c.hour >= kLavenderFromHour; break;
+      case Species::MorningTulip: ok = isMorning(c.hour, c.dayEndHour); break;
+      case Species::QuietLavender: ok = isEvening(c.hour, c.dayEndHour); break;
       case Species::MemoryGinkgo:
       case Species::CatTail:
       case Species::Catnip: ok = found(c, s); break;

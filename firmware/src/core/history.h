@@ -58,9 +58,36 @@ struct AddResult {
   uint16_t streak = 0;       // streak after this plate
 };
 
+// Flash sections. Each is saved as its own blob (see History::save).
+enum class Section : uint8_t { Meta = 0, Days = 1, Years = 2, Plates = 3, Pending = 4 };
+
+enum class LoadStatus : uint8_t {
+  Ok,
+  Corrupt,  // bad CRC, wrong magic or bad size: keep the raw blob as a backup, start empty
+  TooNew,   // written by a newer firmware: never overwrite it, keep it as a backup
+};
+
+// A focus session in progress, saved once when focus starts (a session
+// boundary, so no per-second writes). If power is lost, the next boot turns
+// it into an unfinished sketch (spec: "Power lost during focus").
+struct PendingPlate {
+  uint32_t start;       // local seconds
+  uint8_t species;
+  uint8_t minutesDone;  // updated only at pause, which is also a boundary
+  uint8_t _pad[2];
+};
+static_assert(sizeof(PendingPlate) == 8, "PendingPlate layout is part of the flash format");
+
+size_t savePending(const PendingPlate& p, uint8_t* out, size_t cap);
+bool loadPending(const uint8_t* in, size_t len, PendingPlate& p);
+Plate sketchFromPending(const PendingPlate& p);
+
 class History {
  public:
-  static constexpr uint16_t kPlateCap = 600;  // ~2 months at 10 plates/day
+  static constexpr uint16_t kVersion = 1;  // flash format version, see history.cpp
+  // Two months of plates: 62 days x (goal max 12 + a few sketches).
+  static constexpr uint16_t kPlatesPerMonthCap = 31 * 16;
+  static constexpr uint16_t kPlateCap = 2 * kPlatesPerMonthCap;
   static constexpr uint16_t kDayCap = 400;
   static constexpr uint8_t kYearCap = 20;
 
@@ -99,17 +126,19 @@ class History {
   // Species most drawn in a year, or kNoSpecies.
   uint8_t mostDrawn(int y) const;
 
-  // Serialization for flash. Format: magic, version, payload, CRC32.
-  static size_t serializedSize();
-  size_t serialize(uint8_t* out, size_t cap) const;
-  // On any failure (bad CRC, wrong version, truncated) the history is left empty.
-  bool deserialize(const uint8_t* in, size_t len);
+  // Flash format. Save each section to its own key; Plates is saved per month
+  // (key by plateMonth()), so a new plate rewrites only its own month.
+  // load() for Plates merges, so load every month key you have.
+  static size_t maxBlobSize(Section s);
+  static int32_t plateMonth(const Plate& p, int dayEndHour);
+  size_t save(Section s, uint8_t* out, size_t cap, int32_t month = 0, int dayEndHour = 4) const;
+  LoadStatus load(Section s, const uint8_t* in, size_t len);
 
   // Remove plates older than the start of the month before `today`.
   void prune(DayNum today);
 
  private:
-  bool fail();
+  void insertPlate(const Plate& p);
   DaySummary* findDay(DayNum d);
   const DaySummary* findDay(DayNum d) const;
   DaySummary& dayFor(DayNum d, uint8_t goal);

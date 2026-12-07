@@ -84,6 +84,13 @@ static void test_month_keys() {
   TEST_ASSERT_EQUAL(daysFromCivil(2027, 1, 1), monthFirstDay(2026 * 12 + 12));
 }
 
+static void test_day_end_hour_is_clamped() {
+  Settings t;
+  t.dayEndHour = 23;
+  TEST_ASSERT_TRUE(t.sanitize());
+  TEST_ASSERT_EQUAL(kMaxDayEndHour, t.dayEndHour);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_day_due_at_9pm_or_goal);
@@ -93,5 +100,6 @@ int main(int, char**) {
   RUN_TEST(test_month_on_first_evening);
   RUN_TEST(test_year_on_new_years_eve);
   RUN_TEST(test_month_keys);
+  RUN_TEST(test_day_end_hour_is_clamped);
   return UNITY_END();
 }

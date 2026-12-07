@@ -1,6 +1,7 @@
 #include <unity.h>
 
 #include <stdlib.h>
+#include <string.h>
 
 #include "core/history.h"
 
@@ -143,26 +144,84 @@ static void test_day_cap_drops_oldest() {
   TEST_ASSERT_EQUAL(History::kDayCap + 10, (int)h->currentStreak(D(2025, 1, 1) + History::kDayCap + 9) + 10);
 }
 
-static void test_serialize_roundtrip_and_corruption() {
+static void roundtrip(History& src, History& dst, Section sec, int32_t month = 0) {
+  uint8_t* buf = static_cast<uint8_t*>(malloc(History::maxBlobSize(sec)));
+  size_t n = src.save(sec, buf, History::maxBlobSize(sec), month, DEH);
+  TEST_ASSERT_TRUE(n > 0);
+  TEST_ASSERT_EQUAL(LoadStatus::Ok, dst.load(sec, buf, n));
+  free(buf);
+}
+
+static void test_sections_roundtrip() {
+  h->add(plate(2026, 11, 29, 10, 0, 3), 8, DEH);
   h->add(plate(2026, 12, 6, 10, 0, 3), 8, DEH);
   h->add(plate(2026, 12, 7, 10, 0, 8), 8, DEH);
   h->add(plate(2026, 12, 7, 11, 0, 2, false, 7), 8, DEH);
-  const size_t cap = History::serializedSize();
-  uint8_t* buf = static_cast<uint8_t*>(malloc(cap));
-  size_t n = h->serialize(buf, cap);
-  TEST_ASSERT_TRUE(n > 0 && n <= cap);
   History* g = new History();
-  TEST_ASSERT_TRUE(g->deserialize(buf, n));
-  TEST_ASSERT_EQUAL(2u, g->finishedTotal());
+  roundtrip(*h, *g, Section::Meta);
+  roundtrip(*h, *g, Section::Days);
+  roundtrip(*h, *g, Section::Years);
+  roundtrip(*h, *g, Section::Plates, 2026 * 12 + 11);  // December first
+  roundtrip(*h, *g, Section::Plates, 2026 * 12 + 10);  // then November (merges in order)
+  TEST_ASSERT_EQUAL(3u, g->finishedTotal());
   TEST_ASSERT_EQUAL(2, g->currentStreak(D(2026, 12, 7)));
   TEST_ASSERT_EQUAL(1, g->day(D(2026, 12, 7)).sketches);
   TEST_ASSERT_EQUAL(h->foundMask(), g->foundMask());
-  buf[10] ^= 0x55;
-  TEST_ASSERT_FALSE(g->deserialize(buf, n));
-  TEST_ASSERT_EQUAL(0u, g->finishedTotal());  // a bad blob leaves an empty history
-  TEST_ASSERT_FALSE(g->deserialize(buf, 3));
+  TEST_ASSERT_EQUAL(D(2026, 12, 7), g->foundOn(Species::Catnip));
+  TEST_ASSERT_EQUAL(3, g->year(2026)->plates);
+  Plate out[4];
+  TEST_ASSERT_EQUAL(1, g->platesOn(D(2026, 11, 29), DEH, out, 4));
+  TEST_ASSERT_EQUAL(2, g->platesOn(D(2026, 12, 7), DEH, out, 4));
   delete g;
-  free(buf);
+}
+
+static void test_month_blob_holds_only_that_month() {
+  h->add(plate(2026, 11, 29, 10, 0, 3), 8, DEH);
+  h->add(plate(2026, 12, 1, 2, 0, 3), 8, DEH);  // 2 AM on Dec 1 is still Nov 30
+  h->add(plate(2026, 12, 7, 10, 0, 3), 8, DEH);
+  uint8_t buf[64 * 8];
+  size_t n = h->save(Section::Plates, buf, sizeof(buf), 2026 * 12 + 10, DEH);
+  TEST_ASSERT_EQUAL(8 + 2 * 8 + 4, n);
+  // Size limits from the review: every blob stays far below an NVS page set.
+  TEST_ASSERT_TRUE(History::maxBlobSize(Section::Plates) <= 4096);
+  TEST_ASSERT_TRUE(History::maxBlobSize(Section::Days) <= 5000);
+}
+
+static void test_corrupt_and_newer_are_reported() {
+  h->add(plate(2026, 12, 7, 10, 0, 1), 8, DEH);
+  uint8_t buf[256];
+  size_t n = h->save(Section::Meta, buf, sizeof(buf));
+  History* g = new History();
+  buf[12] ^= 0x55;
+  TEST_ASSERT_EQUAL(LoadStatus::Corrupt, g->load(Section::Meta, buf, n));
+  TEST_ASSERT_EQUAL(LoadStatus::Corrupt, g->load(Section::Meta, buf, 3));
+  buf[12] ^= 0x55;
+  TEST_ASSERT_EQUAL(LoadStatus::Corrupt, g->load(Section::Days, buf, n));  // wrong section
+  // A newer firmware's blob (version 2) with a valid CRC.
+  uint16_t v2 = History::kVersion + 1;
+  memcpy(buf + 4, &v2, 2);
+  uint32_t c = crc32(buf, n - 4);
+  memcpy(buf + n - 4, &c, 4);
+  TEST_ASSERT_EQUAL(LoadStatus::TooNew, g->load(Section::Meta, buf, n));
+  delete g;
+}
+
+static void test_pending_plate_becomes_sketch() {
+  PendingPlate p{};
+  p.start = static_cast<uint32_t>(localFromCivil(2026, 12, 7, 10, 0));
+  p.species = 5;
+  p.minutesDone = 12;
+  uint8_t buf[32];
+  size_t n = savePending(p, buf, sizeof(buf));
+  PendingPlate q{};
+  TEST_ASSERT_TRUE(loadPending(buf, n, q));
+  buf[9] ^= 1;
+  TEST_ASSERT_FALSE(loadPending(buf, n, q));
+  Plate s = sketchFromPending(q);
+  TEST_ASSERT_EQUAL(0, s.finished);
+  h->add(s, 8, DEH);
+  TEST_ASSERT_EQUAL(1, h->day(D(2026, 12, 7)).sketches);
+  TEST_ASSERT_EQUAL(5, h->lastSpecies());  // sketches count for "never twice in a row"
 }
 
 int main(int, char**) {
@@ -177,6 +236,9 @@ int main(int, char**) {
   RUN_TEST(test_year_boundary_with_4am_rule);
   RUN_TEST(test_prune_keeps_two_months);
   RUN_TEST(test_day_cap_drops_oldest);
-  RUN_TEST(test_serialize_roundtrip_and_corruption);
+  RUN_TEST(test_sections_roundtrip);
+  RUN_TEST(test_month_blob_holds_only_that_month);
+  RUN_TEST(test_corrupt_and_newer_are_reported);
+  RUN_TEST(test_pending_plate_becomes_sketch);
   return UNITY_END();
 }

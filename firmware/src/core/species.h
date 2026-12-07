@@ -36,12 +36,17 @@ constexpr uint16_t kCatTailPlates = 100;
 constexpr uint16_t kCatnipStreak = 7;
 
 struct PickContext {
-  int hour;                 // local hour the plate starts (0..23)
+  int hour;                 // local clock hour the plate starts (0..23)
+  int dayEndHour;           // day boundary (settings), so 1 AM still counts as evening
   uint32_t finishedTotal;   // finished plates before this one
-  uint16_t streakIfFinished;  // streak length if this plate gets finished today
+  uint16_t streak;          // current streak, not counting this plate
   uint16_t foundMask;       // bit i set = species i already pressed at least once
   uint8_t last;             // species of the previous plate, or kNoSpecies
 };
+
+// Morning: from the day boundary until 11 AM. Evening: from 6 PM until the day boundary.
+bool isMorning(int hour, int dayEndHour);
+bool isEvening(int hour, int dayEndHour);
 
 // Simple deterministic RNG so the picker is testable. Seed from esp_random() on device.
 struct Rng {
@@ -61,7 +66,8 @@ struct Rng {
 bool rareRuleMet(Species s, const PickContext& c);
 
 // Pick the species for the plate that is about to start.
-// - A rare species whose rule is met for the first time is picked straight away.
+// - A rare species whose rule is already met (by finished plates before this
+//   one) and that was never found is picked: "the very next plate".
 // - Otherwise pick uniformly from the pool (commons, found rares, the tulip
 //   before 11 AM, the lavender from 6 PM), never the same as last time.
 Species pickSpecies(const PickContext& c, Rng& rng);
