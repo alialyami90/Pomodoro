@@ -1,0 +1,15 @@
+{
+  "name": "herbarium-ui-assets",
+  "private": true,
+  "description": "Generators for the herbarium UI assets (plates, fonts, reference renders). See docs/ui/assets.md.",
+  "scripts": {
+    "plates": "node build-plates.js",
+    "mockups": "node render-mockups.js",
+    "fonts": "python3 build-fonts.py",
+    "sounds": "python3 build-sounds.py"
+  },
+  "devDependencies": {
+    "lv_font_conv": "^1.5.2",
+    "playwright": "^1.49.0"
+  }
+}

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Herbarium screens: supporting</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2F52A0}a:hover{color:#FF6A2B}
+</style>
+</helmet>
+<div style="width: 2160px; height: 470px; box-sizing: border-box; padding: 28px 40px; background: #E9E2D2; font-family: 'IBM Plex Mono', monospace; color: #2F52A0; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: Fraunces, serif; font-style: italic; font-weight: 600; font-size: 34px; line-height: 1">Herbarium · supporting screens</h1>
+<p style="margin: 0; font-family: Fraunces, serif; font-size: 15px; max-width: 1200px; color: #2A3F73">The smaller screens the spec describes: an unfinished sketch, plate detail, the overflow day page, the early-finish question, first-time setup, and the device settings page.</p>
+</div>
+<div style="display: flex; gap: 32px; align-items: flex-start">
+<div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
+<div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #F6F1E6; color: #2F52A0; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
+<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><span><span data-hit="44x36">‹ READY</span></span><span>HERBARIUM · TUE 8 DEC</span></div>
+<div style="display: flex; gap: 10px; margin-top: 8px">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; width: 196px">
+<sc-for list="{{sketchDay}}" as="p" hint-placeholder-count="8">
+<div style="height: 88px; border: 1px {{p.style}} #2F52A0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 3px; box-sizing: border-box; color: {{p.tc}}">
+<sc-if value="{{p.drawn}}" hint-placeholder-val="{{ true }}"><svg width="40" height="52" viewBox="0 0 100 130" aria-hidden="true"><g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{p.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g><g fill="none" stroke="#2F52A0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{p.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g><g fill="none" stroke="#2F52A0" stroke-width="2.2" stroke-dasharray="2 5" opacity="0.6"><sc-for list="{{p.todo}}" as="d" hint-placeholder-count="3"><path d="{{d}}"></path></sc-for></g></svg></sc-if>
+<sc-if value="{{p.more}}" hint-placeholder-val="{{ false }}"><span style="font-family: Fraunces, serif; font-weight: 600; font-size: 22px; line-height: 1.6; color: #1E2F5C">+3</span></sc-if>
+<span style="font-size: 10px; font-weight: 600; opacity: {{p.to}}">{{p.t}}</span>
+</div>
+</sc-for>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+<div style="font-family: Fraunces, serif; font-weight: 600; font-size: 52px; line-height: .9; color: #FF6A2B">5<span style="font-size: 24px; color: #2F52A0">/8</span></div>
+<div style="font-size: 10px; line-height: 1.5">PLATES DRAWN</div>
+<div style="border-top: 1px solid #2F52A0; padding-top: 4px; font-size: 10px; line-height: 1.6">+1 SKETCH<br><span style="font-family: Fraunces, serif; font-size: 12px; line-height: 1.3; display: block; margin-top: 2px">Sketches stay in the book but never count.</span></div>
+</div>
+</div>
+</div>
+<div style="font-size: 13px; font-weight: 600">Unfinished sketch</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">A plate ended early keeps the strokes it got, with the rest left dotted. No orange ink and no stamp, and its time is shown in faint ink.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
+<div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #F6F1E6; color: #2F52A0; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
+<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><span data-hit="44x36">‹ DAY</span><span>PLATE 4 OF 6</span></div>
+<div style="display: flex; gap: 10px; margin-top: 6px">
+<div style="position: relative; width: 132px; height: 180px; display: flex; align-items: center; justify-content: center"><svg width="124" height="161" viewBox="0 0 100 130" aria-hidden="true" >
+<g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{fernDone.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g>
+<g fill="none" stroke="#2F52A0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{fernDone.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g>
+
+</svg>
+<div style="position: absolute; right: -8px; bottom: 4px; width: 54px; height: 54px; border-radius: 50%; border: 2px solid #FF6A2B; color: #FF6A2B; transform: rotate(-14deg); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 8px; font-weight: 600; line-height: 1.3; text-align: center; background: #F6F1E6">NO. 4<br>11:35<br>8 DEC</div>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px; padding-top: 4px">
+<div style="font-family: Fraunces, serif; font-style: italic; font-size: 22px; line-height: 1.05">Filix patientia</div>
+<div style="font-size: 10px; letter-spacing: .02em">PATIENCE FERN</div>
+<div style="border-top: 1px solid #2F52A0; margin-top: 4px; padding-top: 5px; font-size: 10px; line-height: 1.7">11:10 – 11:35<br>25 MIN FOCUS<br>12TH FERN SO FAR</div>
+<div style="display: flex; gap: 6px; margin-top: auto"><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap">‹ prev</button><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap">next ›</button></div>
+</div>
+</div>
+</div>
+<div style="font-size: 13px; font-weight: 600">Plate detail</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">Tap any plate in a wrap-up to see it full size, with its stamp, time and how many of that species exist. Prev and next walk through the day. A day in Week or Month opens that day's herbarium page.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
+<div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #F6F1E6; color: #2F52A0; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
+<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><span data-hit="44x36">‹ HERBARIUM</span><span>PAGE 2 OF 2</span></div>
+<div style="display: flex; gap: 10px; margin-top: 8px">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; width: 196px">
+<sc-for list="{{moreDay}}" as="p" hint-placeholder-count="4">
+<div style="height: 88px; border: 1px {{p.style}} #2F52A0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 3px; box-sizing: border-box; color: {{p.tc}}">
+<sc-if value="{{p.drawn}}" hint-placeholder-val="{{ true }}"><svg width="40" height="52" viewBox="0 0 100 130" aria-hidden="true"><g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{p.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g><g fill="none" stroke="#2F52A0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{p.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g><g fill="none" stroke="#2F52A0" stroke-width="2.2" stroke-dasharray="2 5" opacity="0.6"><sc-for list="{{p.todo}}" as="d" hint-placeholder-count="3"><path d="{{d}}"></path></sc-for></g></svg></sc-if>
+<sc-if value="{{p.more}}" hint-placeholder-val="{{ false }}"><span style="font-family: Fraunces, serif; font-weight: 600; font-size: 22px; line-height: 1.6; color: #1E2F5C">+3</span></sc-if>
+<span style="font-size: 10px; font-weight: 600; opacity: {{p.to}}">{{p.t}}</span>
+</div>
+</sc-for>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+<div style="font-family: Fraunces, serif; font-weight: 600; font-size: 52px; line-height: .9; color: #FF6A2B">11</div>
+<div style="font-size: 10px; line-height: 1.5">PLATES TODAY</div>
+<div style="border-top: 1px solid #2F52A0; padding-top: 4px; font-family: Fraunces, serif; font-size: 13px; line-height: 1.3">Three past the goal. A very full page.</div>
+</div>
+</div>
+</div>
+<div style="font-size: 13px; font-weight: 600">Day page two (+N more)</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">When a day has more plates than goal boxes, the eighth box on page one becomes an orange "+3" tag. Tapping it, or swiping, opens a second page with the extra plates.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
+<div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #F6F1E6; color: #2F52A0; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
+<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><span>PLATE 04 · DRAWING</span><span>TUE 8 DEC</span></div>
+<div style="display: flex; gap: 10px; margin-top: 6px">
+<div style="width: 126px; height: 180px; display: flex; align-items: center; justify-content: center; opacity: .5"><svg width="124" height="161" viewBox="0 0 100 130" aria-hidden="true" >
+<g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{fernLate.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g>
+<g fill="none" stroke="#2F52A0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{fernLate.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g>
+<g fill="none" stroke="#2F52A0" stroke-width="1.2" stroke-dasharray="1.5 3" opacity="0.55"><sc-for list="{{fernLate.todo}}" as="d" hint-placeholder-count="3"><path d="{{d}}"></path></sc-for></g>
+</svg></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px; padding-top: 6px">
+<div style="font-family: Fraunces, serif; font-style: italic; font-weight: 600; font-size: 22px; line-height: 1.05">Press it early?</div>
+<div style="font-family: Fraunces, serif; font-size: 14px; line-height: 1.35">4 minutes left. It still counts.</div>
+<div style="display: flex; flex-direction: column; gap: 6px; margin-top: auto"><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #2F52A0; background: #2F52A0; color: #F6F1E6; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap">keep drawing</button><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap">press it now</button></div>
+</div>
+</div>
+</div>
+<div style="font-size: 13px; font-weight: 600">Press it early?</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">Asked after tapping skip in the last 5 minutes of focus. Keep drawing is the filled, safer choice. Earlier than that, skip is hidden.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
+<div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #F6F1E6; color: #2F52A0; box-sizing: border-box; padding: 12px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
+
+<div style="display: flex; gap: 12px; height: 100%">
+<div style="width: 120px; display: flex; align-items: center; justify-content: center"><svg width="112" height="146" viewBox="0 0 100 130" aria-hidden="true" >
+<g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{nepetaHalf.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g>
+<g fill="none" stroke="#2F52A0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{nepetaHalf.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g>
+<g fill="none" stroke="#2F52A0" stroke-width="1.2" stroke-dasharray="1.5 3" opacity="0.55"><sc-for list="{{nepetaHalf.todo}}" as="d" hint-placeholder-count="3"><path d="{{d}}"></path></sc-for></g>
+</svg></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px; padding-top: 4px">
+<div style="font-size: 10px; font-weight: 600; letter-spacing: .06em">HELLO · STEP 1 OF 2</div>
+<div style="font-family: Fraunces, serif; font-style: italic; font-weight: 600; font-size: 21px; line-height: 1.05">A herbarium, one plate at a time.</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.35">To learn the time, join this Wi-Fi from your phone:</div>
+<div style="border: 1.5px solid #2F52A0; padding: 5px 8px; font-size: 12px; font-weight: 600">herbarium-setup</div>
+<div style="display: flex; gap: 6px; margin-top: auto"><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap">set time by hand</button></div>
+</div>
+</div>
+</div>
+<div style="font-size: 13px; font-weight: 600">Welcome and Wi-Fi setup</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">First power-on only. The phone joins the device's own Wi-Fi to pick the home network and time zone. Step 2 shows "Time set" and opens Ready. No Wi-Fi? Set it by hand.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
+<div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #F6F1E6; color: #2F52A0; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
+<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><span data-hit="44x36">‹ READY</span><span>DEVICE · 2 OF 2</span></div>
+<div style="display: flex; flex-direction: column; margin-top: 0">
+<div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #C9C2B2; height: 38px"><span style="font-size: 10px; font-weight: 600; letter-spacing: .04em">WI-FI</span><span style="font-family: Fraunces, serif; font-size: 14px">home-net <span style="font-family: IBM Plex Mono; font-size: 10px; font-weight: 600">CHANGE ›</span></span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #C9C2B2; height: 38px"><span style="font-size: 10px; font-weight: 600; letter-spacing: .04em">TIME ZONE</span><span style="font-family: Fraunces, serif; font-size: 14px">Riyadh, UTC+3 <span style="font-family: IBM Plex Mono; font-size: 10px; font-weight: 600">CHANGE ›</span></span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #C9C2B2; height: 38px"><span style="font-size: 10px; font-weight: 600; letter-spacing: .04em">CLOCK</span><span style="display: flex; border: 1.5px solid #2F52A0; border-radius: 18px; overflow: hidden; font-size: 12px; font-weight: 600; height: 36px; box-sizing: border-box; align-items: stretch"><span style="padding: 0 14px; display: flex; align-items: center; background: #2F52A0; color: #F6F1E6">12 H</span><span style="padding: 0 14px; display: flex; align-items: center">24 H</span></span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #C9C2B2; height: 38px"><span style="font-size: 10px; font-weight: 600; letter-spacing: .04em">BRIGHTNESS</span><span style="display: flex; gap: 8px; align-items: center"><button aria-label="Decrease" style="width: 38px; height: 38px; border-radius: 19px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: Fraunces; font-size: 22px; padding: 0">−</button><span style="display: flex; gap: 3px; align-items: flex-end"><span style="width: 8px; height: 6px; background: #2F52A0"></span><span style="width: 8px; height: 9px; background: #2F52A0"></span><span style="width: 8px; height: 12px; background: #2F52A0"></span><span style="width: 8px; height: 15px; background: #2F52A0"></span><span style="width: 8px; height: 18px; background: #2F52A0"></span><span style="width: 8px; height: 21px; background: #C9C2B2"></span><span style="width: 8px; height: 24px; background: #C9C2B2"></span></span><button aria-label="Increase" style="width: 38px; height: 38px; border-radius: 19px; border: 0; background: #2F52A0; color: #F6F1E6; font-family: Fraunces; font-size: 22px; padding: 0">+</button></span></div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px">
+<span style="font-family: Fraunces, serif; font-size: 13px">Swipe for timings.</span>
+<button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #1E2F5C; background: transparent; color: #1E2F5C; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap">hold 3 s to reset</button>
+</div>
+</div>
+<div style="font-size: 13px; font-weight: 600">Settings page two: Device</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">Swipe left from the timing settings. Wi-Fi, time zone, clock format and brightness. Reset clears the whole herbarium, so it needs a 3-second hold.</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2160,"height":470}}'>
+class Component extends DCLogic {
+renderVals() {
+const C = (x, y, r) => 'M' + (x - r) + ' ' + y + ' a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0 a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0';
+const SPECIES = (() => {
+const fern = [];
+const fernFill = [];
+for (let i = 0; i < 8; i++) {
+const t = i / 8, x = 50 + t * 9, y = 118 - i * 12, s = 1 - t * 0.6;
+const l = 'M' + x + ' ' + y + ' q' + (-14 * s) + ' ' + (-2 * s) + ' ' + (-22 * s) + ' ' + (-12 * s) + ' q' + (12 * s) + ' ' + (1 * s) + ' ' + (22 * s) + ' ' + (12 * s) + ' z';
+const r = 'M' + x + ' ' + y + ' q' + (14 * s) + ' ' + (-6 * s) + ' ' + (20 * s) + ' ' + (-16 * s) + ' q' + (-12 * s) + ' ' + (3 * s) + ' ' + (-20 * s) + ' ' + (16 * s) + ' z';
+fern.push(l, r);
+if (i >= 5) fernFill.push(l, r);
+}
+const daisyPetals = [];
+for (let i = 0; i < 12; i++) {
+const a = i / 12 * Math.PI * 2, cx = 50 + Math.cos(a) * 13, cy = 34 + Math.sin(a) * 13;
+daisyPetals.push('M' + (50 + Math.cos(a) * 6).toFixed(1) + ' ' + (34 + Math.sin(a) * 6).toFixed(1) + ' Q' + (cx + Math.cos(a + 1.2) * 5).toFixed(1) + ' ' + (cy + Math.sin(a + 1.2) * 5).toFixed(1) + ' ' + (50 + Math.cos(a) * 21).toFixed(1) + ' ' + (34 + Math.sin(a) * 21).toFixed(1) + ' Q' + (cx + Math.cos(a - 1.2) * 5).toFixed(1) + ' ' + (cy + Math.sin(a - 1.2) * 5).toFixed(1) + ' ' + (50 + Math.cos(a) * 6).toFixed(1) + ' ' + (34 + Math.sin(a) * 6).toFixed(1));
+}
+const lav = [];
+[[44, 30, -0.15], [60, 40, 0.12], [32, 56, -0.35]].forEach(([x, y, k]) => { for (let j = 0; j < 6; j++) lav.push(C(+(x + k * j * 4).toFixed(1), y + j * 5, 2.6)); });
+return [
+{ id: 'focalis', latin: 'Pomodorus focalis', common: 'focus flower', lines: ['M50 128 C48 100 54 80 50 52', 'M50 100 C36 96 28 86 30 76 C40 78 48 88 50 100', 'M51 84 C64 80 72 70 70 60 C60 62 52 72 51 84', C(50, 26, 9), C(63, 38, 9), C(58, 53, 9), C(42, 53, 9), C(37, 38, 9), C(50, 40, 5)], fill: [C(50, 26, 9), C(63, 38, 9), C(58, 53, 9), C(42, 53, 9), C(37, 38, 9)] },
+{ id: 'fern', latin: 'Filix patientia', common: 'patience fern', lines: ['M50 128 C50 96 52 50 60 14'].concat(fern), fill: fernFill },
+{ id: 'tulip', latin: 'Tulipa matutina', common: 'morning tulip', lines: ['M50 128 C50 100 52 80 50 58', 'M50 122 C30 104 28 82 34 62 C44 80 48 100 50 122', 'M36 34 C34 58 66 58 64 34 L57 44 L50 28 L43 44 Z'], fill: ['M36 34 C34 58 66 58 64 34 L57 44 L50 28 L43 44 Z'] },
+{ id: 'monstera', latin: 'Monstera studiosa', common: 'study leaf', lines: ['M50 128 C50 112 48 98 50 88', 'M50 88 C20 86 10 52 28 28 C40 12 62 12 74 28 C92 52 80 86 50 88 Z', 'M50 88 C50 62 52 40 52 18', 'M30 52 L45 56 M26 38 L44 44 M72 52 L56 56 M74 38 L57 44'], fill: ['M50 88 C20 86 10 52 28 28 C40 12 62 12 74 28 C92 52 80 86 50 88 Z'] },
+{ id: 'daisy', latin: 'Bellis brevis', common: 'short-break daisy', lines: ['M50 128 C52 100 48 80 50 56', 'M50 106 C40 102 34 96 34 88 C44 90 48 96 50 106'].concat(daisyPetals, [C(50, 34, 6)]), fill: [C(50, 34, 6)] },
+{ id: 'lavender', latin: 'Lavandula quieta', common: 'quiet lavender', lines: ['M50 128 C50 90 46 60 44 30', 'M50 128 C52 92 56 70 60 40', 'M50 128 C48 100 38 80 32 56'].concat(lav), fill: lav },
+{ id: 'ginkgo', latin: 'Ginkgo memoria', common: 'memory ginkgo', lines: ['M50 128 C50 104 50 86 50 70', 'M50 70 L26 38 C34 24 66 24 74 38 Z', 'M50 70 L50 30', 'M50 100 L70 88', 'M70 88 L62 66 C70 58 88 62 88 72 Z'], fill: ['M50 70 L26 38 C34 24 66 24 74 38 Z', 'M70 88 L62 66 C70 58 88 62 88 72 Z'] },
+{ id: 'typha', latin: 'Typha felina', common: 'cat-tail', lines: ['M44 128 C44 96 42 66 42 22', 'M56 128 C56 100 58 76 60 40', 'M50 128 C36 100 28 80 22 48', 'M50 128 C64 104 72 82 80 56', 'M38 30 C38 22 46 22 46 30 L46 56 C46 64 38 64 38 56 Z', 'M56 46 C56 38 64 38 64 46 L64 70 C64 78 56 78 56 70 Z'], fill: ['M38 30 C38 22 46 22 46 30 L46 56 C46 64 38 64 38 56 Z', 'M56 46 C56 38 64 38 64 46 L64 70 C64 78 56 78 56 70 Z'] },
+{ id: 'nepeta', latin: 'Nepeta cataria', common: 'catnip, the rare one', lines: ['M50 128 L50 24', 'M50 108 C36 110 26 102 24 92 C36 90 46 98 50 108', 'M50 108 C64 110 74 102 76 92 C64 90 54 98 50 108', 'M50 80 C38 82 30 76 28 66 C38 64 46 72 50 80', 'M50 80 C62 82 70 76 72 66 C62 64 54 72 50 80', 'M50 54 C42 56 36 50 35 44 C42 42 48 48 50 54', 'M50 54 C58 56 64 50 65 44 C58 42 52 48 50 54', C(50, 20, 5), C(44, 28, 4), C(56, 28, 4)], fill: [C(50, 20, 5), C(44, 28, 4), C(56, 28, 4)] }
+];
+})();
+const plate = (id, progress) => {
+const sp = SPECIES.find((s) => s.id === id) || SPECIES[0];
+const n = progress >= 1 ? sp.lines.length : Math.round(sp.lines.length * progress);
+return { latin: sp.latin, common: sp.common, done: sp.lines.slice(0, n), todo: sp.lines.slice(n), fill: progress >= 1 ? sp.fill : [] };
+};
+
+const solid = (id, t) => ({ ...plate(id, 1), t, drawn: true, more: false, style: 'solid', tc: '#2F52A0', to: 1 });
+const empty = { t: '—', drawn: false, more: false, style: 'dashed', done: [], fill: [], todo: [], tc: '#2F52A0', to: 1 };
+const sk = { ...plate('daisy', 0.45), t: '10:40', drawn: true, more: false, style: 'dotted', tc: '#2F52A0', to: 0.55 };
+const sketchDay = [solid('focalis', '09:02'), solid('fern', '09:32'), solid('tulip', '11:10'), solid('monstera', '14:05'), solid('focalis', '15:30'), empty, empty, sk];
+const moreDay = [solid('lavender', '18:40'), solid('fern', '19:15'), solid('lavender', '19:50'), { ...empty, style: 'none', t: '' }];
+return { sketchDay, moreDay, fernDone: plate('fern', 1), fernLate: plate('fern', 0.84), nepetaHalf: plate('nepeta', 0.6) };
+}
+}
+</script>
+</body>
+</html>

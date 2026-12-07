@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Herbarium screens: wrap-ups</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2F52A0}a:hover{color:#FF6A2B}
+</style>
+</helmet>
+<div style="width: 1840px; height: 470px; box-sizing: border-box; padding: 28px 40px; background: #E9E2D2; font-family: 'IBM Plex Mono', monospace; color: #2F52A0; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: Fraunces, serif; font-style: italic; font-weight: 600; font-size: 34px; line-height: 1">Herbarium · wrap-ups</h1>
+<p style="margin: 0; font-family: Fraunces, serif; font-size: 15px; max-width: 1200px; color: #2A3F73">Day, week, month, year, and the species collection. All reachable by tapping the date on the Ready screen, and each one also appears on its own at the end of its period.</p>
+</div>
+<div style="display: flex; gap: 32px; align-items: flex-start">
+<div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
+<div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #F6F1E6; color: #2F52A0; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
+<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><span><span data-hit="44x36">‹ READY</span></span><span>HERBARIUM · TUE 8 DEC</span></div>
+<div style="display: flex; gap: 10px; margin-top: 8px">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; width: 196px">
+<sc-for list="{{day}}" as="p" hint-placeholder-count="8">
+<div style="height: 88px; border: 1px {{p.style}} #2F52A0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 3px; box-sizing: border-box">
+<sc-if value="{{p.drawn}}" hint-placeholder-val="{{ true }}"><svg width="40" height="52" viewBox="0 0 100 130" aria-hidden="true"><g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{p.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g><g fill="none" stroke="#2F52A0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{p.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g></svg></sc-if>
+<span style="font-size: 10px; font-weight: 600">{{p.t}}</span>
+</div>
+</sc-for>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+<div style="font-family: Fraunces, serif; font-weight: 600; font-size: 52px; line-height: .9; color: #FF6A2B">6<span style="font-size: 24px; color: #2F52A0">/8</span></div>
+<div style="font-size: 10px; line-height: 1.5">PLATES DRAWN</div>
+<div style="border-top: 1px solid #2F52A0; padding-top: 4px; font-size: 10px; line-height: 1.6">2H 30M FOCUSED<br>STREAK 12 DAYS<br>4 SPECIES</div>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; gap: 5px"><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: #2F52A0"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: transparent"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: transparent"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: transparent"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: transparent"></span></div>
+</div>
+<div style="font-size: 13px; font-weight: 600">End of day</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">Shown after the last session, or at 9 PM. A herbarium page with every plate and its time. Dashed frames are what was left of the goal.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
+<div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #F6F1E6; color: #2F52A0; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
+<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><span><span data-hit="44x36">‹ READY</span></span><span>FOLIO · NOV 30 – DEC 6</span></div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end; height: 150px; margin-top: 8px; padding: 0 6px; border-bottom: 1.5px solid #2F52A0">
+<sc-for list="{{week}}" as="d" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column-reverse; align-items: center; gap: 1px">
+<sc-for list="{{d.leaves}}" as="c" hint-placeholder-count="5">
+<svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true"><path d="M2 7 C8 0 18 0 24 7 C18 14 8 14 2 7 Z M2 7 L24 7" fill="{{c}}" stroke="#2F52A0" stroke-width="1.5"></path></svg>
+</sc-for>
+<span style="font-family: Fraunces, serif; font-weight: 600; font-size: 13px; color: {{d.nc}}">{{d.n}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; padding: 3px 14px 0; font-size: 10px; font-weight: 600"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+<div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 10px; font-weight: 600"><span>41 PLATES · 17H 5M</span><span>BEST: WEDNESDAY</span></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; gap: 5px"><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: transparent"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: #2F52A0"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: transparent"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: transparent"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: transparent"></span></div>
+</div>
+<div style="font-size: 13px; font-weight: 600">Week wrap-up</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">Sunday evening. Each day is a stack of pressed leaves, one per plate. Days that met the goal get orange leaves.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
+<div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #F6F1E6; color: #2F52A0; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
+<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><span><span data-hit="44x36">‹ READY</span></span><span>FLORA · NOVEMBER · 24 OF 30</span></div>
+<div style="display: flex; gap: 10px; margin-top: 6px">
+<div style="width: 220px">
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); font-size: 10px; font-weight: 600; text-align: center; margin-bottom: 1px"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
+<sc-for list="{{month}}" as="m" hint-placeholder-count="42">
+<div style="position: relative; height: 27px">
+<span style="position: absolute; left: 1px; top: -1px; font-size: 10px; color: #2F52A0">{{m.d}}</span>
+<span style="position: absolute; left: {{m.x}}px; top: {{m.y}}px; width: {{m.s}}px; height: {{m.s}}px; border-radius: 50%; background: #FF6A2B"></span>
+<span style="position: absolute; left: {{m.x2}}px; top: {{m.y2}}px; width: {{m.s}}px; height: {{m.s}}px; border-radius: 50%; border: 1.5px solid #2F52A0; box-sizing: border-box"></span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px; padding-top: 10px">
+<div style="font-family: Fraunces, serif; font-weight: 600; font-size: 36px; line-height: .9; color: #FF6A2B">142</div>
+<div style="font-size: 10px; line-height: 1.5">PLATES<br>59 HOURS</div>
+<div style="border-top: 1px solid #2F52A0; padding-top: 4px; font-size: 10px; line-height: 1.5">+18% VS OCT<br>NEW: 2<br>SPECIES</div>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; gap: 5px"><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: transparent"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: transparent"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: #2F52A0"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: transparent"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: transparent"></span></div>
+</div>
+<div style="font-size: 13px; font-weight: 600">Month wrap-up</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">First evening of a new month. A calendar of ink dots: bigger dot, busier day. The two inks sit slightly off-register on purpose.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
+<div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #FF6A2B; color: #1E2F5C; box-sizing: border-box; padding: 10px 12px 16px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22); display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #1E2F5C; padding-bottom: 4px"><span data-hit="44x36">‹ READY</span><span>INDEX · 2026</span></div>
+<div style="display: flex; gap: 12px; flex: 1; margin-top: 6px">
+<div style="width: 150px; display: flex; flex-direction: column; gap: 4px">
+<div style="font-family: Fraunces, serif; font-style: italic; font-weight: 600; font-size: 22px; line-height: 1">Flora of 2026</div>
+<div style="position: relative; font-family: Fraunces, serif; font-weight: 600; font-size: 60px; line-height: 1; letter-spacing: -0.03em; margin-top: 4px"><span style="position: absolute; left: 3px; top: 2px; color: #F6F1E6">1,312</span><span style="position: relative; color: #1E2F5C">1,312</span></div>
+<div style="font-size: 10px; font-weight: 600; line-height: 1.4">PLATES PRESSED<br>547 HOURS</div>
+<div style="margin-top: auto; border-top: 1.5px solid #1E2F5C; padding-top: 4px; font-size: 10px; font-weight: 600; line-height: 1.5">MOST DRAWN<br><span style="font-family: Fraunces, serif; font-style: italic; font-size: 13px; font-weight: 400">Filix patientia</span><br>LONGEST STREAK 31 DAYS</div>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1px">
+<sc-for list="{{index}}" as="m" hint-placeholder-count="12">
+<div style="display: flex; align-items: baseline; gap: 4px; font-size: 10px; line-height: 14px; font-weight: {{m.w}}">
+<span>{{m.l}}</span><span style="flex: 1; border-bottom: 1.5px dotted #1E2F5C; transform: translateY(-3px)"></span><span>{{m.v}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; gap: 5px"><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #1E2F5C; background: transparent"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #1E2F5C; background: transparent"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #1E2F5C; background: transparent"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #1E2F5C; background: #1E2F5C"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #1E2F5C; background: transparent"></span></div>
+</div>
+<div style="font-size: 13px; font-weight: 600">Year wrap-up</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">New Year's Eve. The index page of the year's flora book, printed in orange ink. Kept in history after.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
+<div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #F6F1E6; color: #2F52A0; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
+<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><span><span data-hit="44x36">‹ READY</span></span><span>SPECIES · 8 OF 9 FOUND</span></div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 6px">
+<sc-for list="{{coll}}" as="p" hint-placeholder-count="9">
+<div style="height: 93px; border: 1px {{p.style}} #2F52A0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 2px 3px; box-sizing: border-box; text-align: center">
+<sc-if value="{{p.found}}" hint-placeholder-val="{{ true }}"><svg width="36" height="47" viewBox="0 0 100 130" aria-hidden="true"><g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{p.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g><g fill="none" stroke="#2F52A0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{p.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g></svg></sc-if>
+<sc-if value="{{p.locked}}" hint-placeholder-val="{{ false }}"><span style="font-family: Fraunces, serif; font-size: 30px; line-height: 1.4">?</span></sc-if>
+<span style="font-family: Fraunces, serif; font-style: italic; font-size: 10px; line-height: 1.1; min-height: 22px">{{p.latin}}</span>
+</div>
+</sc-for>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; gap: 5px"><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: transparent"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: transparent"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: transparent"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: transparent"></span><span style="width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1px solid #2F52A0; background: #2F52A0"></span></div>
+</div>
+<div style="font-size: 13px; font-weight: 600">Species collection</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">Every species found so far, with the rare ones locked until earned. Tapping a species shows how many of it they have drawn.</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1840,"height":470}}'>
+class Component extends DCLogic {
+renderVals() {
+const C = (x, y, r) => 'M' + (x - r) + ' ' + y + ' a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0 a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0';
+const SPECIES = (() => {
+const fern = [];
+const fernFill = [];
+for (let i = 0; i < 8; i++) {
+const t = i / 8, x = 50 + t * 9, y = 118 - i * 12, s = 1 - t * 0.6;
+const l = 'M' + x + ' ' + y + ' q' + (-14 * s) + ' ' + (-2 * s) + ' ' + (-22 * s) + ' ' + (-12 * s) + ' q' + (12 * s) + ' ' + (1 * s) + ' ' + (22 * s) + ' ' + (12 * s) + ' z';
+const r = 'M' + x + ' ' + y + ' q' + (14 * s) + ' ' + (-6 * s) + ' ' + (20 * s) + ' ' + (-16 * s) + ' q' + (-12 * s) + ' ' + (3 * s) + ' ' + (-20 * s) + ' ' + (16 * s) + ' z';
+fern.push(l, r);
+if (i >= 5) fernFill.push(l, r);
+}
+const daisyPetals = [];
+for (let i = 0; i < 12; i++) {
+const a = i / 12 * Math.PI * 2, cx = 50 + Math.cos(a) * 13, cy = 34 + Math.sin(a) * 13;
+daisyPetals.push('M' + (50 + Math.cos(a) * 6).toFixed(1) + ' ' + (34 + Math.sin(a) * 6).toFixed(1) + ' Q' + (cx + Math.cos(a + 1.2) * 5).toFixed(1) + ' ' + (cy + Math.sin(a + 1.2) * 5).toFixed(1) + ' ' + (50 + Math.cos(a) * 21).toFixed(1) + ' ' + (34 + Math.sin(a) * 21).toFixed(1) + ' Q' + (cx + Math.cos(a - 1.2) * 5).toFixed(1) + ' ' + (cy + Math.sin(a - 1.2) * 5).toFixed(1) + ' ' + (50 + Math.cos(a) * 6).toFixed(1) + ' ' + (34 + Math.sin(a) * 6).toFixed(1));
+}
+const lav = [];
+[[44, 30, -0.15], [60, 40, 0.12], [32, 56, -0.35]].forEach(([x, y, k]) => { for (let j = 0; j < 6; j++) lav.push(C(+(x + k * j * 4).toFixed(1), y + j * 5, 2.6)); });
+return [
+{ id: 'focalis', latin: 'Pomodorus focalis', common: 'focus flower', lines: ['M50 128 C48 100 54 80 50 52', 'M50 100 C36 96 28 86 30 76 C40 78 48 88 50 100', 'M51 84 C64 80 72 70 70 60 C60 62 52 72 51 84', C(50, 26, 9), C(63, 38, 9), C(58, 53, 9), C(42, 53, 9), C(37, 38, 9), C(50, 40, 5)], fill: [C(50, 26, 9), C(63, 38, 9), C(58, 53, 9), C(42, 53, 9), C(37, 38, 9)] },
+{ id: 'fern', latin: 'Filix patientia', common: 'patience fern', lines: ['M50 128 C50 96 52 50 60 14'].concat(fern), fill: fernFill },
+{ id: 'tulip', latin: 'Tulipa matutina', common: 'morning tulip', lines: ['M50 128 C50 100 52 80 50 58', 'M50 122 C30 104 28 82 34 62 C44 80 48 100 50 122', 'M36 34 C34 58 66 58 64 34 L57 44 L50 28 L43 44 Z'], fill: ['M36 34 C34 58 66 58 64 34 L57 44 L50 28 L43 44 Z'] },
+{ id: 'monstera', latin: 'Monstera studiosa', common: 'study leaf', lines: ['M50 128 C50 112 48 98 50 88', 'M50 88 C20 86 10 52 28 28 C40 12 62 12 74 28 C92 52 80 86 50 88 Z', 'M50 88 C50 62 52 40 52 18', 'M30 52 L45 56 M26 38 L44 44 M72 52 L56 56 M74 38 L57 44'], fill: ['M50 88 C20 86 10 52 28 28 C40 12 62 12 74 28 C92 52 80 86 50 88 Z'] },
+{ id: 'daisy', latin: 'Bellis brevis', common: 'short-break daisy', lines: ['M50 128 C52 100 48 80 50 56', 'M50 106 C40 102 34 96 34 88 C44 90 48 96 50 106'].concat(daisyPetals, [C(50, 34, 6)]), fill: [C(50, 34, 6)] },
+{ id: 'lavender', latin: 'Lavandula quieta', common: 'quiet lavender', lines: ['M50 128 C50 90 46 60 44 30', 'M50 128 C52 92 56 70 60 40', 'M50 128 C48 100 38 80 32 56'].concat(lav), fill: lav },
+{ id: 'ginkgo', latin: 'Ginkgo memoria', common: 'memory ginkgo', lines: ['M50 128 C50 104 50 86 50 70', 'M50 70 L26 38 C34 24 66 24 74 38 Z', 'M50 70 L50 30', 'M50 100 L70 88', 'M70 88 L62 66 C70 58 88 62 88 72 Z'], fill: ['M50 70 L26 38 C34 24 66 24 74 38 Z', 'M70 88 L62 66 C70 58 88 62 88 72 Z'] },
+{ id: 'typha', latin: 'Typha felina', common: 'cat-tail', lines: ['M44 128 C44 96 42 66 42 22', 'M56 128 C56 100 58 76 60 40', 'M50 128 C36 100 28 80 22 48', 'M50 128 C64 104 72 82 80 56', 'M38 30 C38 22 46 22 46 30 L46 56 C46 64 38 64 38 56 Z', 'M56 46 C56 38 64 38 64 46 L64 70 C64 78 56 78 56 70 Z'], fill: ['M38 30 C38 22 46 22 46 30 L46 56 C46 64 38 64 38 56 Z', 'M56 46 C56 38 64 38 64 46 L64 70 C64 78 56 78 56 70 Z'] },
+{ id: 'nepeta', latin: 'Nepeta cataria', common: 'catnip, the rare one', lines: ['M50 128 L50 24', 'M50 108 C36 110 26 102 24 92 C36 90 46 98 50 108', 'M50 108 C64 110 74 102 76 92 C64 90 54 98 50 108', 'M50 80 C38 82 30 76 28 66 C38 64 46 72 50 80', 'M50 80 C62 82 70 76 72 66 C62 64 54 72 50 80', 'M50 54 C42 56 36 50 35 44 C42 42 48 48 50 54', 'M50 54 C58 56 64 50 65 44 C58 42 52 48 50 54', C(50, 20, 5), C(44, 28, 4), C(56, 28, 4)], fill: [C(50, 20, 5), C(44, 28, 4), C(56, 28, 4)] }
+];
+})();
+const plate = (id, progress) => {
+const sp = SPECIES.find((s) => s.id === id) || SPECIES[0];
+const n = progress >= 1 ? sp.lines.length : Math.round(sp.lines.length * progress);
+return { latin: sp.latin, common: sp.common, done: sp.lines.slice(0, n), todo: sp.lines.slice(n), fill: progress >= 1 ? sp.fill : [] };
+};
+
+const times = ['09:02', '09:32', '10:40', '11:10', '14:05', '15:30'];
+const ids = ['focalis', 'fern', 'tulip', 'focalis', 'monstera', 'daisy'];
+const day = ids.map((id, i) => ({ ...plate(id, 1), t: times[i], drawn: true, style: 'solid' })).concat([{ t: '—', drawn: false, style: 'dashed', done: [], fill: [] }, { t: '—', drawn: false, style: 'dashed', done: [], fill: [] }]);
+const wk = [5, 6, 7, 11, 8, 3, 5];
+const week = wk.map((n) => ({ n, nc: '#2F52A0', leaves: Array.from({ length: Math.min(n, 8) }, () => (n >= 8 ? '#FF6A2B' : '#F6F1E6')) }));
+const lv = [-1, -1, -1, -1, -1, -1, 0, 3,4,2,0,1,3,4, 3,0,2,4,3,1,0, 2,3,4,4,2,0,1, 3,2,3,4,0,2,3, 4];
+let dn = 0;
+const month = lv.concat([-1,-1,-1,-1,-1,-1]).slice(0, 42).map((l) => { if (l < 0) return { d: '', s: 0, x: 0, y: 0, x2: 0, y2: 0 }; dn++; const s = l === 0 ? 0 : 6 + l * 3; const x = 17 - s / 2, y = 16 - s / 2; return { d: String(dn), s, x, y, x2: x + 2, y2: y - 1.5 }; });
+const yr = [72, 88, 101, 95, 110, 84, 79, 102, 131, 148, 142, 120];
+const yl = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const found = ['focalis', 'fern', 'tulip', 'monstera', 'daisy', 'lavender', 'ginkgo', 'typha'];
+const coll = found.map((id) => ({ ...plate(id, 1), found: true, locked: false, style: 'solid' })).concat([{ latin: '7-day streak', found: false, locked: true, style: 'dashed', done: [], fill: [] }, { latin: '', found: false, locked: false, style: 'none', done: [], fill: [] }]);
+return { day, week, month, index: yr.map((v, i) => ({ l: yl[i], v, w: i === 9 ? 600 : 400 })), coll };
+}
+}
+</script>
+</body>
+</html>
