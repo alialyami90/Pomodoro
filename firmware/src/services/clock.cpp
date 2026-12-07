@@ -73,6 +73,14 @@ void clockSetZone(const char* posix, const char* name) {
 
 const char* clockZoneName() { return zoneName; }
 
+void clockRestoreZone() {
+  char tz[64] = "";
+  prefs.getString("tz", tz, sizeof(tz));
+  applyZone(tz);
+}
+
+int64_t clockUtcNow() { return utcNow(); }
+
 void clockSetUtc(int64_t utcSeconds) {
   board::rtcWrite(utcSeconds);
   utcBase = utcSeconds;

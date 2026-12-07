@@ -16,6 +16,10 @@ bool clockValid();
 // POSIX TZ, e.g. "CET-1CEST,M3.5.0,M10.5.0/3", plus a display name ("Europe/Berlin").
 void clockSetZone(const char* posix, const char* name);
 const char* clockZoneName();
+// Re-apply the saved zone (configTime() replaces TZ with UTC).
+void clockRestoreZone();
+// UTC seconds now (meaningful only when clockValid()).
+int64_t clockUtcNow();
 // After NTP: write UTC to the RTC and restart counting from it.
 void clockSetUtc(int64_t utcSeconds);
 

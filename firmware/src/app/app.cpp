@@ -126,6 +126,9 @@ void App::onStart() {
   c.last = history_.lastSpecies();
   species_ = static_cast<uint8_t>(core::pickSpecies(c, rng_));
   plateStart_ = now;
+  // A plate started on the unset clock keeps that fake date, so it is never
+  // recorded, even if the clock becomes valid before it is pressed.
+  plateDated_ = p_.clockValid();
   plateNo_ = plateNoToday();
   handle(timer_.start(p_.millis()));
 }
@@ -166,7 +169,7 @@ void App::finishPlate() {
   // The plate's own logical day (a plate started 03:40 and pressed 04:05 belongs to yesterday).
   const core::DayNum plateDay = core::logicalDay(plateStart_, settings_.dayEndHour);
   core::AddResult r{};
-  if (p_.clockValid()) {
+  if (plateDated_) {
     r = history_.add(p, settings_.dailyGoal, settings_.dayEndHour);
     p_.savePlate(history_, p, settings_.dayEndHour);
   }
@@ -193,7 +196,7 @@ void App::abandonPlate() {
   p.minutes = timer_.lastFocusMinutes();
   p.species = species_;
   p.finished = 0;
-  if (p_.clockValid()) {
+  if (plateDated_) {
     history_.add(p, settings_.dailyGoal, settings_.dayEndHour);
     p_.savePlate(history_, p, settings_.dayEndHour);
   }
@@ -207,7 +210,7 @@ void App::handle(Event e) {
       core::PendingPlate pend{};
       pend.start = static_cast<uint32_t>(plateStart_);
       pend.species = species_;
-      if (p_.clockValid()) p_.savePending(pend);
+      if (plateDated_) p_.savePending(pend);
       showFocus();
       break;
     }
@@ -218,7 +221,7 @@ void App::handle(Event e) {
       pend.start = static_cast<uint32_t>(plateStart_);
       pend.species = species_;
       pend.minutesDone = static_cast<uint8_t>(timer_.elapsedMs(p_.millis()) / 60000u);
-      if (p_.clockValid()) p_.savePending(pend);
+      if (plateDated_) p_.savePending(pend);
       screens_.showPaused(0);
       break;
     }

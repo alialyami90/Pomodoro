@@ -129,6 +129,7 @@ class App : public ui::Actions {
 
   uint8_t species_ = 0;          // species of the plate being drawn
   core::LocalTime plateStart_ = 0;
+  bool plateDated_ = false;  // the clock was valid when this plate started
   uint8_t plateNo_ = 1;
   uint32_t lastSecond_ = 0xFFFFFFFF;
   uint32_t pausedAtMs_ = 0;

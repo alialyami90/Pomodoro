@@ -347,15 +347,24 @@ struct StepCtx {
   Actions* a;
   uint8_t field;
   int8_t dir;
+  uint8_t repeats;  // repeats in this hold
 };
 
 void onStepEvent(lv_event_t* e) {
   StepCtx* c = static_cast<StepCtx*>(lv_event_get_user_data(e));
   const lv_event_code_t code = lv_event_get_code(e);
-  if (code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED || code == LV_EVENT_LONG_PRESSED_REPEAT)
+  if (code == LV_EVENT_PRESSED) {
+    c->repeats = 0;
+  } else if (code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED) {
     c->a->onStep(c->field, c->dir);
-  else if (code == LV_EVENT_DELETE)
+  } else if (code == LV_EVENT_LONG_PRESSED_REPEAT) {
+    // 4 per second, then about 12 per second after 2 s of holding (0..59 minutes).
+    if (c->repeats < 255) ++c->repeats;
+    const int n = c->repeats > 8 ? 3 : 1;
+    for (int i = 0; i < n; ++i) c->a->onStep(c->field, c->dir);
+  } else if (code == LV_EVENT_DELETE) {
     lv_free(c);
+  }
 }
 
 lv_obj_t* roundButton(lv_obj_t* s, int x, int y, bool plus, Actions& a, uint8_t field) {
@@ -381,6 +390,7 @@ lv_obj_t* roundButton(lv_obj_t* s, int x, int y, bool plus, Actions& a, uint8_t 
   c->a = &a;
   c->field = field;
   c->dir = plus ? 1 : -1;
+  c->repeats = 0;
   lv_obj_add_event_cb(b, onStepEvent, LV_EVENT_ALL, c);
   return b;
 }

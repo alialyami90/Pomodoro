@@ -73,7 +73,13 @@ void Screens::showReady(const ReadyModel& m) {
   snprintf(sub, sizeof(sub), "%u min focus, then %u off.", m.focusMin, m.shortMin);
   if (m.clockUnset) {
     // Without a real date plates are not saved: say so, and offer the fix.
-    lv_obj_t* cl = label(s, F.mono10b, orange(), 142, 100, "CLOCK NOT SET \xE2\x80\xBA");
+    // Blue text (orange text under 28 px fails contrast), orange dot like the unseen wrap-up dot.
+    lv_obj_t* cl = label(s, F.mono10b, blue(), 142, 100, "CLOCK NOT SET \xE2\x80\xBA");
+    lv_obj_update_layout(cl);
+    lv_obj_t* dot = box(s, 142 + lv_obj_get_width(cl) + 4, 104, 5, 5);
+    lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_color(dot, orange(), 0);
+    lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, 0);
     bindTap(hitArea(s, cl), actions_, &Actions::onSetTimeByHand);
   } else {
     label(s, F.mono10, blue(), 142, 100, sub);

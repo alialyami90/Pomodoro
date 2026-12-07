@@ -5,6 +5,7 @@
 #include <Preferences.h>
 #include <WebServer.h>
 #include <WiFi.h>
+#include <esp_sntp.h>
 #include <time.h>
 
 #include "clock.h"
@@ -102,9 +103,15 @@ bool validTz(const String& tz) {
   return true;
 }
 
-void scanNetworks() {
+bool scanPending = false;
+
+// Async scan: the tap that opens setup must not freeze the screen.
+void collectScan() {
+  const int n = WiFi.scanComplete();
+  if (n == WIFI_SCAN_RUNNING) return;
+  scanPending = false;
+  if (n < 0) return;  // failed: the page still has the "type it" field
   networksHtml = "";
-  const int n = WiFi.scanNetworks();
   for (int i = 0; i < n && i < 20; ++i) {
     const String s = WiFi.SSID(i);
     if (s.length() == 0) continue;
@@ -170,6 +177,7 @@ void beginJoin() {
 }
 
 void finish(bool ok) {
+  if (esp_sntp_enabled()) esp_sntp_stop();  // no background retries; the next configTime() starts clean
   if (ok) {
     everSynced = true;
     syncedFlag = true;
@@ -197,8 +205,13 @@ void wifiBegin() {
   prefs.getString("pass", pass, sizeof(pass));
   WiFi.persistent(false);  // our own copy in "wifi"; don't write the driver's on every begin
   radioOff();
-  // First daily sync shortly after boot if a network is saved.
-  lastSyncMs = millis() - kSyncEveryMs + 5000u;
+  // Sync at most daily, across reboots too: count from the last sync saved in NVS.
+  // With no valid clock (or no record), sync shortly after boot.
+  const int64_t last = prefs.getLong64("last", 0);
+  const int64_t now = clockUtcNow();
+  int64_t waitS = 5;
+  if (clockValid() && last > 0 && now >= last && now - last < 24 * 3600) waitS = 24 * 3600 - (now - last);
+  lastSyncMs = millis() - kSyncEveryMs + static_cast<uint32_t>(waitS * 1000);
 }
 
 void wifiStartSetup() {
@@ -207,7 +220,9 @@ void wifiStartSetup() {
     return;
   }
   WiFi.mode(WIFI_AP_STA);
-  scanNetworks();
+  networksHtml = "";
+  WiFi.scanNetworks(true);
+  scanPending = true;
   WiFi.softAP(kSetupApName);
   dns = new DNSServer();
   dns->start(53, "*", WiFi.softAPIP());
@@ -233,6 +248,7 @@ bool wifiSetupActive() { return server != nullptr; }
 
 void wifiPoll() {
   const uint32_t now = millis();
+  if (scanPending) collectScan();
   if (server) {
     dns->processNextRequest();
     server->handleClient();
@@ -258,8 +274,8 @@ void wifiPoll() {
       const time_t t = time(nullptr);
       if (t > 1767225600) {  // after 2026-01-01: SNTP has answered
         clockSetUtc(static_cast<int64_t>(t));
-        // configTime() replaced TZ with UTC; restore the saved zone.
-        clockBegin();
+        clockRestoreZone();  // configTime() replaced TZ with UTC
+        prefs.putLong64("last", static_cast<int64_t>(t));  // "at most daily" survives reboots
         Serial.println("wifi: clock synced");
         finish(true);
       } else if (now - stateAtMs > kNtpTimeoutMs) {
