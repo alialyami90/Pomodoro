@@ -146,7 +146,6 @@ void setup() {
   lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
   lv_indev_set_read_cb(indev, touchCb);
   lv_indev_set_long_press_time(indev, 800);  // spec: long-press 0.8 s
-  lv_indev_set_long_press_repeat_time(indev, 250);  // held steppers: 4 per second
 
   screens = new ui::Screens(forward);
   theApp = new app::App(platform, *screens);

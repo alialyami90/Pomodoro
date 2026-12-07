@@ -347,21 +347,27 @@ struct StepCtx {
   Actions* a;
   uint8_t field;
   int8_t dir;
-  uint8_t repeats;  // repeats in this hold
+  uint32_t holdStart;  // lv_tick at press
+  uint32_t lastStep;   // lv_tick of the last step in this hold
 };
 
 void onStepEvent(lv_event_t* e) {
   StepCtx* c = static_cast<StepCtx*>(lv_event_get_user_data(e));
   const lv_event_code_t code = lv_event_get_code(e);
+  const uint32_t now = lv_tick_get();
   if (code == LV_EVENT_PRESSED) {
-    c->repeats = 0;
+    c->holdStart = now;
   } else if (code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED) {
     c->a->onStep(c->field, c->dir);
+    c->lastStep = now;
   } else if (code == LV_EVENT_LONG_PRESSED_REPEAT) {
-    // 4 per second, then about 12 per second after 2 s of holding (0..59 minutes).
-    if (c->repeats < 255) ++c->repeats;
-    const int n = c->repeats > 8 ? 3 : 1;
-    for (int i = 0; i < n; ++i) c->a->onStep(c->field, c->dir);
+    // LVGL repeats every 100 ms: step 4 per second, then every repeat
+    // (10 per second) after 2 s of holding, so 0..59 minutes is quick.
+    const bool fast = (now - c->holdStart) > 2000;
+    if (fast || (now - c->lastStep) >= 250) {
+      c->a->onStep(c->field, c->dir);
+      c->lastStep = now;
+    }
   } else if (code == LV_EVENT_DELETE) {
     lv_free(c);
   }
@@ -390,7 +396,7 @@ lv_obj_t* roundButton(lv_obj_t* s, int x, int y, bool plus, Actions& a, uint8_t 
   c->a = &a;
   c->field = field;
   c->dir = plus ? 1 : -1;
-  c->repeats = 0;
+  c->holdStart = c->lastStep = 0;
   lv_obj_add_event_cb(b, onStepEvent, LV_EVENT_ALL, c);
   return b;
 }
