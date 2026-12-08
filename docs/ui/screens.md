@@ -597,7 +597,7 @@ Plants page 1 of 6, from "plants" on Ready (common tier). Ground: **paper**. Sou
 | ×41 | 51 | 124 | 18 | 12 | mono_r_10 | blue |  |  |
 | (box) | 112 | 60 | 96 | 80 |  |  | 1px solid blue |  |
 | (plate frame) | 142 | 65 | 36 | 47 |  |  |  |  |
-| FERN | 148 | 112 | 24 | 12 | mono_sb_10 | blue |  |  |
+| PATIENCE FERN | 121 | 112 | 78 | 12 | mono_sb_10 | blue |  |  |
 | ×37 | 151 | 124 | 18 | 12 | mono_r_10 | blue |  |  |
 | (box) | 212 | 60 | 96 | 80 |  |  | 1px solid blue |  |
 | (plate frame) | 242 | 65 | 36 | 47 |  |  |  |  |
@@ -605,7 +605,7 @@ Plants page 1 of 6, from "plants" on Ready (common tier). Ground: **paper**. Sou
 | ×22 | 251 | 124 | 18 | 12 | mono_r_10 | blue |  |  |
 | (box) | 12 | 144 | 96 | 80 |  |  | 1px solid blue |  |
 | (plate frame) | 42 | 149 | 36 | 47 |  |  |  |  |
-| DAISY | 45 | 196 | 30 | 12 | mono_sb_10 | blue |  |  |
+| BREAK DAISY | 27 | 196 | 66 | 12 | mono_sb_10 | blue |  |  |
 | ×19 | 51 | 208 | 18 | 12 | mono_r_10 | blue |  |  |
 | (box) | 112 | 144 | 96 | 80 |  |  | 1px dashed blue |  |
 | ? | 152.6 | 172 | 14.8 | 36 | fr_r_30 | blue |  |  |
@@ -635,7 +635,7 @@ Plants page 5 of 6 (milestones tier). Pages 2, 3, 4 and 6 (hours and days, two o
 | ×3 | 54 | 124 | 12 | 12 | mono_r_10 | blue |  |  |
 | (box) | 112 | 60 | 96 | 80 |  |  | 1px solid blue |  |
 | (plate frame) | 142 | 65 | 36 | 47 |  |  |  |  |
-| GINKGO | 142 | 112 | 36 | 12 | mono_sb_10 | blue |  |  |
+| MEMORY GINKGO | 121 | 112 | 78 | 12 | mono_sb_10 | blue |  |  |
 | ×1 | 154 | 124 | 12 | 12 | mono_r_10 | blue |  |  |
 | (box) | 212 | 60 | 96 | 80 |  |  | 1px dashed blue |  |
 | ? | 252.6 | 67 | 14.8 | 36 | fr_r_30 | blue |  |  |

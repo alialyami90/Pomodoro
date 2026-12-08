@@ -209,8 +209,8 @@ const yr = [72, 88, 101, 95, 110, 84, 79, 102, 131, 148, 142, 120];
 const yl = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const got = (id, name, n) => ({ ...plate(id, 1), found: true, locked: false, bar: false, pct: 0, style: 'solid', name, note: '×' + n });
 const lock = (hint, note, pct) => ({ found: false, locked: true, bar: pct > 0, pct, style: 'dashed', name: hint, note, done: [], fill: [] });
-const common = [got('focalis', 'FOCUS FLOWER', 41), got('fern', 'FERN', 37), got('monstera', 'STUDY LEAF', 22), got('daisy', 'DAISY', 19), lock('ANY SESSION', '', 0), lock('ANY SESSION', '', 0)];
-const miles = [got('fiddle', 'FIDDLEHEAD', 3), got('ginkgo', 'GINKGO', 1), lock('100 SESSIONS', '63/100', 63), lock('250 SESSIONS', '', 0), lock('500 SESSIONS', '', 0), lock('1000 SESSIONS', '', 0)];
+const common = [got('focalis', 'FOCUS FLOWER', 41), got('fern', 'PATIENCE FERN', 37), got('monstera', 'STUDY LEAF', 22), got('daisy', 'BREAK DAISY', 19), lock('ANY SESSION', '', 0), lock('ANY SESSION', '', 0)];
+const miles = [got('fiddle', 'FIDDLEHEAD', 3), got('ginkgo', 'MEMORY GINKGO', 1), lock('100 SESSIONS', '63/100', 63), lock('250 SESSIONS', '', 0), lock('500 SESSIONS', '', 0), lock('1000 SESSIONS', '', 0)];
 return { day, week, month, index: yr.map((v, i) => ({ l: yl[i], v, w: i === 9 ? 600 : 400 })), common, miles };
 }
 }
