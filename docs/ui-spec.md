@@ -181,7 +181,7 @@ Each history page shows itself once at the end of its period (day, week, month, 
 | Situation | What happens |
 | --- | --- |
 | First power-on | Welcome: "A focus timer that grows a plant each session." Then Wi-Fi setup to get the time (the phone joins "herbarium-setup" and sends Wi-Fi details and its time zone), or "set time by hand", then Ready with default settings. If the clock is lost but home Wi-Fi is saved, Ready shows CLOCK NOT SET while the device joins that Wi-Fi; Welcome and the setup network appear only if that sync fails. |
-| Clock never set | Sessions are saved as usual, marked "date not confirmed". When the clock is set, their times are corrected by the difference between the RTC and the real time (if the RTC lost power in between, they are dated to the day the clock was set). Ready says "CLOCK NOT SET" and offers "set clock to save ›" until then. |
+| Clock never set | Sessions are saved as usual, marked "date not confirmed". When the clock is set, sessions from the same power-on move by the exact offset between the unset clock and the real time; sessions from before any restart are dated to the day the clock was set; a session still running gets its real start time straight away. Ready says "CLOCK NOT SET" and offers "set clock to save ›" until then. |
 | No Wi-Fi | The clock runs from the battery-backed RTC, set by hand on Set the time. Everything else works. |
 | Power key held 2 s | Settings are saved and the battery is cut (the board turns off). On USB it deep-sleeps until the next press. The press that switched the board on is ignored. |
 | Power lost during focus | On restart the session is kept as an unfinished session and Ready shows. |
@@ -207,7 +207,7 @@ There are 32 plants in five tiers (Ali chose 32 on 2026-12-08). The plant is pic
 | Hours and days (6) | *morning glory* (4 to 8 AM), morning tulip (4 to 11 AM), *noon sunflower* (11 AM to 2 PM), *chamomile* (3 to 5 PM), quiet lavender (6 PM to 4 AM), *weekend poppy* (Saturday or Sunday) | Only for sessions started in their window. |
 | Seasons (8) | spring: *cherry blossom*, *crocus*; summer: *strawberry*, *water lily*; autumn: *toadstool*, *maple*; winter: *snowdrop*, *holly* | Only in their season: Mar to May, Jun to Aug, Sep to Nov, Dec to Feb (northern-hemisphere months). Two Plants pages: spring and summer, autumn and winter. |
 | Milestones (6) | *fiddlehead* (10), memory ginkgo (30), cat-tail (100), *bamboo* (250), *bonsai* (500), *yarrow* (1000) | The first session after the total of finished sessions reaches the number. |
-| Feats (6) | catnip (a 7-day streak), *sweet pea* (four sessions in a row today with no break skipped), *revival fern* (the first session after 7 or more days without one), *bluebell* (a finished focus of 45 minutes or more), *edelweiss* (the first day the daily goal is met), *forget-me-not* (sessions on 30 different days in all) | The first session after the feat. |
+| Feats (6) | catnip (a 7-day streak), *sweet pea* (four sessions in a row today with no break skipped; closing the book on a break counts as skipping it, and a stopped session or a new day restarts the count), *revival fern* (the first session after 7 or more days without one), *bluebell* (a finished focus of 45 minutes or more), *edelweiss* (the first day the daily goal is met), *forget-me-not* (sessions on 30 different days in all) | The first session after the feat. |
 
 New plants in *italics*. No feat punishes a missed day: the revival fern turns a week away into a find, and forget-me-not counts days in all, not in a row.
 
@@ -300,7 +300,7 @@ One small record per session is enough to draw every screen, including the year.
 | Paw print | 1 bit | The cat stamp |
 | Date not confirmed | 1 bit | Saved before the clock was set; corrected when it is |
 
-Kept on the device: per-session records for the current and last month, plus one summary per day for the year (sessions, minutes, goal met). The year needs at most 366 day summaries. Also kept: for each of the 32 plants, times grown (2 bytes), first found date (2 bytes, days since 2026-01-01), misprints found (1 byte) and the window count for the guarantee (1 byte); milestone and feat plants met but not yet given; total sessions; current and longest streak; the last session's day (for the comeback feat); and settings. All of it fits easily in NVS.
+Kept on the device: per-session records for the two newest months that hold sessions, plus one summary per day (sessions, minutes, goal met; the firmware keeps up to 400 days). Sessions from an unset clock are kept apart until they are re-dated. Also kept: for each of the 32 plants, times grown (2 bytes), first found date (2 bytes, days since 2026-01-01), misprints found (1 byte) and the window count for the guarantee (1 byte); milestone and feat plants met but not yet given; total sessions; current and longest streak; the last session's day (for the comeback feat); and settings. All of it fits easily in NVS.
 
 Year totals (sessions, hours, longest streak, most-found plant) are kept for good, one small record per year, so old years can still be opened. Times are stored in local time using the time zone from settings, so the hours plants and the day boundary stay right without Wi-Fi.
 
