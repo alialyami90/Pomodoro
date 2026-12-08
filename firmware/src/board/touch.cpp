@@ -121,6 +121,7 @@ bool wasDown = false;
 uint8_t misses = 0;
 int16_t lastX = 0, lastY = 0;
 constexpr uint8_t kReleaseAfterMisses = 2;
+bool gateOn = true;  // reads gated on INT; switched off if INT turns out not to signal
 uint32_t lastPollMs = 0;
 constexpr uint32_t kFallbackPollMs = 250;
 
@@ -182,7 +183,8 @@ bool touchRead(int16_t& x, int16_t& y) {
   int16_t px = 0, py = 0;
   bool ok = false;
   const uint32_t now = millis();
-  if (!wasDown && !intSeen && now - lastPollMs < kFallbackPollMs) return false;
+  if (gateOn && !wasDown && !intSeen && now - lastPollMs < kFallbackPollMs) return false;
+  const bool viaFallback = !wasDown && !intSeen;
   intSeen = false;
   lastPollMs = now;
   if (chip == TouchChip::Cst3530) ok = point3530(px, py);
@@ -199,6 +201,12 @@ bool touchRead(int16_t& x, int16_t& y) {
     wasDown = false;
     misses = 0;
     return false;
+  }
+  if (gateOn && viaFallback) {
+    // A finger was found with no INT edge: INT does not signal on this chip
+    // setup, so stop gating and poll every read from now on.
+    gateOn = false;
+    Serial.println("touch: no INT edge seen for a touch; polling instead");
   }
   wasDown = true;
   misses = 0;
