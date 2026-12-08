@@ -73,8 +73,8 @@ Every screen is in [`docs/ui/screens.md`](ui/screens.md) with a picture and exac
 | Ready | Paper | Idle, after a break, at power-on | Header: date and time of day (information only). An empty dashed sheet with a seed dot and "SESSION 4", goal boxes and "3 OF 8 TODAY" under it. "What will grow next?", "25 min focus, then 5 off.", Start timer, and "N sessions to something new." when a milestone plant is 5 or fewer sessions away. A bottom row of three buttons: history (orange dot when a summary is unseen), plants 11/32, settings. |
 | Focus | Paper | During focus | Header "FOCUS · SESSION 4" and "ENDS 11:07". The plant drawing itself, "Something is growing." / "NAMED AT THE END", timer 60 px, minute scale across the column, pause (finish joins it in the last 5 minutes). |
 | Paused | Paper | After pause | Drawing and timer faded to 45%, "Paused", "STOPS IN 28 MIN IF LEFT", resume and stop. |
-| Stop this session? | Paper | Tap stop | "18 minutes in. It stays on today's page but won't count." keep going (filled) / stop. |
-| Finish early? | Paper | Tap finish in the last 5 minutes | "4 minutes left. It still counts." keep going (filled) / finish now. |
+| Stop this session? | Paper | Tap stop | "18 minutes in. It stays on today's page but won't count." keep going (filled) / stop. Taps are ignored for the first 400 ms so a double tap can't answer it. |
+| Finish early? | Paper | Tap finish in the last 5 minutes | "4 minutes left. It still counts." keep going (filled) / finish now. Taps are ignored for the first 400 ms. |
 | New plant | Paper | Focus ends on a plant never found before | Header "NEW PLANT" and the break countdown. Plant in an orange ring, common name, Latin name, how it was found ("FEAT · 7-DAY STREAK"), a line of fun, "12 OF 32 PLANTS FOUND", add to collection. Stays until tapped. |
 | Short break | Blue | Focus finished | Finished plant in paper lines with orange fill and stamp. Title is the plant's name, "SESSION DONE", "Five-minute break. Look out a window.", 5-minute timer, skip break. |
 | Long break | Orange | After every 4th session | "Long break.", "Four sessions done. Go for a walk.", "NEW: PATIENCE FERN", the last four plants as cards, 15-minute timer, skip break. |
@@ -137,6 +137,7 @@ Ready → Start timer → Focus → (bell) → New plant, only the first time a 
 - **New plant**
   - Tap **add to collection** → the break, which has been counting down in the header all along
   - If the break runs out first, the bell rings once, the header reads "BREAK OVER", and add to collection goes to **Ready**
+  - Closing the book on New plant during the break ends the break quietly; New plant stays, reading "BREAK OVER", when the book opens
 - **Short break** and **Long break**
   - The break timer starts by itself
   - Tap **skip break**, or the timer reaches zero → **Ready**
