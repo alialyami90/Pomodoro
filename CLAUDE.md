@@ -34,7 +34,7 @@ Three layers: the app knows only about pomodoros/plates, services turn chip sign
 | `firmware/src/core/` | Timer state machine, plate records, day summaries, streak, species picking. Plain C++17, no Arduino or hardware includes, so it runs in `pio test -e native`. |
 | `firmware/src/ui/` | LVGL screens per `docs/ui-spec.md` (Ready is home). |
 | `firmware/src/ui/assets/` | Generated plates, fonts and sounds. Never edit by hand: change `assets/ui/` and run `tools/ui-assets/` (see `docs/ui/assets.md`). |
-| `docs/ui/` | Build reference for the screens: `screens.md` (exact layout of all 25 screens), `build-notes.md` (LVGL recipes, motion, sound, changes from the canvas), mockup sources and renders. |
+| `docs/ui/` | Build reference for the screens: `screens.md` (exact layout of all 26 screens), `build-notes.md` (LVGL recipes, motion, sound, changes from the canvas), mockup sources and renders. |
 | `firmware/src/services/` | Clock (SNTP + PCF85063, RTC holds UTC, POSIX TZ), storage (NVS), sound (I2S), lid sensor, Wi-Fi setup portal. |
 | `firmware/src/app/` | Glue: routes timer events to screens, sound and storage. |
 | `firmware/sim/` | CMake PC simulator: runs the real `app/`, `ui/`, `core/` against LVGL and writes screenshots (see its README). |

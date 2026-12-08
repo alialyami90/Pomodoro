@@ -36,6 +36,7 @@ ORDER = [
     ('plants-milestones', 'Plants page 5 of 6 (milestones tier). Pages 2, 3, 4 and 6 (hours and days, two of seasons, feats) use the same layout.'),
     ('settings', 'Settings page 1 of 2: Timings, from "settings" on Ready.'),
     ('settings-device', 'Settings page 2 of 2: Device.'),
+    ('settings-device-save-failed', 'Device page after a failed save.'),
     ('welcome-and-wi-fi-setup', 'First power-on.'),
     ('phone-setup-from-settings', 'Tap "change" on Wi-Fi or Time zone in Settings: Device.'),
     ('phone-setup-timed-out', 'The setup network closed after 10 minutes with no phone.'),
