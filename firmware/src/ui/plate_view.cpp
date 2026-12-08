@@ -1,0 +1,199 @@
+#include "plate_view.h"
+
+#include <math.h>
+#include <string.h>
+
+#include "assets/herb_images.h"
+#include "assets/herb_species.h"
+#include "theme.h"
+
+namespace ui {
+
+static constexpr int kFrameW = 124;
+static constexpr int kFrameH = 161;
+static constexpr lv_opa_t kTodoOpa = 140;  // 55%
+
+static lv_obj_t* maskImage(lv_obj_t* parent, const herb_mask_t& m, lv_color_t c, lv_opa_t opa = LV_OPA_COVER) {
+  lv_obj_t* img = lv_image_create(parent);
+  lv_image_set_src(img, m.img);
+  lv_obj_set_pos(img, m.x, m.y);
+  lv_obj_set_style_image_recolor(img, c, 0);
+  lv_obj_set_style_image_recolor_opa(img, LV_OPA_COVER, 0);
+  lv_obj_set_style_image_opa(img, opa, 0);
+  lv_obj_remove_flag(img, LV_OBJ_FLAG_CLICKABLE);
+  return img;
+}
+
+PlateView::PlateView(lv_obj_t* parent, int x, int y) {
+  frame_ = lv_obj_create(parent);
+  lv_obj_remove_style_all(frame_);
+  lv_obj_set_pos(frame_, x, y);
+  lv_obj_set_size(frame_, kFrameW, kFrameH);
+  lv_obj_remove_flag(frame_, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_remove_flag(frame_, LV_OBJ_FLAG_CLICKABLE);
+}
+
+PlateView::~PlateView() {
+  // frame_ (and its children) belong to the screen and are deleted with it;
+  // only our point buffers are ours to free.
+  for (int i = 0; i < lineCount_; ++i) lv_free(points_[i]);
+}
+
+void PlateView::clearLines() {
+  for (int i = 0; i < lineCount_; ++i) {
+    if (lines_[i]) lv_obj_delete(lines_[i]);
+    lv_free(points_[i]);
+    lines_[i] = nullptr;
+    points_[i] = nullptr;
+  }
+  lineCount_ = 0;
+}
+
+void PlateView::setSpecies(uint8_t species) {
+  if (species >= HERB_SPECIES_COUNT) species = 0;
+  species_ = species;
+  clearLines();
+  if (fill_) lv_obj_delete(fill_);
+  if (line_) lv_obj_delete(line_);
+  if (todo_) lv_obj_delete(todo_);
+  fill_ = line_ = nullptr;
+  todo_ = maskImage(frame_, herb_plate_images[species].l_todo, blue(), kTodoOpa);
+  drawnLen10_ = 0;
+}
+
+// Build (or rebuild) the lv_line(s) of one stroke, cut at inkLen10 of its length.
+void PlateView::buildStroke(uint8_t index, uint32_t inkLen10, bool animate) {
+  const herb_species_t& sp = herb_species[species_];
+  const herb_stroke_t& st = sp.strokes[index];
+  // Remove any previous lines of this stroke.
+  bool existed = false;
+  for (int i = 0; i < lineCount_; ++i) {
+    if (lineStroke_[i] != index) continue;
+    existed = true;
+    lv_obj_delete(lines_[i]);
+    lv_free(points_[i]);
+    for (int j = i; j + 1 < lineCount_; ++j) {
+      lines_[j] = lines_[j + 1];
+      points_[j] = points_[j + 1];
+      lineStroke_[j] = lineStroke_[j + 1];
+      lineLen_[j] = lineLen_[j + 1];
+    }
+    --lineCount_;
+    --i;
+  }
+  uint32_t left = inkLen10;
+  for (uint8_t s = 0; s < st.n_sub && left > 0 && lineCount_ < kMaxLines; ++s) {
+    const herb_subpath_t& sub = st.sub[s];
+    lv_point_precise_t* pts = static_cast<lv_point_precise_t*>(lv_malloc(sizeof(lv_point_precise_t) * sub.n));
+    if (!pts) return;
+    uint16_t n = 0;
+    float px = sub.pts[0], py = sub.pts[1];
+    pts[n++] = {static_cast<lv_value_precise_t>(lroundf(px * kFrameW / HERB_PLATE_W10)),
+                static_cast<lv_value_precise_t>(lroundf(py * kFrameH / HERB_PLATE_H10))};
+    for (uint16_t k = 1; k < sub.n && left > 0; ++k) {
+      float x = sub.pts[2 * k], y = sub.pts[2 * k + 1];
+      float seg = sqrtf((x - px) * (x - px) + (y - py) * (y - py));
+      if (seg > left) {  // cut the last segment at the exact length
+        float t = left / seg;
+        x = px + (x - px) * t;
+        y = py + (y - py) * t;
+        left = 0;
+      } else {
+        left -= static_cast<uint32_t>(seg);
+      }
+      pts[n++] = {static_cast<lv_value_precise_t>(lroundf(x * kFrameW / HERB_PLATE_W10)),
+                  static_cast<lv_value_precise_t>(lroundf(y * kFrameH / HERB_PLATE_H10))};
+      px = x;
+      py = y;
+    }
+    lv_obj_t* l = lv_line_create(frame_);
+    lv_line_set_points(l, pts, n);
+    lv_obj_set_style_line_width(l, 3, 0);
+    lv_obj_set_style_line_rounded(l, true, 0);
+    lv_obj_set_style_line_color(l, blue(), 0);
+    lv_obj_set_pos(l, 0, 0);
+    if (animate && !existed) {
+      lv_obj_set_style_opa(l, LV_OPA_TRANSP, 0);
+      lv_obj_fade_in(l, 600, 0);
+    }
+    lines_[lineCount_] = l;
+    points_[lineCount_] = pts;
+    lineStroke_[lineCount_] = index;
+    lineLen_[lineCount_] = inkLen10;
+    ++lineCount_;
+  }
+}
+
+void PlateView::setProgress(uint16_t permille, bool animate) {
+  const herb_species_t& sp = herb_species[species_];
+  if (permille > 1000) permille = 1000;
+  const uint32_t target = static_cast<uint32_t>((static_cast<uint64_t>(sp.len10) * permille) / 1000u);
+  if (target < drawnLen10_) clearLines(), drawnLen10_ = 0;
+  // Walk strokes; rebuild only those whose drawn length changes.
+  uint32_t before = 0;
+  for (uint8_t i = 0; i < sp.n_strokes; ++i) {
+    const uint32_t len = sp.strokes[i].len10;
+    const uint32_t was = drawnLen10_ > before ? (drawnLen10_ - before < len ? drawnLen10_ - before : len) : 0;
+    const uint32_t now = target > before ? (target - before < len ? target - before : len) : 0;
+    if (now != was && now > 0) buildStroke(i, now, animate);
+    before += len;
+  }
+  drawnLen10_ = target;
+}
+
+void PlateView::setPressed(lv_color_t ink, bool animateFill) {
+  clearLines();
+  if (todo_) {
+    lv_obj_delete(todo_);
+    todo_ = nullptr;
+  }
+  if (fill_) lv_obj_delete(fill_);
+  if (line_) lv_obj_delete(line_);
+  const herb_plate_images_t& im = herb_plate_images[species_];
+  fill_ = maskImage(frame_, im.l_fill, orange());
+  line_ = maskImage(frame_, im.l_line, ink);
+  if (animateFill) {
+    // Slide the fill out from under the line to its off-register position.
+    lv_anim_t a;
+    lv_anim_init(&a);
+    lv_anim_set_var(&a, fill_);
+    lv_anim_set_values(&a, im.l_fill.x - 4, im.l_fill.x);
+    lv_anim_set_duration(&a, 300);
+    lv_anim_set_exec_cb(&a, [](void* o, int32_t v) { lv_obj_set_x(static_cast<lv_obj_t*>(o), v); });
+    lv_anim_start(&a);
+    lv_anim_t b = a;
+    lv_anim_set_values(&b, im.l_fill.y - 3, im.l_fill.y);
+    lv_anim_set_exec_cb(&b, [](void* o, int32_t v) { lv_obj_set_y(static_cast<lv_obj_t*>(o), v); });
+    lv_anim_start(&b);
+  }
+  drawnLen10_ = herb_species[species_].len10;
+}
+
+void PlateView::setFaded(bool faded) { lv_obj_set_style_opa(frame_, faded ? 115 : LV_OPA_COVER, 0); }
+
+lv_obj_t* plateThumb(lv_obj_t* parent, uint8_t species, ThumbSize size, int x, int y, lv_color_t ink,
+                     bool finished) {
+  if (species >= HERB_SPECIES_COUNT) species = 0;
+  const herb_plate_images_t& im = herb_plate_images[species];
+  int w, h;
+  const herb_mask_t *line, *fill, *todo = nullptr;
+  switch (size) {
+    case ThumbSize::Folio: w = 52, h = 68, line = &im.f_line, fill = &im.f_fill; break;
+    case ThumbSize::Day: w = 40, h = 52, line = &im.d_line, fill = &im.d_fill, todo = &im.d_todo; break;
+    default: w = 36, h = 47, line = &im.s_line, fill = &im.s_fill; break;
+  }
+  lv_obj_t* f = lv_obj_create(parent);
+  lv_obj_remove_style_all(f);
+  lv_obj_set_pos(f, x, y);
+  lv_obj_set_size(f, w, h);
+  lv_obj_remove_flag(f, LV_OBJ_FLAG_CLICKABLE);
+  if (finished) {
+    maskImage(f, *fill, orange());
+    maskImage(f, *line, ink);
+  } else if (todo) {
+    maskImage(f, *todo, ink, kTodoOpa);
+  }
+  return f;
+}
+
+}  // namespace ui

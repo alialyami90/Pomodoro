@@ -1,0 +1,153 @@
+// The app: joins the timer core, history and the screens. Knows nothing
+// about chips; everything hardware-ish goes through Platform.
+#pragma once
+#include <limits.h>
+#include <stdint.h>
+
+#include "core/history.h"
+#include "core/settings.h"
+#include "core/species.h"
+#include "core/timer.h"
+#include "core/wrapups.h"
+#include "ui/screens.h"
+
+namespace app {
+
+enum class Sound : uint8_t { Press, NewSpecies, Bell, Page };
+
+// What the app needs from the device (or the PC simulator).
+class Platform {
+ public:
+  virtual ~Platform() = default;
+  virtual uint32_t millis() = 0;
+  virtual core::LocalTime localNow() = 0;  // local time from the RTC
+  virtual uint32_t random() = 0;
+  virtual void play(Sound s) = 0;
+  virtual void setBacklight(uint8_t percent) = 0;  // 0 = off
+  // Persistence (session boundaries only).
+  virtual void savePlate(const core::History& h, const core::Plate& p, int dayEndHour) = 0;
+  virtual void savePending(const core::PendingPlate& p) = 0;
+  virtual void clearPending() = 0;
+  virtual void saveSettings(const core::Settings& s) = 0;
+  virtual void saveMarks(const core::WrapupMarks& m) = 0;
+  // Settings > Device > hold 3 s to reset: erases history, keeps settings.
+  virtual void eraseHistory() = 0;
+  // False until the RTC holds a real time (first boot, or the backup cell ran out).
+  // Plates drawn without a real date are not recorded, so no fake date ends up in history.
+  virtual bool clockValid() = 0;
+  // Called once per new logical day (and at boot): drop plate months that are no longer needed.
+  virtual void pruneMonths(int32_t currentMonthKey) = 0;
+  // Set by hand (Set the time screen): local wall time, converted with the saved zone.
+  virtual void setLocalTime(core::LocalTime t) = 0;
+  // Wi-Fi setup (access point + portal). The portal also sends the phone's time zone.
+  virtual void startWifiSetup() = 0;
+  virtual const char* wifiName() = 0;      // "" when not set
+  virtual const char* timeZoneName() = 0;  // "" when not set
+};
+
+class App : public ui::Actions {
+ public:
+  App(Platform& p, ui::Screens& screens) : p_(p), screens_(screens), timer_(settings_) {}
+
+  core::Settings& settings() { return settings_; }
+  core::History& history() { return history_; }
+  core::WrapupMarks& marks() { return marks_; }
+  const core::Timer& timer() const { return timer_; }
+
+  // After loading storage. A focus that was running when power was lost comes
+  // back as an unfinished sketch (spec "Power lost during focus").
+  void begin(const core::PendingPlate* lostFocus);
+  // Call from loop(); cheap when nothing changes.
+  void update();
+
+  // Input from services.
+  // Returns true if the touch should be swallowed (screen was dim/asleep: the
+  // first tap only wakes it).
+  bool onTouch();
+  void onLid(bool closed);
+
+  // ui::Actions
+  void onStart() override;
+  void onPause() override;
+  void onResume() override;
+  void onEndHeld() override;
+  void onSkipAsked() override;
+  void onPressNow() override;
+  void onKeepDrawing() override;
+  void onSkipBreak() override;
+  void onAddToHerbarium() override;
+  void onOpenWrapups() override;
+  void onOpenSettings() override;
+  void onBackToReady() override;
+  void onSwipe(int dir) override;
+  void onStep(uint8_t field, int dir) override;
+  void onChimeChange() override;
+  void onClockFormat(bool h24) override;
+  void onResetHeld() override;
+  void onWifiRow() override;
+  void onTimeZoneRow() override;
+  void onSetTimeByHand() override;
+  void onSaveTime() override;
+  // The clock was set (NTP): leave Welcome and redraw.
+  void onClockSet();
+
+  // Screen power, from the spec "Left alone" and "Performance".
+  static constexpr uint32_t kReadyDimMs = 2u * 60u * 1000u;
+  static constexpr uint32_t kReadySleepMs = 10u * 60u * 1000u;
+  static constexpr uint32_t kFocusDimMs = 60u * 1000u;
+  static constexpr uint32_t kNewSpeciesWaitMs = 10u * 1000u;
+  static constexpr uint8_t kDimPercent = 30;
+
+ private:
+  void showReady();
+  void showFocus();
+  void showBreak(bool animate);
+  void handle(core::Event e);
+  void finishPlate();
+  void abandonPlate();
+  void updateScreenPower();
+  core::DayNum today() const;
+  uint8_t plateNoToday() const;
+  void formatDate(char* out, size_t cap, core::LocalTime t) const;
+  // Wrap-ups and settings (app_pages.cpp)
+  void openWrapups(const core::WrapupTargets& t, uint8_t page);
+  void showWrapupPage();
+  void buildWrapup(ui::WrapupModel& m) const;
+  void markPageSeen(uint8_t page);
+  void showSettingsPage();
+  ui::SettingsModel settingsModel();
+  void leaveSettings();
+  void maybeAutoWrapup();
+
+  Platform& p_;
+  ui::Screens& screens_;
+  core::Settings settings_;
+  core::History history_;
+  core::WrapupMarks marks_;
+  core::Timer timer_;
+  core::Rng rng_{0};
+
+  uint8_t species_ = 0;          // species of the plate being drawn
+  core::LocalTime plateStart_ = 0;
+  bool plateDated_ = false;  // the clock was valid when this plate started
+  uint8_t plateNo_ = 1;
+  uint32_t lastSecond_ = 0xFFFFFFFF;
+  uint32_t pausedAtMs_ = 0;
+  uint32_t shownPausedAgo_ = 0;
+  uint32_t newSpeciesAtMs_ = 0;
+  bool waitingNewSpecies_ = false;
+  uint32_t lastTouchMs_ = 0;
+  uint8_t backlight_ = 100;
+  bool asleep_ = false;
+  bool lidClosed_ = false;
+  // Wrap-ups and settings
+  core::WrapupTargets wrapTargets_{};
+  uint8_t wrapPage_ = 0;
+  uint8_t settingsPage_ = 0;
+  bool settingsDirty_ = false;
+  uint8_t autoShown_ = 0;              // due wrap-ups already shown on their own (RAM only)
+  core::DayNum lastDay_ = INT32_MIN;   // for the day-change housekeeping
+  ui::SetTimeModel setTime_{};         // Set the time screen
+};
+
+}  // namespace app

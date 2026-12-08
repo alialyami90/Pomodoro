@@ -1,0 +1,10 @@
+# Flora of Focus partition table (16 MB flash).
+# NVS is 128 KB (default is 20 KB): history is stored as several blobs of up
+# to ~5 KB, and NVS writes a new copy before erasing the old one.
+# Name,    Type, SubType,  Offset,   Size
+nvs,       data, nvs,      0x9000,   0x20000
+otadata,   data, ota,      0x29000,  0x2000
+app0,      app,  ota_0,    0x30000,  0x600000
+app1,      app,  ota_1,    0x630000, 0x600000
+spiffs,    data, spiffs,   0xC30000, 0x3C0000
+coredump,  data, coredump, 0xFF0000, 0x10000
