@@ -736,6 +736,41 @@ Settings page 2 of 2: Device. Ground: **paper**. Source: `docs/ui/mockups/HerbEx
 | ERASE ALL HISTORY | 12 | 211.5 | 108.8 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
 | hold 3 s | 220.4 | 200 | 87.6 | 36 | mono_sb_12 | overprint | 1px solid overprint | radius 18px; button |
 
+## Settings: device (save failed)
+
+Device page after a failed save. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
+
+![Settings: device (save failed)](reference/settings-device-save-failed@2x.png)
+
+| Element | x | y | w | h | Font | Ink | Fill / border | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
+| ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| (save failed dot) | 95.2 | 19.5 | 5 | 5 |  |  | orange | radius 50% |
+| NOT SAVED: RESTART | 105.2 | 15.5 | 118.8 | 13 | mono_sb_10 | overprint |  | letter space 0.6px |
+| ‹ | 232 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| › | 276 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| (box) | 12 | 43 | 296 | 39 |  |  | bottom 1px solid faint |  |
+| WI-FI | 12 | 55.5 | 32 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| home-net | 162.6 | 53 | 64.2 | 18 | fr_r_14 | blue |  |  |
+| change | 234.8 | 44 | 73.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| (box) | 12 | 82 | 296 | 39 |  |  | bottom 1px solid faint |  |
+| TIME ZONE | 12 | 94.5 | 57.6 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| Riyadh, UTC+3 | 128.5 | 92 | 98.3 | 18 | fr_r_14 | blue |  |  |
+| change | 234.8 | 83 | 73.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| (box) | 12 | 121 | 296 | 39 |  |  | bottom 1px solid faint |  |
+| CLOCK | 12 | 133.5 | 32 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| (box) | 192.4 | 122 | 115.6 | 36 |  |  | 1px solid blue | radius 18px |
+| 12 H | 193.4 | 123 | 56.8 | 34 | mono_sb_12 | paper | blue |  |
+| 24 H | 250.2 | 123 | 56.8 | 34 | mono_sb_12 | blue |  |  |
+| (box) | 12 | 160 | 296 | 39 |  |  | bottom 1px solid faint |  |
+| BRIGHTNESS | 12 | 172.5 | 64 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| − | 146 | 161 | 36 | 36 | fr_r_22 | blue | 1px solid blue | radius 18px; button |
+| 7 boxes, every 11 px | 190 | 167 | 74 | 24 |  |  |  | each 8 wide; heights 6/9/12/15/18/21/24, bottoms aligned; 5 blue, then 2 faint |
+| + | 272 | 161 | 36 | 36 | fr_r_22 | paper | blue | radius 18px; button |
+| ERASE ALL HISTORY | 12 | 211.5 | 108.8 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| hold 3 s | 220.4 | 200 | 87.6 | 36 | mono_sb_12 | overprint | 1px solid overprint | radius 18px; button |
+
 ## Welcome and Wi-Fi setup
 
 First power-on. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.

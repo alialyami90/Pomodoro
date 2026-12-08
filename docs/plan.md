@@ -184,7 +184,7 @@ Each milestone ends with something you can flash and try. Milestones 1 to 3 and 
 6. **Enclosure:** CadQuery source, STEP, STL per part (revisions 1 to 6, PRs 3, 5, 6, 7, 11). **CAD done on estimated board values**; measure the board, re-run, print the hinge test, then the final print.
 7. **UI critique build:** the spec and mockups are merged (PR 14), and all 32 plant drawings are generated (PR 17; common names at most 14 letters). The firmware, which still grows only the first 9 plants, and the History and Plants sections follow in their own PR. Ali chose the full critique as the scope. **In progress.**
 
-Also merged: power key and battery latch (PR 13), power saving while the screen is dark (PR 15: 80 MHz CPU, display sleep, I2S only around a sound, touch on interrupt, light sleep that wakes on the lid, PWR key, touch or the next timer event).
+Also merged: power key and battery latch (PR 13), power saving while the screen is dark (PR 15: 80 MHz CPU, display sleep, I2S only around a sound, touch on interrupt, light sleep that wakes on the lid, PWR key, touch or the next timer event). Review fixes F4 to F13 (PR 16: wrap-ups, day change, NTP, lid on a break, touch debounce, dimming) and hardening F14 to F23 (PR 19: loop watchdog, 16 KB loop stack, checked flash writes, one draw buffer, RTC crystal load 12.5 pF, ASan/UBSan in CI). Review status: issue 12.
 
 ## How the work is run
 
