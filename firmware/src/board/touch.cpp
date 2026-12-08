@@ -118,6 +118,9 @@ bool point3530(int16_t& px, int16_t& py) {
 // slow fallback poll in case INT is quiet on this chip setup (UNVERIFIED).
 volatile bool intSeen = false;
 bool wasDown = false;
+uint8_t misses = 0;
+int16_t lastX = 0, lastY = 0;
+constexpr uint8_t kReleaseAfterMisses = 2;
 uint32_t lastPollMs = 0;
 constexpr uint32_t kFallbackPollMs = 250;
 
@@ -184,8 +187,21 @@ bool touchRead(int16_t& x, int16_t& y) {
   lastPollMs = now;
   if (chip == TouchChip::Cst3530) ok = point3530(px, py);
   else if (chip == TouchChip::Cst328) ok = point328(px, py);
-  wasDown = ok;
-  if (!ok) return false;
+  if (!ok) {
+    // One empty or failed read is not a release (review F12): a missed frame
+    // would break long presses and turn one touch into two taps. Report the
+    // last point until two reads in a row come back empty (~66 ms).
+    if (wasDown && ++misses < kReleaseAfterMisses) {
+      x = lastX;
+      y = lastY;
+      return true;
+    }
+    wasDown = false;
+    misses = 0;
+    return false;
+  }
+  wasDown = true;
+  misses = 0;
   // Panel space: portrait 240x320.
   // Landscape (rotation 1): screen x = panel y, screen y = 239 - panel x.
   // UNVERIFIED direction; flip here if taps land mirrored at bring-up.
@@ -195,6 +211,8 @@ bool touchRead(int16_t& x, int16_t& y) {
   if (x >= kScreenWidth) x = kScreenWidth - 1;
   if (y < 0) y = 0;
   if (y >= kScreenHeight) y = kScreenHeight - 1;
+  lastX = x;
+  lastY = y;
   return true;
 }
 

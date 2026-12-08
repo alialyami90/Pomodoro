@@ -31,6 +31,8 @@ uint32_t setupAtMs = 0;
 uint32_t lastSyncMs = 0;
 bool everSynced = false;
 bool syncedFlag = false;
+bool failedFlag = false;   // a join or sync failed (the app may open the portal)
+bool closedFlag = false;   // the setup portal closed (the app leaves Welcome)
 bool portalAfterJoin = false;  // keep the portal open after a join attempt from it
 char ssid[33] = "";
 char pass[65] = "";
@@ -150,6 +152,7 @@ void handleSave() {
 }
 
 void stopPortal() {
+  closedFlag = true;
   if (server) {
     server->stop();
     delete server;
@@ -184,6 +187,7 @@ void finish(bool ok) {
     lastSyncMs = millis();
   } else {
     lastSyncMs = millis() - kSyncEveryMs + kRetryMs;  // try again in an hour
+    failedFlag = true;
   }
   if (server && (ok || !portalAfterJoin)) stopPortal();
   if (server) {
@@ -262,6 +266,9 @@ void wifiPoll() {
       break;
     case State::Joining:
       if (WiFi.status() == WL_CONNECTED) {
+        // The system clock is already past 2026 after the first sync, so only
+        // the SNTP status says a fresh answer came in (review F6).
+        sntp_set_sync_status(SNTP_SYNC_STATUS_RESET);
         configTime(0, 0, "pool.ntp.org", "time.google.com");  // UTC; the zone is applied locally
         state = State::Syncing;
         stateAtMs = now;
@@ -272,7 +279,7 @@ void wifiPoll() {
       break;
     case State::Syncing: {
       const time_t t = time(nullptr);
-      if (t > 1767225600) {  // after 2026-01-01: SNTP has answered
+      if (sntp_get_sync_status() == SNTP_SYNC_STATUS_COMPLETED && t > 1767225600) {
         clockSetUtc(static_cast<int64_t>(t));
         clockRestoreZone();  // configTime() replaced TZ with UTC
         prefs.putLong64("last", static_cast<int64_t>(t));  // "at most daily" survives reboots
@@ -290,6 +297,22 @@ void wifiPoll() {
 bool wifiBusy() { return state != State::Off || scanPending; }
 
 const char* wifiName() { return ssid; }
+
+void wifiSyncSoon() {
+  if (state == State::Off && ssid[0]) beginJoin();
+}
+
+bool wifiTakeSyncFailed() {
+  const bool f = failedFlag;
+  failedFlag = false;
+  return f;
+}
+
+bool wifiTakeSetupClosed() {
+  const bool f = closedFlag;
+  closedFlag = false;
+  return f;
+}
 
 bool wifiTakeClockSynced() {
   const bool f = syncedFlag;

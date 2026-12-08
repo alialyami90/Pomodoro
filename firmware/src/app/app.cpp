@@ -37,13 +37,29 @@ void App::begin(const core::PendingPlate* lostFocus) {
   lastTouchMs_ = p_.millis();
   p_.setBacklight(settings_.brightness);
   backlight_ = settings_.brightness;
-  if (!p_.clockValid()) {
-    // First power-on (or the RTC lost power): learn the time first.
+  if (!p_.clockValid() && !p_.wifiName()[0]) {
+    // First power-on: learn the time first.
     p_.startWifiSetup();
     screens_.showWelcome("herbarium-setup");
   } else {
+    // The clock was lost but the home Wi-Fi is known: the device joins it a
+    // few seconds after boot. Ready shows CLOCK NOT SET meanwhile, and the
+    // setup network opens only if that fails (review F7).
     showReady();
   }
+}
+
+void App::onClockSyncFailed() {
+  if (p_.clockValid() || welcomeOffered_) return;
+  if (timer_.mode() != Mode::Ready || screens_.kind() != ui::Screens::Kind::Ready) return;
+  welcomeOffered_ = true;  // once per boot; Settings and CLOCK NOT SET stay available
+  p_.startWifiSetup();
+  screens_.showWelcome("herbarium-setup");
+}
+
+void App::onSetupClosed() {
+  // The setup network is gone: Welcome must not keep pointing to it (review F7).
+  if (screens_.kind() == ui::Screens::Kind::Welcome) showReady();
 }
 
 // ------------------------------------------------------------------ screens
@@ -179,6 +195,7 @@ void App::finishPlate() {
   if (settings_.chime != core::Chime::Off) p_.play(Sound::Press);
   if (r.newSpecies) {
     waitingNewSpecies_ = true;
+    newSpeciesHeld_ = lidClosed_ || asleep_;
     newSpeciesAtMs_ = p_.millis();
     ui::NewSpeciesModel m{};
     m.species = species_;
@@ -230,7 +247,9 @@ void App::handle(Event e) {
     case Event::FocusAbandoned: abandonPlate(); break;
     case Event::BreakStarted: showBreak(true); break;
     case Event::BreakEnded:
-      if (settings_.chime != core::Chime::Off) p_.play(Sound::Bell);
+    case Event::BreakSkipped:
+      // The bell is for a break that ran out with nobody there, not for a tap on skip.
+      if (e == Event::BreakEnded && settings_.chime != core::Chime::Off) p_.play(Sound::Bell);
       lastTouchMs_ = p_.millis();  // "Left alone" counts from here
       showReady();
       break;
@@ -242,7 +261,7 @@ void App::update() {
   const uint32_t now = p_.millis();
   handle(timer_.tick(now));
 
-  if (waitingNewSpecies_ && now - newSpeciesAtMs_ >= kNewSpeciesWaitMs) onAddToHerbarium();
+  if (waitingNewSpecies_ && !newSpeciesHeld_ && now - newSpeciesAtMs_ >= kNewSpeciesWaitMs) onAddToHerbarium();
 
   const Mode m = timer_.mode();
   const uint32_t sec = now / 1000u;
@@ -256,6 +275,8 @@ void App::update() {
         // (History::trimToTwoMonths), never by the clock (review F3). What a
         // day change does: pull wrap-up marks back if the clock went backwards.
         if (core::clampMarks(p_.localNow(), settings_, history_, marks_)) p_.saveMarks(marks_);
+        // A Ready screen left overnight must show the new day (review F5).
+        if (screens_.kind() == ui::Screens::Kind::Ready) showReady();
       }
     }
     if (m == Mode::Focus && screens_.kind() == ui::Screens::Kind::Focus) {
@@ -284,7 +305,7 @@ uint32_t App::msUntilDue() const {
   uint32_t due = UINT32_MAX;
   const Mode m = timer_.mode();
   if (m == Mode::Focus || timer_.isBreak()) due = timer_.remainingMs(now);
-  if (waitingNewSpecies_) {
+  if (waitingNewSpecies_ && !newSpeciesHeld_) {
     const uint32_t gone = now - newSpeciesAtMs_;
     const uint32_t left = gone >= kNewSpeciesWaitMs ? 0 : kNewSpeciesWaitMs - gone;
     if (left < due) due = left;
@@ -299,9 +320,9 @@ void App::updateScreenPower() {
   const Mode m = timer_.mode();
   if (m == Mode::Ready) {
     if (idle >= kReadySleepMs) want = 0;
-    else if (idle >= kReadyDimMs) want = kDimPercent;
+    else if (idle >= kReadyDimMs) want = dimLevel();
   } else if (m == Mode::Focus) {
-    if (idle >= kFocusDimMs) want = kDimPercent;
+    if (idle >= kFocusDimMs) want = dimLevel();
   }
   if (want != backlight_) {
     if (want == 0 && screens_.kind() == ui::Screens::Kind::Settings) leaveSettings();
@@ -311,12 +332,29 @@ void App::updateScreenPower() {
   }
 }
 
+uint8_t App::dimLevel() const {
+  // Dimming must never brighten a low setting (review F13).
+  uint8_t d = static_cast<uint8_t>(settings_.brightness / 2);
+  if (d > kDimPercent) d = kDimPercent;
+  return d ? d : 1;
+}
+
+void App::revealHeldSpecies() {
+  if (!newSpeciesHeld_) return;
+  newSpeciesHeld_ = false;
+  newSpeciesAtMs_ = p_.millis();  // the 10 s start now that someone can see it
+}
+
 bool App::onTouch() {
   lastTouchMs_ = p_.millis();
   if (asleep_ || lidClosed_) {
+    const bool wasOff = backlight_ == 0;
     asleep_ = false;
     backlight_ = settings_.brightness;
     p_.setBacklight(backlight_);
+    revealHeldSpecies();
+    // Woken from sleep: Ready may show an old day (review F5).
+    if (wasOff && screens_.kind() == ui::Screens::Kind::Ready) showReady();
     return true;  // first tap only wakes the screen
   }
   return false;
@@ -326,8 +364,11 @@ void App::onLid(bool closed) {
   lidClosed_ = closed;
   if (closed) {
     if (screens_.kind() == ui::Screens::Kind::Settings) leaveSettings();
-    // Focus keeps running with the screen off and the chime still sounds;
-    // on Ready or a break the device sleeps (deep sleep comes with bring-up).
+    // Focus keeps running with the screen off and the chime still sounds.
+    // Closing the book on a break ends it quietly (no bell from the closed
+    // book) and sleeps, like closing on Ready (review F9). A break that began
+    // while the book was already closed (focus ended inside) keeps running.
+    if (timer_.isBreak()) handle(timer_.skipBreak(p_.millis()));
     p_.setBacklight(0);
     backlight_ = 0;
   } else {
@@ -335,6 +376,8 @@ void App::onLid(bool closed) {
     backlight_ = settings_.brightness;
     asleep_ = false;
     p_.setBacklight(backlight_);
+    revealHeldSpecies();
+    if (screens_.kind() == ui::Screens::Kind::Ready) showReady();  // F5: may show an old day
   }
 }
 

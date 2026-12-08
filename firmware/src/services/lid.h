@@ -3,7 +3,8 @@
 
 namespace services {
 
-void lidBegin();
+// Returns true if the lid is closed at boot.
+bool lidBegin();
 // Returns true when the debounced state changed; `closed` holds the new state.
 bool lidPoll(bool& closed);
 

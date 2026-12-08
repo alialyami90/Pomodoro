@@ -92,7 +92,7 @@ Event Timer::skipBreak(uint32_t nowMs) {
   (void)nowMs;
   if (!isBreak()) return Event::None;
   mode_ = Mode::Ready;
-  return Event::BreakEnded;
+  return Event::BreakSkipped;
 }
 
 Event Timer::tick(uint32_t nowMs) {
