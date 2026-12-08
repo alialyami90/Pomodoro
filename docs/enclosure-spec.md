@@ -14,6 +14,21 @@ The Pomodoro timer's case is a small cloth-bound field album, **Flora of Focus, 
 - **Reference model:** [interactive 3D mock-up](https://claude.ai/artifact/LSFN2wNZi9xUwXH8qeS9bi). Its proportions and labels are indicative, and this spec wins where they differ.
 - **Status:** nothing here has been tested on hardware. The hinge geometry and the tip-over margin are the first things to prove in CAD and with a test print.
 
+### Changes made in CAD revision 1 (2026-12-07)
+
+The CAD in `enclosure/` proved the hinge and tip-over numbers and changed a few things. Where this list and the rest of the spec disagree, this list wins.
+
+- **Size:** 130 × 118 × 29.4 mm closed, including feet and the cover relief; ≈ 440 g.
+- **Hinge split:** the hinge zone is two blue parts printed on end: **P5 lower spine** (base side: sloped stop face, two end knuckles, flat rear foot) and a new **P8 upper spine** (lid side: the rounded rear edge and two knuckles). P1 and P3 stop at the joint and carry no knuckles. This makes every part print without supports and makes the whole spine blue cloth.
+- **Lid:** P3 is an open frame; P4 is its back (glued on 1.75 mm filament dowels) and P6 its serviceable front. The board is clamped between P6's locating corners and a foam pad, so mounting holes are optional.
+- **Pins:** two 3 × 30 mm pins, slip fit, held in by two new orange press-in caps (**P9**) at the spine ends. Pry a cap off to pull a pin.
+- **Wires:** the hinge middle is a 7 mm hollow (an MX1.25 plug passes) with radial exits into the lid and the base.
+- **Stability:** a 2 N push at the lid's top edge needs ≈ 196 g of ballast (steel flat bar 30 × 8 × 104 mm across the front of the base), not 125 g. The rear of the book rests on P5's flat foot, which reaches 15 mm behind the hinge axis on a 0.5 mm silicone strip; two silicone bumpers (7.9 × 2.2 mm) carry the front.
+- **Lid sensor:** it sits behind the bezel at the front centre over its own (fifth) base magnet, away from the corner magnets so they can't hold it on.
+- **USB-C:** the board's port is ≈ 26 mm inside the page edge, so a short USB-C FPC extension brings a female socket to a pocket in the lid's page edge.
+- **Contents page:** P7 is glued on top of the base (a tipped-in plate) instead of sitting in a recess, which couldn't print; the lid's bezel sits 0.6 mm deeper to close over it.
+- **Bezel text:** the title is 5 mm bold caps; the caption is a printed paper label in a recess, because engraved text that small won't print.
+
 ## Intent and goals
 
 The device is a gift for someone (they/them) who loves tech, coding, fashion, art, plants and cats, and the cute, fun "girlie cyberdeck" trend. It should feel like a crafted art object they're proud to keep on the desk, and it should be fun to use every day.
