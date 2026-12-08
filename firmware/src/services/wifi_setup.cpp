@@ -31,6 +31,9 @@ uint32_t setupAtMs = 0;
 uint32_t lastSyncMs = 0;
 bool everSynced = false;
 bool syncedFlag = false;
+bool joinPending = false;  // join after the portal's "Saved" page went out
+uint32_t joinAtMs = 0;
+bool syncAllowed = true;   // the app allows the daily sync (not during a focus)
 bool failedFlag = false;   // a join or sync failed (the app may open the portal)
 bool closedFlag = false;   // the setup portal closed (the app leaves Welcome)
 bool portalAfterJoin = false;  // keep the portal open after a join attempt from it
@@ -148,7 +151,10 @@ void handleSave() {
   if (validTz(tz)) clockSetZone(tz.c_str(), tzName.substring(0, 39).c_str());
   server->send(200, "text/html", FPSTR(kSaved));
   portalAfterJoin = true;
-  beginJoin();
+  // Joining can move the access point to another channel; give the phone
+  // time to get the "Saved" page first (review F19).
+  joinAtMs = millis() + 1500u;
+  joinPending = true;
 }
 
 void stopPortal() {
@@ -260,9 +266,13 @@ void wifiPoll() {
   }
   switch (state) {
     case State::Off:
-      if (ssid[0] && now - lastSyncMs >= kSyncEveryMs) beginJoin();
+      if (syncAllowed && ssid[0] && now - lastSyncMs >= kSyncEveryMs) beginJoin();
       break;
     case State::Portal:
+      if (joinPending && static_cast<int32_t>(now - joinAtMs) >= 0) {
+        joinPending = false;
+        beginJoin();
+      }
       break;
     case State::Joining:
       if (WiFi.status() == WL_CONNECTED) {
@@ -297,6 +307,8 @@ void wifiPoll() {
 bool wifiBusy() { return state != State::Off || scanPending; }
 
 const char* wifiName() { return ssid; }
+
+void wifiAllowSync(bool allowed) { syncAllowed = allowed; }
 
 bool wifiTakeSyncFailed() {
   const bool f = failedFlag;

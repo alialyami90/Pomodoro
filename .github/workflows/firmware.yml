@@ -38,7 +38,8 @@ jobs:
       - name: UI simulator screenshots
         run: |
           git clone --depth 1 -b v9.2.2 https://github.com/lvgl/lvgl /tmp/lvgl
-          cmake -S sim -B build/sim -DLVGL_DIR=/tmp/lvgl
+          SAN="-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer"
+          cmake -S sim -B build/sim -DLVGL_DIR=/tmp/lvgl -DCMAKE_C_FLAGS="$SAN" -DCMAKE_CXX_FLAGS="$SAN" -DCMAKE_EXE_LINKER_FLAGS="$SAN"
           cmake --build build/sim -j
           mkdir -p build/shots
           ./build/sim/flora_sim build/shots

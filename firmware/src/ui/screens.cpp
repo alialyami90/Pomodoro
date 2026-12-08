@@ -30,7 +30,8 @@ lv_obj_t* Screens::begin(lv_color_t ground, Kind k) {
   lv_obj_t* old = screen_;
   screen_ = makeScreen(ground);
   lv_screen_load(screen_);
-  if (old) lv_obj_delete(old);
+  // The old screen may still be handling the tap that got us here (F21).
+  if (old) lv_obj_delete_async(old);
   kind_ = k;
   return screen_;
 }

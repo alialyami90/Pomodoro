@@ -43,6 +43,8 @@ class Storage {
   void eraseHistory();
 
   bool historyWritable() const { return historyWritable_; }
+  // True once any save failed (or NVS could not be opened) this boot.
+  bool failed() const;
 
  private:
   void forgetMonths(const core::History& h);

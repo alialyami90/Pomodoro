@@ -22,10 +22,13 @@ bool rtcBegin() {
   Wire.begin(kI2cSda, kI2cScl, 400000);
   Wire.beginTransmission(kRtcAddr);
   if (Wire.endTransmission() != 0) return false;
-  // Control_1: normal mode, 24-hour, clock running.
+  // Control_1: normal mode, 24-hour, clock running, CAP_SEL = 1 (12.5 pF
+  // crystal load). Waveshare's own pcf85063a component selects 12.5 pF at init
+  // (components.espressif.com/components/waveshare/pcf85063a); 0x00 would be
+  // 7 pF and make the clock drift (review F20). Verify drift at bring-up.
   Wire.beginTransmission(kRtcAddr);
   Wire.write(kRegControl1);
-  Wire.write(0x00);
+  Wire.write(0x01);
   return Wire.endTransmission() == 0;
 }
 

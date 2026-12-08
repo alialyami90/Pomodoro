@@ -3,6 +3,7 @@
 // app/screens together. Everything with logic lives in app/, core/ and ui/.
 #include <Arduino.h>
 #include <esp_random.h>
+#include <esp_system.h>
 #include <time.h>
 
 #include "app/app.h"
@@ -18,6 +19,10 @@
 #include "services/storage.h"
 #include "services/wifi_setup.h"
 #include "ui/screens.h"
+
+// The loop task renders LVGL in software and calls into the app, which keeps
+// some plate buffers on the stack: 16 KB instead of Arduino's 8 KB (review F15).
+SET_LOOP_TASK_STACK_SIZE(16 * 1024);
 
 namespace {
 
@@ -103,8 +108,7 @@ ui::Screens* screens = nullptr;
 
 // ---- LVGL glue ----
 constexpr int kBufLines = 40;
-uint16_t* buf1 = nullptr;
-uint16_t* buf2 = nullptr;
+uint16_t* buf1 = nullptr;  // one buffer: the flush blocks, so a second buys nothing (F17)
 
 void flushCb(lv_display_t* d, const lv_area_t* a, uint8_t* px) {
   board::displayPush(a->x1, a->y1, a->x2 - a->x1 + 1, a->y2 - a->y1 + 1, reinterpret_cast<uint16_t*>(px));
@@ -156,7 +160,9 @@ void maybeLightSleep() {
   if (ms < 20) return;
   // Asleep on Ready a tap wakes the screen; with the lid closed only the lid does.
   const bool touchWakes = !lidClosed;
+  feedLoopWDT();
   pinWoke = board::powerLightSleep(ms, lidClosed, touchWakes);
+  feedLoopWDT();
   if (pinWoke) {
     pinWokeMs = ::millis();
     board::touchKick();
@@ -177,6 +183,7 @@ void pollPowerKey() {
   } else if (::millis() - keyDownMs >= board::kPowerOffHoldMs) {
     Serial.println("power: key held, switching off");
     theApp->onPowerOff();
+    disableLoopWDT();  // powerOff() may wait up to 10 s for the key release
     board::displaySetBacklight(0);
     Serial.flush();
     board::powerOff();
@@ -190,9 +197,11 @@ void setup() {
   setCpuFrequencyMhz(80);  // review F2: SPI, I2S and Wi-Fi all run at 80 MHz
   Serial.begin(115200);
   delay(100);
-  Serial.printf("Flora of Focus booting on %s, battery %d mV\n", board::kName, board::batteryMillivolts());
+  Serial.printf("Flora of Focus booting on %s, battery %d mV, reset reason %d\n", board::kName,
+                board::batteryMillivolts(), static_cast<int>(esp_reset_reason()));
+  enableLoopWDT();  // a hang reboots instead of freezing in the closed book (review F14)
 
-  board::displayBegin();
+  if (!board::displayBegin()) Serial.println("display: init failed");
   board::displaySetBacklight(0);
   if (!board::rtcBegin()) Serial.println("rtc: PCF85063 not found");
   board::touchBegin();
@@ -204,8 +213,12 @@ void setup() {
   lv_display_t* disp = lv_display_create(board::kScreenWidth, board::kScreenHeight);
   const size_t bytes = board::kScreenWidth * kBufLines * sizeof(uint16_t);
   buf1 = static_cast<uint16_t*>(heap_caps_malloc(bytes, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
-  buf2 = static_cast<uint16_t*>(heap_caps_malloc(bytes, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
-  lv_display_set_buffers(disp, buf1, buf2, bytes, LV_DISPLAY_RENDER_MODE_PARTIAL);
+  if (!buf1) {
+    Serial.println("display: no DMA memory for the draw buffer; restarting");
+    delay(1000);
+    esp_restart();
+  }
+  lv_display_set_buffers(disp, buf1, nullptr, bytes, LV_DISPLAY_RENDER_MODE_PARTIAL);
   lv_display_set_flush_cb(disp, flushCb);
   lv_indev_t* indev = lv_indev_create();
   lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
@@ -216,7 +229,7 @@ void setup() {
   theApp = new app::App(platform, *screens);
   platform.settings = &theApp->settings();
 
-  storage.begin();
+  if (!storage.begin()) Serial.println("storage: init failed");
   services::clockBegin();
   services::wifiBegin();
   services::LoadReport rep = storage.load(theApp->settings(), theApp->marks(), theApp->history());
@@ -226,10 +239,19 @@ void setup() {
   // Booted with the book closed: sleep now, not at the next lid change (review F8).
   if (lidClosed) theApp->onLid(true);
   lv_timer_handler();
+  Serial.printf("loop stack: %u bytes never used\n", static_cast<unsigned>(uxTaskGetStackHighWaterMark(nullptr)));
 }
 
 void loop() {
   pollPowerKey();
+  static uint32_t stackLogMs = 0;
+  if (::millis() - stackLogMs > 30u * 60u * 1000u) {  // bring-up aid (F15)
+    stackLogMs = ::millis();
+    Serial.printf("loop stack: %u bytes never used%s\n", static_cast<unsigned>(uxTaskGetStackHighWaterMark(nullptr)),
+                  storage.failed() ? "; a save has failed this boot" : "");
+  }
+  // The daily sync waits for Ready: no radio during a focus or a break (F19).
+  services::wifiAllowSync(theApp->timer().mode() == core::Mode::Ready);
   services::wifiPoll();
   if (services::wifiTakeClockSynced()) theApp->onClockSet();
   if (services::wifiTakeSyncFailed()) theApp->onClockSyncFailed();
