@@ -413,10 +413,27 @@ void App::onSaveTime() {
 void App::onClockSet() {
   // Sessions saved on the unset clock get their real dates (spec "Clock never
   // set"): this boot's move by the clock's offset, earlier boots' go to today.
+  const core::LocalTime real = p_.localNow();
+  const bool offsetKnown = unsetSeen_;
+  const core::LocalTime unsetNow =
+      offsetKnown ? unsetLocal_ + static_cast<core::LocalTime>((p_.millis() - unsetAtMs_) / 1000u) : real;
+  // A focus started on the unset clock and still running gets its real start
+  // now, so it is saved dated when it ends (review of PR 22).
+  const core::Mode mode = timer_.mode();
+  if (!plateDated_ && (mode == core::Mode::Focus || mode == core::Mode::Paused)) {
+    if (offsetKnown) plateStart_ += real - unsetNow;
+    else plateStart_ = real - static_cast<core::LocalTime>(timer_.elapsedMs(p_.millis()) / 1000u);
+    plateDated_ = true;
+    core::PendingPlate pend{};
+    pend.start = static_cast<uint32_t>(plateStart_);
+    pend.species = species_;
+    if (mode == core::Mode::Paused) pend.minutesDone = static_cast<uint8_t>(timer_.elapsedMs(p_.millis()) / 60000u);
+    p_.savePending(pend);
+  }
   if (history_.undatedCount() > 0) {
-    const core::LocalTime real = p_.localNow();
-    const core::LocalTime unsetNow =
-        unsetSeen_ ? unsetLocal_ + static_cast<core::LocalTime>((p_.millis() - unsetAtMs_) / 1000u) : real;
+    // Without a reading of the unset clock the offset is unknown: then every
+    // undated session goes to the day the clock was set, never "offset 0".
+    if (!offsetKnown) history_.markUndatedFromEarlierBoot();
     history_.redate(unsetNow, real, settings_.dailyGoal, settings_.dayEndHour);
     p_.saveHistory(history_, settings_.dayEndHour);
   }

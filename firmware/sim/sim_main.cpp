@@ -487,6 +487,33 @@ int main(int argc, char** argv) {
     check(app.history().day(core::logicalDay(realAtStart, 4)).plates >= 1, "Clock set: the session moved to its real day");
     check(gHistorySaves == saves + 1, "Clock set: history saved once");
     settle(app);
+
+    // Review of PR 22: the clock is set while a focus started on the unset
+    // clock is still running. It must end up on its real day, then and after
+    // the next daily sync.
+    gClockValid = false;
+    gLocalShift -= gLocal - core::localFromCivil(2026, 1, 1, 10, 0);
+    advance(0, app);
+    advance(2000, app);
+    const int64_t unsetShift = gLocalShift;
+    app.onStart();
+    advance(10u * 60u * 1000u, app);
+    const core::LocalTime realStart = gLocal + (realShift - unsetShift) - 600;
+    gLocalShift = realShift;
+    advance(0, app);
+    gClockValid = true;
+    app.onClockSet();  // the sync lands during the focus
+    advance(16u * 60u * 1000u, app);
+    if (screens.kind() == ui::Screens::Kind::NewSpecies) app.onAddToHerbarium();
+    app.onSkipBreak();
+    settle(app);
+    const core::DayNum realDay = core::logicalDay(realStart, 4);
+    const uint8_t onReal = app.history().day(realDay).plates;
+    check(app.history().undatedCount() == 0, "Clock set during focus: the session is saved dated");
+    check(app.history().day(core::daysFromCivil(2026, 1, 1)).plates == 0, "Clock set during focus: nothing on the unset day");
+    app.onClockSet();  // the next daily sync
+    check(app.history().day(core::daysFromCivil(2026, 1, 1)).plates == 0 && app.history().day(realDay).plates == onReal,
+          "Clock set during focus: the next sync changes nothing");
   }
 
   // The picking rules in core match the asset table's rule columns.

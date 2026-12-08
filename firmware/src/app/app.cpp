@@ -278,6 +278,9 @@ void App::update() {
       unsetAtMs_ = now;
       unsetSeen_ = true;
     } else {
+      // The clock turned valid on its own (an RTC read that works on a later
+      // try, review F20): re-date as if it had just been set.
+      if (unsetSeen_) onClockSet();
       const core::DayNum d = today();
       if (d != lastDay_) {
         lastDay_ = d;

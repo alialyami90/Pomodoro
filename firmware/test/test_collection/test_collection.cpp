@@ -220,6 +220,59 @@ static void test_rebuild_without_plants_section() {
   free(buf);
 }
 
+static Plate at(LocalTime t, Species sp, uint8_t flags = 0) {
+  Plate p{};
+  p.start = static_cast<uint32_t>(t);
+  p.minutes = 25;
+  p.species = idOf(sp);
+  p.finished = 1;
+  p.flags = flags;
+  return p;
+}
+
+// Review of PR 22, point 2: re-dating keeps longest streaks older than the
+// kept day summaries.
+static void test_redate_keeps_old_longest_streaks() {
+  for (int i = 0; i < 10; ++i) h->add(plate(2025, 1, 5 + i, 9, 0, Species::Clover), 8, DEH);
+  const DayNum from = D(2025, 3, 1);
+  for (int i = 0; i < 410; ++i) h->add(at(static_cast<LocalTime>(from + 2 * i) * 86400 + 9 * 3600, Species::DeskIvy), 8, DEH);
+  TEST_ASSERT_EQUAL(10, h->longestStreak());
+  TEST_ASSERT_EQUAL(10, h->year(2025)->longestStreak);
+  h->add(plate(2026, 1, 1, 10, 0, Species::DeskIvy, true, 25, kPlateUndated), 8, DEH);
+  const LocalTime real = static_cast<LocalTime>(from + 2 * 410) * 86400 + 10 * 3600;
+  h->redate(localFromCivil(2026, 1, 1, 10, 30), real, 8, DEH);
+  TEST_ASSERT_EQUAL(10, h->longestStreak());
+  TEST_ASSERT_EQUAL(10, h->year(2025)->longestStreak);
+}
+
+// Review of PR 22, point 3: a full day table never yields a corrupt day.
+static void test_redate_with_a_full_day_table() {
+  const DayNum from = D(2026, 2, 1);
+  for (int i = 0; i < 420; ++i) h->add(at(static_cast<LocalTime>(from + i) * 86400 + 9 * 3600, Species::Clover), 8, DEH);
+  const DaySummary oldest = h->day(from + 20);
+  TEST_ASSERT_EQUAL(1, oldest.plates);  // the oldest kept day
+  h->add(plate(2026, 1, 1, 10, 0, Species::DeskIvy, true, 25, kPlateUndated), 8, DEH);
+  h->add(plate(2026, 1, 1, 10, 30, Species::Clover, true, 25, kPlateUndated), 8, DEH);
+  TEST_ASSERT_EQUAL(1, h->day(from + 20).plates);  // not pushed out by an undated day
+  const LocalTime real = static_cast<LocalTime>(from + 421) * 86400 + 12 * 3600;
+  h->redate(localFromCivil(2026, 1, 1, 11, 0), real, 8, DEH);
+  const DaySummary fake = h->day(D(2026, 1, 1));
+  TEST_ASSERT_EQUAL(0, fake.plates);
+  TEST_ASSERT_EQUAL(0, fake.minutes);
+  TEST_ASSERT_EQUAL(2, h->day(from + 421).plates);
+  TEST_ASSERT_EQUAL(50, h->day(from + 421).minutes);
+  // A table with room: the unset day is emptied and removed, the real day gets both.
+  History* g = new History();
+  g->add(plate(2026, 12, 1, 9, 0, Species::Clover), 8, DEH);
+  g->add(plate(2026, 1, 1, 10, 0, Species::DeskIvy, true, 25, kPlateUndated), 8, DEH);
+  g->add(plate(2026, 1, 1, 10, 30, Species::Clover, true, 25, kPlateUndated), 8, DEH);
+  g->redate(localFromCivil(2026, 1, 1, 11, 0), localFromCivil(2026, 12, 9, 12, 0), 8, DEH);
+  TEST_ASSERT_EQUAL(0, g->day(D(2026, 1, 1)).plates);
+  TEST_ASSERT_EQUAL(2, g->day(D(2026, 12, 9)).plates);
+  TEST_ASSERT_EQUAL(3, g->year(2026)->plates);
+  delete g;
+}
+
 static void test_pending_keeps_undated() {
   PendingPlate p{};
   p.start = static_cast<uint32_t>(localFromCivil(2026, 1, 1, 10, 0));
@@ -246,5 +299,7 @@ int main(int, char**) {
   RUN_TEST(test_plants_and_undated_sections_roundtrip);
   RUN_TEST(test_rebuild_without_plants_section);
   RUN_TEST(test_pending_keeps_undated);
+  RUN_TEST(test_redate_keeps_old_longest_streaks);
+  RUN_TEST(test_redate_with_a_full_day_table);
   return UNITY_END();
 }

@@ -140,7 +140,11 @@ AddResult History::add(const Plate& p, uint8_t goal, int dayEndHour) {
   insertPlate(p);
   trimToTwoMonths(dayEndHour);
 
-  DaySummary& s = dayFor(d, goal);
+  // An undated session on a day the full table no longer holds leaves the
+  // summaries alone rather than push out a real day (review of PR 22).
+  const bool skipSummaries = !dated && dayCount_ == kDayCap && !findDay(d);
+  DaySummary scratch{};
+  DaySummary& s = skipSummaries ? scratch : dayFor(d, goal);
   // The last species counts sketches too, so the screen never shows the same
   // species twice in a row (decided in review of PR 1).
   if (p.species < kSpeciesCount) lastSpecies_ = p.species;
@@ -177,7 +181,8 @@ AddResult History::add(const Plate& p, uint8_t goal, int dayEndHour) {
   if (dated && r.streak > longestStreak_) longestStreak_ = r.streak;
 
   const int y = civilFromDays(d).year;
-  YearTotal& t = yearFor(y);
+  YearTotal scratchYear{};
+  YearTotal& t = skipSummaries ? scratchYear : yearFor(y);
   ++t.plates;
   t.minutes += p.minutes;
   ++t.speciesCount[sp];
@@ -264,18 +269,39 @@ void History::markUndatedFromEarlierBoot() {
 // and year total.
 void History::applyToSummaries(const Plate& p, int sign, uint8_t goal, int dayEndHour) {
   const DayNum d = logicalDay(p.start, dayEndHour);
-  DaySummary& s = dayFor(d, goal);
   const uint8_t sp = p.species < kSpeciesCount ? p.species : 0;
-  if (!p.finished) {
-    s.sketches = static_cast<uint8_t>(s.sketches + sign);
+  const int y = civilFromDays(d).year;
+  if (sign < 0) {
+    // Take away only from what is there: never create a day to subtract from
+    // (review of PR 22), and never go below zero.
+    DaySummary* s = findDay(d);
+    if (!s) return;
+    if (!p.finished) {
+      if (s->sketches) --s->sketches;
+      return;
+    }
+    if (s->plates) --s->plates;
+    s->minutes = static_cast<uint16_t>(s->minutes > p.minutes ? s->minutes - p.minutes : 0);
+    for (uint8_t i = 0; i < yearCount_; ++i) {
+      YearTotal& t = years_[i];
+      if (t.year != y) continue;
+      if (t.plates) --t.plates;
+      t.minutes = t.minutes > p.minutes ? t.minutes - p.minutes : 0;
+      if (t.speciesCount[sp]) --t.speciesCount[sp];
+    }
     return;
   }
-  s.plates = static_cast<uint8_t>(s.plates + sign);
-  s.minutes = static_cast<uint16_t>(s.minutes + sign * p.minutes);
-  YearTotal& t = yearFor(civilFromDays(d).year);
-  t.plates = static_cast<uint16_t>(t.plates + sign);
-  t.minutes = static_cast<uint32_t>(static_cast<int64_t>(t.minutes) + sign * p.minutes);
-  t.speciesCount[sp] = static_cast<uint16_t>(t.speciesCount[sp] + sign);
+  DaySummary& s = dayFor(d, goal);
+  if (!p.finished) {
+    if (s.sketches < 255) ++s.sketches;
+    return;
+  }
+  if (s.plates < 255) ++s.plates;
+  s.minutes = static_cast<uint16_t>(s.minutes + p.minutes);
+  YearTotal& t = yearFor(y);
+  ++t.plates;
+  t.minutes += p.minutes;
+  ++t.speciesCount[sp];
 }
 
 void History::removeEmptySummaries() {
@@ -298,12 +324,16 @@ size_t History::redate(LocalTime unsetNow, LocalTime realNow, uint8_t goal, int 
   size_t earlier = 0;
   for (uint16_t i = 0; i < plateCount_; ++i)
     if (plates_[i].undated() && (plates_[i].flags & kPlateEarlierBoot)) ++earlier;
+  // All removals first, then drop the emptied days, then all additions, so a
+  // full day table never pushes out a day that is still being emptied.
+  for (uint16_t i = 0; i < plateCount_; ++i)
+    if (plates_[i].undated()) applyToSummaries(plates_[i], -1, goal, dayEndHour);
+  removeEmptySummaries();
   size_t k = 0;
   for (uint16_t i = 0; i < plateCount_; ++i) {
     Plate& p = plates_[i];
     if (!p.undated()) continue;
     const DayNum oldDay = logicalDay(p.start, dayEndHour);
-    applyToSummaries(p, -1, goal, dayEndHour);
     LocalTime t;
     if (p.flags & kPlateEarlierBoot) t = realNow - static_cast<LocalTime>(earlier - k++);
     else t = p.start + shift;
@@ -325,8 +355,9 @@ size_t History::redate(LocalTime unsetNow, LocalTime realNow, uint8_t goal, int 
     if (days_[i].plates) days_[i].goal = days_[i].goal ? days_[i].goal : goal;
   removeEmptySummaries();
   trimToTwoMonths(dayEndHour);
-  // The streak and the date-dependent feats are worked out again.
-  longestStreak_ = 0;
+  // The streak and the date-dependent feats are worked out again. Undated
+  // sessions never raised a longest streak, so re-dating can only raise
+  // them: the stored values (which may be older than the kept days) stay.
   for (uint16_t i = 0; i < dayCount_; ++i) {
     if (!days_[i].plates) continue;
     uint16_t run = 0;
@@ -335,7 +366,6 @@ size_t History::redate(LocalTime unsetNow, LocalTime realNow, uint8_t goal, int 
   }
   for (uint8_t i = 0; i < yearCount_; ++i) {
     YearTotal& t = years_[i];
-    t.longestStreak = 0;
     for (uint16_t j = 0; j < dayCount_; ++j) {
       if (!days_[j].plates || civilFromDays(days_[j].day).year != t.year) continue;
       uint16_t run = 0;
@@ -636,6 +666,9 @@ LoadStatus History::load(Section s, const uint8_t* in, size_t len) {
       for (uint16_t i = 0; i < count; ++i) {
         Plate pl;
         memcpy(&pl, p + i * sizeof(Plate), sizeof(Plate));
+        // The key decides: month keys hold dated plates, "undat" undated ones.
+        if (s == Section::Undated) pl.flags |= kPlateUndated;
+        else pl.flags = static_cast<uint8_t>(pl.flags & ~(kPlateUndated | kPlateEarlierBoot));
         insertPlate(pl);
       }
       return LoadStatus::Ok;
