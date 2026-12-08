@@ -8,6 +8,7 @@
 #include "app/app.h"
 #include "board/board.h"
 #include "board/display.h"
+#include "board/power.h"
 #include "board/rtc.h"
 #include "board/touch.h"
 #include "lvgl.h"
@@ -52,7 +53,6 @@ class DevicePlatform : public app::Platform {
     lt.tm_isdst = -1;
     services::clockSetUtc(static_cast<int64_t>(mktime(&lt)));
   }
-  void pruneMonths(int32_t mk) override { storage.pruneMonths(mk); }
   void startWifiSetup() override { services::wifiStartSetup(); }
   const char* wifiName() override { return services::wifiName(); }
   const char* timeZoneName() override { return services::clockZoneName(); }
@@ -120,12 +120,39 @@ void touchCb(lv_indev_t*, lv_indev_data_t* data) {
 
 uint32_t tickCb() { return ::millis(); }
 
+// PWR key: a long press saves and switches off. The press that switched the
+// board on is still held at boot, so the key counts only after a release.
+bool keyArmed = false;
+bool keyHeld = false;
+uint32_t keyDownMs = 0;
+
+void pollPowerKey() {
+  const bool down = board::powerKeyDown();
+  if (!down) {
+    keyArmed = true;
+    keyHeld = false;
+    return;
+  }
+  if (!keyArmed) return;
+  if (!keyHeld) {
+    keyHeld = true;
+    keyDownMs = ::millis();
+  } else if (::millis() - keyDownMs >= board::kPowerOffHoldMs) {
+    Serial.println("power: key held, switching off");
+    theApp->onPowerOff();
+    board::displaySetBacklight(0);
+    Serial.flush();
+    board::powerOff();
+  }
+}
+
 }  // namespace
 
 void setup() {
+  board::powerBegin();  // first: on battery the board turns off without it (review F1)
   Serial.begin(115200);
   delay(100);
-  Serial.printf("Flora of Focus booting on %s\n", board::kName);
+  Serial.printf("Flora of Focus booting on %s, battery %d mV\n", board::kName, board::batteryMillivolts());
 
   board::displayBegin();
   board::displaySetBacklight(0);
@@ -154,11 +181,7 @@ void setup() {
   storage.begin();
   services::clockBegin();
   services::wifiBegin();
-  const core::LocalTime now = services::clockLocalNow();
-  const int32_t nowMonth = services::clockValid()
-                               ? core::monthKey(core::logicalDay(now, theApp->settings().dayEndHour))
-                               : INT32_MIN;  // settings are not loaded yet: default day end is close enough
-  services::LoadReport rep = storage.load(theApp->settings(), theApp->marks(), theApp->history(), nowMonth);
+  services::LoadReport rep = storage.load(theApp->settings(), theApp->marks(), theApp->history());
   if (rep.anyCorrupt) Serial.println("storage: some data could not be read and was kept as a backup");
   if (rep.anyTooNew) Serial.println("storage: data from a newer firmware; history saving is off");
   theApp->begin(rep.hadPending ? &rep.pending : nullptr);
@@ -166,6 +189,7 @@ void setup() {
 }
 
 void loop() {
+  pollPowerKey();
   services::wifiPoll();
   if (services::wifiTakeClockSynced()) theApp->onClockSet();
   theApp->update();

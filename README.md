@@ -40,7 +40,7 @@ Run the PC unit tests with `pio test -e native`.
 ## Status
 
 - **Firmware:** milestones 2, 3 and 5 are on `main` and run in the PC simulator: timer core with unit tests, all herbarium screens, wrap-ups, species, settings, NVS storage, Wi-Fi time sync and a set-the-time-by-hand page. V2 touch (CST3530) is supported.
-- **Waiting on the board** (milestone 4): screen rotation and touch direction, display colours, speaker volume and lid sensor polarity need checking on real hardware.
+- **Waiting on the board** (milestone 4): screen rotation and touch direction, display colours, speaker volume and lid sensor polarity need checking on real hardware. Battery power too: on battery alone, press PWR and release it; the board must stay on (GPIO7 latch). Hold PWR for 2 s; it must switch off. The boot log prints the battery voltage (GPIO8, 3x divider); compare it with a meter. Also check whether the clock survives a power cut (the RTC may need its own cell).
 - **Enclosure:** CAD revision 5 is complete and passes its checks, built on estimated board dimensions. Measure the board when it arrives, re-run the CAD, and print the hinge test first.
 
 See [docs/plan.md](docs/plan.md#milestones) for the milestone list.

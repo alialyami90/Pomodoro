@@ -59,6 +59,22 @@ inline constexpr int kSdMosi = 17;
 inline constexpr int kSdMiso = 16;
 inline constexpr int kSdCs = 21;
 
+// ---- Battery power path (review F1) ----
+// From Waveshare's schematic netlist (also the CircuitPython board pin map for
+// this board) and the Waveshare FAQ: pressing PWR powers the board from the
+// battery, and the firmware must then drive BAT_Control high to keep battery
+// power on; driving it low cuts the battery. Key_BAT reads the PWR key
+// (pulled low while pressed). BAT_ADC sees the battery through a 200K/100K
+// divider (R5/R11), so the battery is 3x the pin voltage.
+// UNVERIFIED until bring-up: key polarity, the divider ratio, and whether
+// holding BAT_Control through deep sleep keeps the battery connected.
+inline constexpr int kBatKey = 6;        // Key_BAT: PWR key, low while pressed
+inline constexpr int kBatControl = 7;    // BAT_Control: high = keep battery power on
+inline constexpr int kBatAdc = 8;        // BAT_ADC: battery / 3
+inline constexpr int kBatDividerNum = 3;  // (200K + 100K) / 100K
+inline constexpr bool kBatKeyPressedLevel = false;
+inline constexpr uint32_t kPowerOffHoldMs = 2000;  // hold PWR this long to switch off
+
 // ---- Lid hall sensor (enclosure spec: magnet in the cover) ----
 // Spare GPIO18 on the 12-pin header. Active low (typical open-drain hall
 // switch such as DRV5032 with the internal pull-up). UNVERIFIED until the

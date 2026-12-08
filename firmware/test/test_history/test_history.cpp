@@ -119,16 +119,111 @@ static void test_year_boundary_with_4am_rule() {
   TEST_ASSERT_NULL(h->year(2027));
 }
 
-static void test_prune_keeps_two_months() {
+static void test_keeps_two_newest_months() {
   h->add(plate(2026, 9, 15, 10, 0, 0), 8, DEH);
   h->add(plate(2026, 11, 1, 10, 0, 0), 8, DEH);
-  h->add(plate(2026, 12, 5, 10, 0, 0), 8, DEH);
-  h->prune(D(2026, 12, 7));
   Plate out[4];
+  // Sept and Nov are the two newest months with plates: both kept, even with a gap.
+  TEST_ASSERT_EQUAL(1, h->platesOn(D(2026, 9, 15), DEH, out, 4));
+  h->add(plate(2026, 12, 5, 10, 0, 0), 8, DEH);
   TEST_ASSERT_EQUAL(0, h->platesOn(D(2026, 9, 15), DEH, out, 4));
   TEST_ASSERT_EQUAL(1, h->platesOn(D(2026, 11, 1), DEH, out, 4));
-  // Day summaries survive pruning.
+  TEST_ASSERT_EQUAL(2026 * 12 + 11, h->keptMonth(0));
+  TEST_ASSERT_EQUAL(2026 * 12 + 10, h->keptMonth(1));
+  // Day summaries survive.
   TEST_ASSERT_EQUAL(1, h->day(D(2026, 9, 15)).plates);
+}
+
+// Review F3: the clock alone never removes plates; only a plate in a newer month does.
+static void test_clock_jumps_do_not_drop_plates() {
+  h->add(plate(2026, 11, 30, 10, 0, 0), 8, DEH);
+  h->add(plate(2026, 12, 7, 10, 0, 0), 8, DEH);
+  Plate out[4];
+  // Forward jump: a plate a year ahead (wrong year on Set the time).
+  h->add(plate(2027, 12, 8, 10, 0, 1), 8, DEH);
+  TEST_ASSERT_EQUAL(1, h->platesOn(D(2026, 12, 7), DEH, out, 4));
+  TEST_ASSERT_EQUAL(0, h->platesOn(D(2026, 11, 30), DEH, out, 4));
+  // Back to the right date: December 2026 plates are still there.
+  h->add(plate(2026, 12, 8, 10, 0, 2), 8, DEH);
+  TEST_ASSERT_EQUAL(1, h->platesOn(D(2026, 12, 7), DEH, out, 4));
+  TEST_ASSERT_EQUAL(1, h->platesOn(D(2026, 12, 8), DEH, out, 4));
+  TEST_ASSERT_EQUAL(1, h->platesOn(D(2027, 12, 8), DEH, out, 4));
+  // A plate older than both kept months is counted but not kept.
+  h->add(plate(2026, 10, 1, 10, 0, 3), 8, DEH);
+  TEST_ASSERT_EQUAL(0, h->platesOn(D(2026, 10, 1), DEH, out, 4));
+  TEST_ASSERT_EQUAL(1, h->day(D(2026, 10, 1)).plates);
+  TEST_ASSERT_FALSE(h->keepsMonth(2026 * 12 + 9));
+}
+
+// Review F30: version-1 meta and years (9 species, 16-bit mask) load into version 2.
+static void test_migrates_version_1() {
+  uint8_t buf[256];
+  // Meta v1: finishedTotal, foundMask u16, longestStreak, firstFound[9], lastSpecies, pad[3].
+  uint8_t meta[48] = {};
+  const uint32_t total = 42;
+  const uint16_t mask = 0x0105, longest = 6;
+  const int32_t ff0 = D(2026, 11, 2), ff8 = D(2026, 12, 7);
+  memcpy(meta, &total, 4);
+  memcpy(meta + 4, &mask, 2);
+  memcpy(meta + 6, &longest, 2);
+  memcpy(meta + 8, &ff0, 4);
+  memcpy(meta + 8 + 8 * 4, &ff8, 4);
+  meta[44] = 8;
+  auto blob = [&](uint8_t section, const uint8_t* payload, size_t n, uint16_t count) {
+    const uint32_t magic = 0x00425248u | (static_cast<uint32_t>('0' + section) << 24);
+    const uint16_t ver = 1;
+    memcpy(buf, &magic, 4);
+    memcpy(buf + 4, &ver, 2);
+    memcpy(buf + 6, &count, 2);
+    memcpy(buf + 8, payload, n);
+    const uint32_t c = crc32(buf, 8 + n);
+    memcpy(buf + 8 + n, &c, 4);
+    return 8 + n + 4;
+  };
+  size_t n = blob(0, meta, sizeof(meta), 1);
+  TEST_ASSERT_EQUAL(LoadStatus::Ok, h->load(Section::Meta, buf, n));
+  TEST_ASSERT_EQUAL(42u, h->finishedTotal());
+  TEST_ASSERT_EQUAL_HEX32(0x0105, h->foundMask());
+  TEST_ASSERT_EQUAL(6, h->longestStreak());
+  TEST_ASSERT_EQUAL(ff8, h->foundOn(Species::Catnip));
+  TEST_ASSERT_EQUAL(8, h->lastSpecies());
+  TEST_ASSERT_EQUAL(History::kNoMonth, h->keptMonth(0));  // loader must look for months
+  // Years v1: year i16, plates u16, minutes u32, longestStreak u16, speciesCount[9] (28 bytes).
+  uint8_t yrs[2 * 28] = {};
+  for (int k = 0; k < 2; ++k) {
+    const int16_t y = static_cast<int16_t>(2025 + k);
+    const uint16_t pl = static_cast<uint16_t>(10 + k), ls = 3, sc8 = static_cast<uint16_t>(4 + k);
+    const uint32_t mins = 250u + k;
+    memcpy(yrs + k * 28, &y, 2);
+    memcpy(yrs + k * 28 + 2, &pl, 2);
+    memcpy(yrs + k * 28 + 4, &mins, 4);
+    memcpy(yrs + k * 28 + 8, &ls, 2);
+    memcpy(yrs + k * 28 + 10 + 8 * 2, &sc8, 2);
+  }
+  n = blob(2, yrs, sizeof(yrs), 2);
+  TEST_ASSERT_EQUAL(LoadStatus::Ok, h->load(Section::Years, buf, n));
+  TEST_ASSERT_EQUAL(2u, h->yearCount());
+  TEST_ASSERT_EQUAL(11, h->year(2026)->plates);
+  TEST_ASSERT_EQUAL(251u, h->year(2026)->minutes);
+  TEST_ASSERT_EQUAL(5, h->year(2026)->speciesCount[8]);
+  TEST_ASSERT_EQUAL(0, h->year(2026)->speciesCount[9]);
+  TEST_ASSERT_EQUAL(Species::Catnip, static_cast<Species>(h->mostDrawn(2026)));
+  // A wrong-size version-1 blob is corrupt, not misread.
+  n = blob(2, yrs, 27, 1);
+  TEST_ASSERT_EQUAL(LoadStatus::Corrupt, h->load(Section::Years, buf, n));
+}
+
+static void test_kept_months_roundtrip_in_meta() {
+  h->add(plate(2026, 11, 29, 10, 0, 3), 8, DEH);
+  h->add(plate(2026, 12, 6, 10, 0, 12 % 9), 8, DEH);
+  uint8_t buf[256];
+  size_t n = h->save(Section::Meta, buf, sizeof(buf));
+  TEST_ASSERT_EQUAL(History::maxBlobSize(Section::Meta), n);
+  History* g = new History();
+  TEST_ASSERT_EQUAL(LoadStatus::Ok, g->load(Section::Meta, buf, n));
+  TEST_ASSERT_EQUAL(2026 * 12 + 11, g->keptMonth(0));
+  TEST_ASSERT_EQUAL(2026 * 12 + 10, g->keptMonth(1));
+  delete g;
 }
 
 static void test_day_cap_drops_oldest() {
@@ -197,7 +292,7 @@ static void test_corrupt_and_newer_are_reported() {
   TEST_ASSERT_EQUAL(LoadStatus::Corrupt, g->load(Section::Meta, buf, 3));
   buf[12] ^= 0x55;
   TEST_ASSERT_EQUAL(LoadStatus::Corrupt, g->load(Section::Days, buf, n));  // wrong section
-  // A newer firmware's blob (version 2) with a valid CRC.
+  // A newer firmware's blob (kVersion + 1) with a valid CRC.
   uint16_t v2 = History::kVersion + 1;
   memcpy(buf + 4, &v2, 2);
   uint32_t c = crc32(buf, n - 4);
@@ -234,7 +329,10 @@ int main(int, char**) {
   RUN_TEST(test_streaks);
   RUN_TEST(test_range_and_year);
   RUN_TEST(test_year_boundary_with_4am_rule);
-  RUN_TEST(test_prune_keeps_two_months);
+  RUN_TEST(test_keeps_two_newest_months);
+  RUN_TEST(test_clock_jumps_do_not_drop_plates);
+  RUN_TEST(test_migrates_version_1);
+  RUN_TEST(test_kept_months_roundtrip_in_meta);
   RUN_TEST(test_day_cap_drops_oldest);
   RUN_TEST(test_sections_roundtrip);
   RUN_TEST(test_month_blob_holds_only_that_month);

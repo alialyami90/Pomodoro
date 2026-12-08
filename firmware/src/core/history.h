@@ -9,6 +9,7 @@
 #pragma once
 #include <stddef.h>
 #include <stdint.h>
+#include <limits.h>
 
 #include "civil.h"
 #include "species.h"
@@ -38,7 +39,8 @@ struct YearTotal {
   uint16_t plates;
   uint32_t minutes;
   uint16_t longestStreak;
-  uint16_t speciesCount[kSpeciesCount];
+  uint16_t _pad;
+  uint16_t speciesCount[kSpeciesCap];
 };
 
 struct RangeStats {
@@ -48,8 +50,8 @@ struct RangeStats {
   uint16_t goalDays = 0;     // days the goal was met
   DayNum bestDay = 0;
   uint8_t bestCount = 0;
-  uint16_t speciesCount[kSpeciesCount] = {};  // only for ranges inside the plate window
-  uint16_t newSpeciesMask = 0;                // species first found inside the range
+  uint16_t speciesCount[kSpeciesCap] = {};  // only for ranges inside the plate window
+  uint32_t newSpeciesMask = 0;              // species first found inside the range
 };
 
 struct AddResult {
@@ -87,7 +89,7 @@ Plate sketchFromPending(const PendingPlate& p);
 
 class History {
  public:
-  static constexpr uint16_t kVersion = 1;  // flash format version, see history.cpp
+  static constexpr uint16_t kVersion = 2;  // flash format version, see history.cpp
   // Two months of plates: 62 days x (goal max 12 + a few sketches).
   static constexpr uint16_t kPlatesPerMonthCap = 31 * 16;
   static constexpr uint16_t kPlateCap = 2 * kPlatesPerMonthCap;
@@ -119,7 +121,7 @@ class History {
   uint16_t longestStreak() const { return longestStreak_; }
 
   uint32_t finishedTotal() const { return finishedTotal_; }
-  uint16_t foundMask() const { return foundMask_; }
+  uint32_t foundMask() const { return foundMask_; }
   DayNum foundOn(Species s) const { return firstFound_[static_cast<uint8_t>(s)]; }
   uint8_t lastSpecies() const { return lastSpecies_; }
   const YearTotal* year(int y) const;
@@ -137,8 +139,16 @@ class History {
   size_t save(Section s, uint8_t* out, size_t cap, int32_t month = 0, int dayEndHour = 4) const;
   LoadStatus load(Section s, const uint8_t* in, size_t len);
 
-  // Remove plates older than the start of the month before `today`.
-  void prune(DayNum today);
+  // Per-plate records are kept for the two newest months that hold plates
+  // (normally this month and last). The window moves only when a plate lands
+  // in a newer month, never because the clock moved (review F3).
+  // keptMonth(0) is the newest, keptMonth(1) the one before; kNoMonth if none.
+  static constexpr int32_t kNoMonth = INT32_MIN;
+  int32_t keptMonth(int i) const { return keptMonths_[i]; }
+  bool keepsMonth(int32_t m) const { return m != kNoMonth && (m == keptMonths_[0] || m == keptMonths_[1]); }
+  // Drop plates outside the two newest months. add() calls this; call it once
+  // after loading every month blob.
+  void trimToTwoMonths(int dayEndHour);
 
  private:
   void insertPlate(const Plate& p);
@@ -154,8 +164,9 @@ class History {
   YearTotal years_[kYearCap];
   uint8_t yearCount_;
   uint32_t finishedTotal_;
-  uint16_t foundMask_;
-  DayNum firstFound_[kSpeciesCount];
+  uint32_t foundMask_;
+  DayNum firstFound_[kSpeciesCap];
+  int32_t keptMonths_[2];
   uint16_t longestStreak_;
   uint8_t lastSpecies_;
 };
