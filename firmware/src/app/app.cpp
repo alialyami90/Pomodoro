@@ -171,6 +171,7 @@ void App::onSkipBreak() { handle(timer_.skipBreak(p_.millis())); }
 void App::onAddToHerbarium() {
   if (!waitingNewSpecies_) return;
   waitingNewSpecies_ = false;
+  newSpeciesHeld_ = false;
   handle(timer_.beginBreak(p_.millis(), history_.finishedOn(core::logicalDay(plateStart_, settings_.dayEndHour))));
 }
 
@@ -195,7 +196,9 @@ void App::finishPlate() {
   if (settings_.chime != core::Chime::Off) p_.play(Sound::Press);
   if (r.newSpecies) {
     waitingNewSpecies_ = true;
-    newSpeciesHeld_ = lidClosed_ || asleep_;
+    // Held only when nobody can see it: book closed or screen off. A dimmed
+    // screen is still visible, and the break must start after 10 s (spec).
+    newSpeciesHeld_ = lidClosed_ || backlight_ == 0;
     newSpeciesAtMs_ = p_.millis();
     ui::NewSpeciesModel m{};
     m.species = species_;

@@ -298,10 +298,6 @@ bool wifiBusy() { return state != State::Off || scanPending; }
 
 const char* wifiName() { return ssid; }
 
-void wifiSyncSoon() {
-  if (state == State::Off && ssid[0]) beginJoin();
-}
-
 bool wifiTakeSyncFailed() {
   const bool f = failedFlag;
   failedFlag = false;

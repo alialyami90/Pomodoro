@@ -395,6 +395,31 @@ int main(int argc, char** argv) {
   app.onLid(false);
   settle(app);
 
+  // F10: on an empty history the first finished plate is always a new species.
+  // Book open, screen dimmed by the end of focus: the reveal is visible, so
+  // the break starts on its own after 10 s.
+  app.onTouch();
+  app.onBackToReady();
+  settle(app);
+  app.history().clear();
+  app.onStart();
+  advance(26u * 60u * 1000u, app);
+  check(app.timer().mode() == core::Mode::Pressed || app.timer().isBreak(), "F10 setup: first plate pressed");
+  advance(15000, app);
+  check(app.timer().isBreak(), "F10: with the book open the break starts after 10 s");
+  app.onSkipBreak();
+  settle(app);
+  // Book closed during focus: the reveal waits for the lid.
+  app.history().clear();
+  app.onStart();
+  app.onLid(true);
+  advance(27u * 60u * 1000u, app);
+  check(screens.kind() == ui::Screens::Kind::NewSpecies && !app.timer().isBreak(),
+        "F10: with the book closed New species waits");
+  app.onLid(false);
+  advance(15000, app);
+  check(app.timer().isBreak(), "F10: after the lid opens the break starts 10 s later");
+
   if (fails) return 1;
   printf("sim checks passed\n");
   return 0;
