@@ -13,9 +13,17 @@
 //                [0] id/status, [1] x high 8, [2] y high 8, [3] x low 4 | y low 4
 // UNVERIFIED on hardware: confirm at milestone 4 bring-up.
 //
-// CST3530 (V2 boards): the register map is not published in the wiki. The chip
-// is detected by address so the log says which board this is; reading points
-// is a milestone 4 task with the board in hand.
+// CST3530 (V2 boards, the board this project uses), ported from Waveshare's
+// esp_lcd_touch_cst3530 component (Apache-2.0, waveshareteam/Waveshare-ESP32-
+// components @ 9daffb7, display/touch/esp_lcd_touch_cst3530). 32-bit commands,
+// big-endian on the wire:
+//   0xD0030000   info: 50 bytes, [2]=[3]=0xCA when valid, res x [28..29], y [30..31] (LE)
+//   0xD0070000   points: 32 bytes; [0..1] checksum (LE) = 0x55 + sum of the
+//                records; [2] = 0xFF when data is ready; [3] low nibble = touches,
+//                high nibble = keys. Records of 5 bytes from [4 + 5*(keys+i)]:
+//                x low, y low, pressure, (y high << 4 | x high), (event << 4 | id)
+//   0xD00002AB   clear (after every read)
+// UNVERIFIED on hardware like the rest of the touch path.
 
 namespace board {
 namespace {
@@ -46,30 +54,97 @@ bool readReg16(uint8_t addr, uint16_t reg, uint8_t* out, size_t n) {
   return true;
 }
 
+bool cmd3530(uint32_t cmd) {
+  bus.beginTransmission(kCst3530Addr);
+  bus.write(static_cast<uint8_t>(cmd >> 24));
+  bus.write(static_cast<uint8_t>(cmd >> 16));
+  bus.write(static_cast<uint8_t>(cmd >> 8));
+  bus.write(static_cast<uint8_t>(cmd));
+  return bus.endTransmission() == 0;
+}
+
+bool read3530(uint32_t cmd, uint8_t* out, size_t n) {
+  bus.beginTransmission(kCst3530Addr);
+  bus.write(static_cast<uint8_t>(cmd >> 24));
+  bus.write(static_cast<uint8_t>(cmd >> 16));
+  bus.write(static_cast<uint8_t>(cmd >> 8));
+  bus.write(static_cast<uint8_t>(cmd));
+  if (bus.endTransmission(false) != 0) return false;
+  if (bus.requestFrom(kCst3530Addr, static_cast<uint8_t>(n)) != n) return false;
+  for (size_t i = 0; i < n; ++i) out[i] = static_cast<uint8_t>(bus.read());
+  return true;
+}
+
+void info3530() {
+  uint8_t b[50];
+  for (int tries = 0; tries < 5; ++tries) {
+    if (read3530(0xD0030000u, b, sizeof(b)) && b[2] == 0xCA && b[3] == 0xCA) {
+      Serial.printf("touch: CST3530 %ux%u fw %02X%02X%02X%02X\n", b[28] | (b[29] << 8), b[30] | (b[31] << 8), b[35],
+                    b[34], b[33], b[32]);
+      return;
+    }
+    delay(10);
+  }
+  Serial.println("touch: CST3530 info not readable");
+}
+
+// One touch point in panel space (portrait 240x320), or false.
+bool point3530(int16_t& px, int16_t& py) {
+  uint8_t b[32];
+  bool got = false;
+  if (read3530(0xD0070000u, b, sizeof(b)) && b[2] == 0xFF) {
+    const uint8_t touches = b[3] & 0x0F, keys = b[3] >> 4;
+    const size_t len = static_cast<size_t>(keys + touches) * 5;
+    if (touches > 0 && touches <= 5 && 4 + len <= sizeof(b)) {
+      uint16_t sum = 0x55;
+      for (size_t i = 0; i < len; ++i) sum = static_cast<uint16_t>(sum + b[4 + i]);
+      if (sum == static_cast<uint16_t>(b[0] | (b[1] << 8))) {
+        for (uint8_t i = 0; i < touches && !got; ++i) {
+          const size_t k = static_cast<size_t>(keys + i) * 5;
+          if ((b[k + 8] >> 4) == 0) continue;  // event 0: no contact
+          px = static_cast<int16_t>(b[k + 4] | ((b[k + 7] & 0x0F) << 8));
+          py = static_cast<int16_t>(b[k + 5] | ((b[k + 7] & 0xF0) << 4));
+          got = true;
+        }
+      }
+    }
+  }
+  cmd3530(0xD00002ABu);
+  return got;
+}
+
 }  // namespace
 
 TouchChip touchBegin() {
+  // As Waveshare's CST3530 driver: INT held low as an output through the reset
+  // pulse (Hynitron parts can sample INT at reset), then released to an input.
+  pinMode(kTouchInt, OUTPUT);
+  digitalWrite(kTouchInt, LOW);
   pinMode(kTouchRst, OUTPUT);
   digitalWrite(kTouchRst, LOW);
   delay(10);
   digitalWrite(kTouchRst, HIGH);
-  delay(60);
+  delay(10);
   pinMode(kTouchInt, INPUT_PULLUP);
-  bus.begin(kTouchSda, kTouchScl, 400000);
-  if (probe(kCst328Addr)) {
+  delay(50);
+  // 100 kHz like the upstream driver (this bus serves only the touch chip).
+  bus.begin(kTouchSda, kTouchScl, 100000);
+  // V2 (CST3530) is the board this project uses, so it is tried first.
+  if (probe(kCst3530Addr)) {
+    chip = TouchChip::Cst3530;
+    info3530();
+  } else if (probe(kCst328Addr)) {
     chip = TouchChip::Cst328;
     writeReg16(kCst328Addr, 0xD109, nullptr, 0);
-  } else if (probe(kCst3530Addr)) {
-    chip = TouchChip::Cst3530;
   }
   Serial.printf("touch: %s\n", chip == TouchChip::Cst328    ? "CST328 (V1)"
-                               : chip == TouchChip::Cst3530 ? "CST3530 (V2, reading not implemented yet)"
+                               : chip == TouchChip::Cst3530 ? "CST3530 (V2)"
                                                             : "not found");
   return chip;
 }
 
-bool touchRead(int16_t& x, int16_t& y) {
-  if (chip != TouchChip::Cst328) return false;
+// CST328: one point in panel space, or false.
+static bool point328(int16_t& px, int16_t& py) {
   uint8_t cnt = 0;
   if (!readReg16(kCst328Addr, 0xD005, &cnt, 1)) return false;
   const uint8_t n = cnt & 0x0F;
@@ -82,9 +157,18 @@ bool touchRead(int16_t& x, int16_t& y) {
   const bool ok = readReg16(kCst328Addr, 0xD000, p, sizeof(p));
   writeReg16(kCst328Addr, 0xD005, &zero, 1);
   if (!ok) return false;
+  px = static_cast<int16_t>((p[1] << 4) | (p[3] >> 4));
+  py = static_cast<int16_t>((p[2] << 4) | (p[3] & 0x0F));
+  return true;
+}
+
+bool touchRead(int16_t& x, int16_t& y) {
+  int16_t px = 0, py = 0;
+  bool ok = false;
+  if (chip == TouchChip::Cst3530) ok = point3530(px, py);
+  else if (chip == TouchChip::Cst328) ok = point328(px, py);
+  if (!ok) return false;
   // Panel space: portrait 240x320.
-  const int16_t px = static_cast<int16_t>((p[1] << 4) | (p[3] >> 4));
-  const int16_t py = static_cast<int16_t>((p[2] << 4) | (p[3] & 0x0F));
   // Landscape (rotation 1): screen x = panel y, screen y = 239 - panel x.
   // UNVERIFIED direction; flip here if taps land mirrored at bring-up.
   x = py;
