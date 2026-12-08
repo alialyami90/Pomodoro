@@ -18,24 +18,47 @@ All `.c` files that use LVGL are wrapped in `#if __has_include("lvgl.h")`, so th
 
 ## Species and plates
 
-`herb_species.h` (plain C, no LVGL) holds, for each of the nine species, in the order of `herb_species_id_t`:
+`herb_species.h` (plain C, no LVGL) holds, for each of the 32 plants, in the order of `herb_species_id_t`:
 
-- `latin`, `common`, `rule_text` and the unlock rule (`rule`, `rule_value`). The enum index is what a plate record stores; never reorder it.
+- `latin`, `common`, `rule_text` (the hint word on a locked Plants cell), the find rule (`rule`, `rule_value`, see the comments in `herb_species.h`; an hour window is stored as from × 100 + to) and `tier` (which Plants page). The enum index is what a plate record stores; never reorder it, only append.
 - `strokes`: the drawing as polylines, in drawing order. Points are in tenths of a plate unit, inside the 100 x 130 plate box. Multiply by the plate's scale to get screen pixels (large plate: 1.24, so `px = v * 124 / 1000`). One stroke can hold several sub-paths (monstera's veins). `len10` gives each stroke's ink length, and the species' total, so the drawing can grow by length.
 
 The flattening keeps segments at or under 1.5 units (about 2 px on the large plate). The build checks the polylines against the original SVG paths and fails if they differ.
 
-| Species index | id | Strokes | Ink length (units) |
-| --- | --- | --- | --- |
-| 0 | focalis | 9 | 524 |
-| 1 | fern | 17 | 726 |
-| 2 | monstera | 4 | 392 |
-| 3 | daisy | 15 | 543 |
-| 4 | tulip | 3 | 310 |
-| 5 | lavender | 21 | 552 |
-| 6 | ginkgo | 5 | 336 |
-| 7 | typha | 6 | 521 |
-| 8 | nepeta | 10 | 514 |
+| Plant index | id | Tier | Hint | Strokes | Ink length (units) |
+| --- | --- | --- | --- | --- | --- |
+| 0 | focalis | common | ANY SESSION | 9 | 524 |
+| 1 | fern | common | ANY SESSION | 17 | 726 |
+| 2 | monstera | common | ANY SESSION | 4 | 392 |
+| 3 | daisy | common | ANY SESSION | 15 | 543 |
+| 4 | tulip | hours | MORNINGS | 3 | 310 |
+| 5 | lavender | hours | EVENINGS | 21 | 552 |
+| 6 | ginkgo | milestones | 30 SESSIONS | 5 | 336 |
+| 7 | typha | milestones | 100 SESSIONS | 6 | 521 |
+| 8 | nepeta | feats | 7-DAY STREAK | 10 | 514 |
+| 9 | clover | common | ANY SESSION | 8 | 465 |
+| 10 | ivy | common | ANY SESSION | 11 | 499 |
+| 11 | morningglory | hours | EARLY | 8 | 453 |
+| 12 | sunflower | hours | NOON | 24 | 805 |
+| 13 | chamomile | hours | TEA TIME | 36 | 710 |
+| 14 | poppy | hours | WEEKENDS | 9 | 444 |
+| 15 | cherry | seasons | SPRING | 23 | 529 |
+| 16 | crocus | seasons | SPRING | 8 | 481 |
+| 17 | strawberry | seasons | SUMMER | 12 | 534 |
+| 18 | waterlily | seasons | SUMMER | 10 | 555 |
+| 19 | toadstool | seasons | AUTUMN | 8 | 490 |
+| 20 | maple | seasons | AUTUMN | 4 | 537 |
+| 21 | snowdrop | seasons | WINTER | 9 | 450 |
+| 22 | holly | seasons | WINTER | 10 | 527 |
+| 23 | fiddle | milestones | 10 SESSIONS | 7 | 312 |
+| 24 | bamboo | milestones | 250 SESSIONS | 11 | 582 |
+| 25 | bonsai | milestones | 500 SESSIONS | 9 | 556 |
+| 26 | yarrow | milestones | 1000 SESSIONS | 6 | 458 |
+| 27 | sweetpea | feats | NO SKIPS | 12 | 404 |
+| 28 | resfern | feats | COMEBACK | 12 | 546 |
+| 29 | bluebell | feats | LONG FOCUS | 9 | 524 |
+| 30 | edelweiss | feats | GOAL DAY | 13 | 577 |
+| 31 | forgetmenot | feats | 30 DAYS | 11 | 621 |
 
 ### Images (A8 masks)
 
@@ -63,7 +86,7 @@ lv_obj_set_style_image_recolor_opa(img, LV_OPA_COVER, 0);
 
 Also: `herb_img_ready_outline` (retired 2026-12-08: Ready now shows an empty sheet and a seed dot; was Ready's placeholder: the focus flower dotted, 90 x 117 frame; the real species stays a surprise), and `herb_img_leaf_line` / `herb_img_leaf_fill` (the Week folio leaf, 26 x 14).
 
-Total image data is about 235 KB of flash for the nine plants. With all 32 plants (23 new drawings, line and fill masks at four sizes, and the todo masks removed) expect roughly 550 to 750 KB, well inside the 16 MB flash.
+Total image data is about 845 KB of flash for the 32 plants, including the retired todo masks and Ready outline; the firmware PR that stops using them removes them. The app partition is 6 MB.
 
 ## Fonts
 

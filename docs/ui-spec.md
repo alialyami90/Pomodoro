@@ -241,7 +241,29 @@ If two unfound window plants are open at once (morning glory and tulip at 7 AM),
 | memory ginkgo | Ginkgo memoria | Milestone 30 | yes |
 | cat-tail | Typha felina | Milestone 100 | yes |
 | catnip | Nepeta cataria | Feat: 7-day streak | yes |
-| the 23 new plants in *italics* above | named with the drawings | as above | in progress |
+| clover | Trifolium constans | Common: any session | yes |
+| desk ivy | Hedera lucerna | Common: any session | yes |
+| morning glory | Ipomoea aurora | Hours: early | yes |
+| noon sunflower | Helianthus meridies | Hours: noon | yes |
+| tea-time chamomile | Matricaria hora | Hours: tea time | yes |
+| weekend poppy | Papaver otium | Hours: weekends | yes |
+| cherry blossom | Prunus vernalis | Season: spring | yes |
+| crocus | Crocus primus | Season: spring | yes |
+| strawberry | Fragaria aestas | Season: summer | yes |
+| water lily | Nymphaea lenta | Season: summer | yes |
+| toadstool | Amanita autumnalis | Season: autumn | yes |
+| maple | Acer ambra | Season: autumn | yes |
+| snowdrop | Galanthus hiemalis | Season: winter | yes |
+| holly | Ilex brumalis | Season: winter | yes |
+| fiddlehead | Osmunda prima | Milestone: 10 sessions | yes |
+| bamboo | Bambusa constans | Milestone: 250 sessions | yes |
+| bonsai | Pinus parva | Milestone: 500 sessions | yes |
+| yarrow | Achillea mille | Milestone: 1000 sessions | yes |
+| sweet pea | Lathyrus dulcis | Feat: no skips | yes |
+| resurrection fern | Pleopeltis rediviva | Feat: comeback | yes |
+| bluebell | Hyacinthoides longa | Feat: long focus | yes |
+| edelweiss | Leontopodium summa | Feat: goal day | yes |
+| forget-me-not | Myosotis memor | Feat: 30 days | yes |
 
 The Latin names are playful inventions, except Nepeta cataria, which is real catnip. A streak counts days with at least one finished session. New plants are appended to the plant list after catnip, so stored records keep their meaning.
 
