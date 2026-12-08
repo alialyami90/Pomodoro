@@ -302,5 +302,11 @@ int main(int argc, char** argv) {
   tap(30, 14, app);        // ‹ READY without saving
   settle(app);
   shot("ready-clock-not-set");
+  tap(170, 105, app);  // the "CLOCK NOT SET ›" label itself
+  settle(app);
+  if (screens.kind() != ui::Screens::Kind::SetTime) {
+    fprintf(stderr, "FAIL: tapping CLOCK NOT SET did not open Set the time\n");
+    return 1;
+  }
   return 0;
 }
