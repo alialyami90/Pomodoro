@@ -316,8 +316,10 @@ void App::handle(Event e) {
       if (e == Event::BreakEnded && settings_.chime != core::Chime::Off) p_.play(Sound::Bell);
       lastTouchMs_ = p_.millis();  // "Left alone" counts from here
       pressUnseen_ = false;
-      if (newPlant_ && e == Event::BreakEnded && screens_.kind() == ui::Screens::Kind::NewPlant) {
-        // New plant stays: header "BREAK OVER", its button goes to Ready.
+      if (newPlant_ && screens_.kind() == ui::Screens::Kind::NewPlant) {
+        // New plant stays until tapped: header "BREAK OVER", its button goes
+        // to Ready. Also when the book is closed on it during the break (the
+        // break ends quietly, the no-skip run restarts above).
         screens_.newPlantBreakOver();
         break;
       }

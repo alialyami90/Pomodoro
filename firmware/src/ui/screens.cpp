@@ -102,8 +102,8 @@ void Screens::showReady(const ReadyModel& m) {
     }
   }
   if (m.done >= goal) {
-    // Goal met: a tiny stamp ring on the last box.
-    lv_obj_t* ring = box(s, 12 + (goal - 1) * (bw + 3) + bw - 5, 147, 11, 11);
+    // Goal met: a tiny stamp ring centred on the last box's bottom-right corner.
+    lv_obj_t* ring = box(s, 12 + (goal - 1) * (bw + 3) + bw - 6, 161, 11, 11);
     lv_obj_set_style_radius(ring, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_style_border_width(ring, 1, 0);
     lv_obj_set_style_border_color(ring, overprint(), 0);
@@ -217,8 +217,18 @@ void Screens::setTicks(uint8_t minutesDone) {
   ticksDone_ = done;
 }
 
+// Paused fades the digits by recolouring both copies to their ink mixed into
+// paper: the same picture as an opacity on the pair, without the layer that
+// costs about 42 KB of LVGL heap per frame (review of PR 23).
+static void inkDigits(lv_obj_t* box, lv_opa_t opa) {
+  lv_obj_t* under = lv_obj_get_child(box, 0);
+  lv_obj_t* top = lv_obj_get_child(box, 1);
+  if (under) lv_obj_set_style_text_color(under, lv_color_mix(orange(), paper(), opa), 0);
+  if (top) lv_obj_set_style_text_color(top, lv_color_mix(blue(), paper(), opa), 0);
+}
+
 static void fadeDigits(const Digits& d, lv_opa_t from, lv_opa_t to, uint32_t ms) {
-  setDigitsOpa(d, from);
+  inkDigits(d.box, from);
   if (ms == 0 || from == to) return;
   lv_anim_t a;
   lv_anim_init(&a);
@@ -226,9 +236,24 @@ static void fadeDigits(const Digits& d, lv_opa_t from, lv_opa_t to, uint32_t ms)
   lv_anim_set_values(&a, from, to);
   lv_anim_set_duration(&a, ms);
   lv_anim_set_path_cb(&a, lv_anim_path_ease_in_out);
-  lv_anim_set_exec_cb(&a, [](void* o, int32_t v) {
-    lv_obj_set_style_opa_layered(static_cast<lv_obj_t*>(o), static_cast<lv_opa_t>(v), 0);
-  });
+  lv_anim_set_exec_cb(&a, [](void* o, int32_t v) { inkDigits(static_cast<lv_obj_t*>(o), static_cast<lv_opa_t>(v)); });
+  lv_anim_start(&a);
+}
+
+// The questions' second button sits under the finger that asked: taps are
+// ignored for the first 400 ms, so a double tap or a bouncing touch cannot
+// answer them unread (review of PR 23). The anim goes with the button.
+static constexpr uint32_t kQuestionGuardMs = 400;
+static void guardTaps(lv_obj_t* btn) {
+  lv_obj_remove_flag(btn, LV_OBJ_FLAG_CLICKABLE);
+  lv_anim_t a;
+  lv_anim_init(&a);
+  lv_anim_set_var(&a, btn);
+  lv_anim_set_values(&a, 0, 1);
+  lv_anim_set_duration(&a, 1);
+  lv_anim_set_delay(&a, kQuestionGuardMs);
+  lv_anim_set_exec_cb(&a, [](void*, int32_t) {});
+  lv_anim_set_completed_cb(&a, [](lv_anim_t* an) { lv_obj_add_flag(static_cast<lv_obj_t*>(an->var), LV_OBJ_FLAG_CLICKABLE); });
   lv_anim_start(&a);
 }
 
@@ -256,7 +281,8 @@ void Screens::showFocus(const FocusModel& m, bool fadeIn) {
   // No name and no outline: the plant is named on the break.
   frText(s, F.italic18, 18, 1.05f, blue(), 148, 38, 160, "Something is growing.");
   label(s, F.mono10, blue(), 148, 79, "NAMED AT THE END");
-  digits_ = digits(s, F.digits60, 60, blue(), orange(), 148, 98.8f, -2);
+  // At x 146 so the ink starts at 148 and "00:00" ends near 308 (UI review of PR 23).
+  digits_ = digits(s, F.digits60, 60, blue(), orange(), 146, 98.8f, -2);
   fadeDigits(digits_, fadeIn ? kPausedOpa : kFullOpa, LV_OPA_COVER, fadeIn ? kPauseFadeMs : 0);
   buildScale(s, 172);
 
@@ -305,7 +331,7 @@ void Screens::showPaused(uint8_t stopsInMin, bool fade) {
   frText(s, F.italic18, 18, 1.05f, blue(), 148, 38, 160, "Paused");
   pausedNote_ = label(s, F.mono10, blue(), 148, 60, "");
   pausedTick(stopsInMin);
-  digits_ = digits(s, F.digits60, 60, blue(), orange(), 148, 79.9f, -2);
+  digits_ = digits(s, F.digits60, 60, blue(), orange(), 146, 79.9f, -2);
   char t[8];
   formatMinSec(t, sizeof(t), lastRemaining_);
   setDigits(digits_, t);
@@ -340,6 +366,8 @@ void Screens::showStopQuestion(uint8_t minutesIn) {
   bindTap(keep, actions_, &Actions::onKeepGoing);
   lv_obj_t* stop = pill(s, 148, 197, 160, "stop", blue(), paper(), false);
   bindTap(stop, actions_, &Actions::onStopNow);
+  guardTaps(keep);
+  guardTaps(stop);
 }
 
 void Screens::showFinishEarly(uint8_t minutesLeft) {
@@ -357,6 +385,8 @@ void Screens::showFinishEarly(uint8_t minutesLeft) {
   bindTap(keep, actions_, &Actions::onKeepGoing);
   lv_obj_t* now = pill(s, 148, 178, 160, "finish now", blue(), paper(), false);
   bindTap(now, actions_, &Actions::onFinishNow);
+  guardTaps(keep);
+  guardTaps(now);
 }
 
 // --------------------------------------------------------------- Breaks ----

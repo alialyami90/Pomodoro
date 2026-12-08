@@ -448,6 +448,7 @@ void App::onClockSet() {
   autoShown_ = 0;
   const ui::Screens::Kind k = screens_.kind();
   if (k == ui::Screens::Kind::Welcome || k == ui::Screens::Kind::SetTime || k == ui::Screens::Kind::Ready) showReady();
+  else if (k == ui::Screens::Kind::Focus) showFocus();  // "ENDS 11:07" now that the time is known
   else if (k == ui::Screens::Kind::Settings) showSettingsPage();
 }
 

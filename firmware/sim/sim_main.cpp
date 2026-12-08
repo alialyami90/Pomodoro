@@ -626,6 +626,95 @@ int main(int argc, char** argv) {
     lv_obj_delete(scr);
   }
 
+  // Review of PR 23: a double tap (two taps 130 ms apart) cannot answer a
+  // question it just opened; the second button sits under the finger.
+  {
+    app.onTouch();
+    app.onStart();
+    advance(3u * 60u * 1000u, app);
+    app.onTouch();
+    app.onPause();
+    settle(app);
+    tap(262, 205, app);  // stop, lower half
+    tap(262, 205, app);  // lands on the question's "stop"
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::StopQuestion && app.timer().mode() == core::Mode::Paused,
+          "double tap on stop leaves Stop this session? up");
+    tap(228, 172, app);  // keep going, after the guard
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Paused, "the question answers once the guard is over");
+    app.onResume();
+    advance(18u * 60u * 1000u, app);
+    app.onTouch();
+    settle(app);
+    tap(259, 196, app);  // finish
+    tap(259, 196, app);  // lands on "finish now"
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::FinishEarly && app.timer().mode() == core::Mode::Focus,
+          "double tap on finish leaves Finish early? up");
+    app.onKeepGoing();
+    advance(6u * 60u * 1000u, app);
+    if (screens.kind() == ui::Screens::Kind::NewPlant) app.onAddToCollection();
+    app.onSkipBreak();
+    settle(app);
+  }
+
+  // Review of PR 23: closing the book on New plant during the break ends the
+  // break quietly but keeps New plant, with BREAK OVER, until it is tapped.
+  {
+    app.onTouch();
+    app.history().clear();
+    app.onStart();
+    advance(26u * 60u * 1000u, app);
+    check(screens.kind() == ui::Screens::Kind::NewPlant && app.timer().isBreak(), "lid on New plant: setup");
+    gBells = 0;
+    app.onLid(true);
+    advance(2000, app);
+    app.onLid(false);
+    settle(app);
+    check(app.timer().mode() == core::Mode::Ready && screens.kind() == ui::Screens::Kind::NewPlant && gBells == 0,
+          "lid closed on New plant during the break: the break ends quietly, New plant stays");
+    app.onAddToCollection();
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Ready, "then its button goes to Ready");
+  }
+
+  // Review of PR 23: the 70% heap check must see the worst case, pausing and
+  // resuming with the plant of the most sub-paths fully drawn.
+  {
+    uint8_t big = 0;
+    for (uint8_t sp = 0; sp < HERB_SPECIES_COUNT; ++sp) {
+      int n = 0;
+      for (uint8_t k = 0; k < herb_species[sp].n_strokes; ++k) n += herb_species[sp].strokes[k].n_sub;
+      if (n == HERB_MAX_SUBPATHS) big = sp;
+    }
+    ui::FocusModel fm{};
+    fm.species = big;
+    fm.sessionNo = 7;
+    fm.focusMin = 25;
+    snprintf(fm.date, sizeof(fm.date), "TUE 8 DEC");
+    snprintf(fm.ends, sizeof(fm.ends), "ENDS 11:07");
+    screens.showFocus(fm, false);
+    // Grown minute by minute, as on the device (each piece fades in).
+    for (int p = 40; p <= 1000; p += 40) {
+      screens.focusTick(1500 - p * 3 / 2, static_cast<uint16_t>(p), static_cast<uint8_t>(p / 40), p > 800);
+      advance(700, app);
+    }
+    screens.showPaused(28, true);
+    settle(app);
+    shot("paused-biggest-plant");
+    screens.showStopQuestion(24);
+    settle(app);
+    screens.showFinishEarly(1);
+    settle(app);
+    screens.showPaused(28, false);
+    settle(app);
+    screens.showFocus(fm, true);
+    settle(app);
+    app.onBackToReady();
+    settle(app);
+  }
+
   // New plant: every plant's name, rule line and note fit the 160 px column
   // (one line, one line, two lines).
   {

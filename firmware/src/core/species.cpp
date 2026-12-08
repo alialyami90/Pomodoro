@@ -167,8 +167,10 @@ uint32_t sessionsToNextMilestone(uint32_t finishedTotal, uint32_t foundMask) {
   uint32_t best = 0;
   for (uint8_t sp = 0; sp < kSpeciesCount; ++sp) {
     const PlantRule& r = plantRule(sp);
-    if (r.rule != Rule::TotalPlates || (foundMask >> sp) & 1u || r.value <= finishedTotal) continue;
-    const uint32_t left = r.value - finishedTotal;
+    if (r.rule != Rule::TotalPlates || (foundMask >> sp) & 1u) continue;
+    // It grows in the session after the total reaches its number; once the
+    // number is reached (queued, not grown yet) that is the next session.
+    const uint32_t left = r.value >= finishedTotal ? r.value + 1 - finishedTotal : 1;
     if (best == 0 || left < best) best = left;
   }
   return best;
