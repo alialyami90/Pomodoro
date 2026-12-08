@@ -40,8 +40,8 @@ const char* plantNote(uint8_t species) {
       "Every cat you know will approve.",  // catnip
       "Luck is mostly showing up.",  // clover
       "It climbs the desk lamp a little.",  // desk ivy
-      "Up before the sun, and so were you.",  // morning glory
-      "It faces the work at midday.",  // noon sunflower
+      "Up early, and so were you.",  // morning glory
+      "Turns to face the midday sun.",  // noon sunflower
       "Grown while the kettle boils.",  // chamomile
       "Only opens on slow days off.",  // weekend poppy
       "Here for a few weeks of spring.",  // cherry blossom
@@ -59,7 +59,7 @@ const char* plantNote(uint8_t species) {
       "Four sessions, every break taken.",  // sweet pea
       "Dry for days, green again today.",  // revival fern
       "One long, unbroken focus.",  // bluebell
-      "Found at the top of a goal day.",  // edelweiss
+      "Grows where the day's goal is reached.",  // edelweiss
       "Thirty days. It won't forget them.",  // forget-me-not
   };
   return kNote[species < HERB_SPECIES_COUNT ? species : 0];
