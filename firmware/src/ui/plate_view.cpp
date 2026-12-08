@@ -24,8 +24,24 @@ static lv_obj_t* maskImage(lv_obj_t* parent, const herb_mask_t& m, lv_color_t c,
   return img;
 }
 
+// LV_EVENT_DELETE of the frame. LVGL sends it before it deletes the children,
+// so every stroke line is still there to hand back its point buffer (F21).
+// One handler on the frame, not one per line: a per-line event costs each
+// line its own spec_attr block, about 3 KB of LVGL heap at 32 lines.
+static void freeLinePoints(lv_event_t* e) {
+  lv_obj_t* frame = static_cast<lv_obj_t*>(lv_event_get_target(e));
+  uint32_t n = lv_obj_get_child_count(frame);
+  for (uint32_t i = 0; i < n; ++i) {
+    lv_obj_t* c = lv_obj_get_child(frame, static_cast<int32_t>(i));
+    if (!lv_obj_check_type(c, &lv_line_class)) continue;
+    lv_free(lv_obj_get_user_data(c));
+    lv_obj_set_user_data(c, nullptr);
+  }
+}
+
 PlateView::PlateView(lv_obj_t* parent, int x, int y) {
   frame_ = lv_obj_create(parent);
+  lv_obj_add_event_cb(frame_, freeLinePoints, LV_EVENT_DELETE, nullptr);
   lv_obj_remove_style_all(frame_);
   lv_obj_set_pos(frame_, x, y);
   lv_obj_set_size(frame_, kFrameW, kFrameH);
@@ -34,9 +50,9 @@ PlateView::PlateView(lv_obj_t* parent, int x, int y) {
 }
 
 PlateView::~PlateView() {
-  // frame_ (and its children) belong to the screen and are deleted with it;
-  // only our point buffers are ours to free.
-  for (int i = 0; i < lineCount_; ++i) lv_free(points_[i]);
+  // frame_ and its lines belong to the screen and are deleted with it, maybe
+  // later (lv_obj_delete_async). The point buffers go with the frame, in
+  // freeLinePoints(), so nothing is freed here (F21).
 }
 
 void PlateView::clearLines() {
@@ -108,6 +124,9 @@ void PlateView::buildStroke(uint8_t index, uint32_t inkLen10, bool animate) {
     }
     lv_obj_t* l = lv_line_create(frame_);
     lv_line_set_points(l, pts, n);
+    // The line carries its own buffer; freeLinePoints() frees it when the
+    // frame goes, however late that is (F21).
+    lv_obj_set_user_data(l, pts);
     lv_obj_set_style_line_width(l, 3, 0);
     lv_obj_set_style_line_rounded(l, true, 0);
     lv_obj_set_style_line_color(l, blue(), 0);
@@ -167,6 +186,32 @@ void PlateView::setPressed(lv_color_t ink, bool animateFill) {
     lv_anim_start(&b);
   }
   drawnLen10_ = herb_species[species_].len10;
+}
+
+void PlateView::growIn(int32_t from, uint32_t ms) {
+  const herb_plate_images_t& im = herb_plate_images[species_];
+  const struct {
+    lv_obj_t* img;
+    const herb_mask_t& m;
+  } parts[2] = {{fill_, im.l_fill}, {line_, im.l_line}};
+  for (const auto& p : parts) {
+    lv_obj_t* img = p.img;
+    if (!img) continue;
+    // Pivot at the frame centre, in the image's own coordinates (from the
+    // asset: the object's coords are not laid out yet).
+    lv_image_set_pivot(img, kFrameW / 2 - p.m.x, kFrameH / 2 - p.m.y);
+    lv_image_set_scale(img, static_cast<uint32_t>(from));
+    lv_anim_t a;
+    lv_anim_init(&a);
+    lv_anim_set_var(&a, img);  // deleted with the image, so never outlives it
+    lv_anim_set_values(&a, from, 256);
+    lv_anim_set_duration(&a, ms);
+    lv_anim_set_path_cb(&a, lv_anim_path_ease_out);
+    lv_anim_set_exec_cb(&a, [](void* o, int32_t v) {
+      lv_image_set_scale(static_cast<lv_obj_t*>(o), static_cast<uint32_t>(v));
+    });
+    lv_anim_start(&a);
+  }
 }
 
 void PlateView::setFaded(bool faded) { lv_obj_set_style_opa(frame_, faded ? 115 : LV_OPA_COVER, 0); }

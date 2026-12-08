@@ -18,9 +18,15 @@ uint32_t utcBaseMs = 0;
 bool valid = false;
 char zoneName[40] = "";
 
+uint32_t retryAtMs = 0;  // after a failed RTC read: next try (review F20)
+bool retrying = false;
+
 int64_t utcNow() {
-  if (utcBase < 0 || millis() - utcBaseMs > 3600u * 1000u) {
+  const bool due = utcBase < 0 || millis() - utcBaseMs > 3600u * 1000u;
+  if (due && (!retrying || static_cast<int32_t>(millis() - retryAtMs) >= 0)) {
     const int64_t t = board::rtcRead();
+    retrying = t < 0;
+    retryAtMs = millis() + 60000u;  // a failed read is tried again in a minute, not on every call
     if (t >= 0) {
       utcBase = t;
       utcBaseMs = millis();

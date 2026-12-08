@@ -34,9 +34,11 @@ volatile bool running = false;
 // light sleep cannot start in it.
 std::atomic<int> outstanding{0};
 
+// Mono samples go to both slots (F18): which PCM5101 output feeds the amp is
+// not clear from the schematic. UNVERIFIED until bring-up.
 bool start() {
   i2s.setPins(board::kI2sBclk, board::kI2sLrck, board::kI2sDout);
-  if (!i2s.begin(I2S_MODE_STD, HERB_SOUND_RATE, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO)) {
+  if (!i2s.begin(I2S_MODE_STD, HERB_SOUND_RATE, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO, I2S_STD_SLOT_BOTH)) {
     Serial.println("sound: I2S init failed");
     return false;
   }

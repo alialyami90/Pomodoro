@@ -20,6 +20,16 @@ static constexpr uint32_t kSettingsVersion = 1;
 static_assert(sizeof(core::Settings) == 12, "Settings changed: bump kSettingsVersion and update this size");
 static_assert(sizeof(core::WrapupMarks) == 16, "WrapupMarks changed: version the 'mk' blob and update this size");
 
+// Every write is checked (review F16): a failed save is logged and remembered,
+// so it is never silent.
+static bool gFailed = false;
+static bool put(const char* key, const void* data, size_t n) {
+  if (prefs.putBytes(key, data, n) == n) return true;
+  gFailed = true;
+  Serial.printf("storage: could not save '%s' (%u bytes)\n", key, static_cast<unsigned>(n));
+  return false;
+}
+
 static void monthKeyName(int32_t month, char out[12]) {
   const int y = static_cast<int>(month / 12);
   const int m = static_cast<int>(month % 12) + 1;
@@ -30,7 +40,13 @@ bool Storage::begin() {
   bufCap_ = History::maxBlobSize(Section::Days);
   if (History::maxBlobSize(Section::Plates) > bufCap_) bufCap_ = History::maxBlobSize(Section::Plates);
   buf_ = static_cast<uint8_t*>(malloc(bufCap_));
-  return buf_ != nullptr && prefs.begin(kNs, false);
+  if (!buf_ || !prefs.begin(kNs, false)) {
+    gFailed = true;
+    historyWritable_ = false;
+    Serial.println("storage: NVS could not be opened; nothing will be saved this boot");
+    return false;
+  }
+  return true;
 }
 
 // Copy an unreadable blob to "b_<key>" once, so a later save never loses it.
@@ -38,7 +54,7 @@ static void backup(const char* key, const uint8_t* data, size_t len) {
   char bk[16];
   snprintf(bk, sizeof(bk), "b_%s", key);
   if (prefs.isKey(bk)) return;  // keep the first (oldest) backup
-  prefs.putBytes(bk, data, len);
+  put(bk, data, len);
   Serial.printf("storage: kept unreadable '%s' as '%s'\n", key, bk);
 }
 
@@ -149,22 +165,23 @@ void Storage::saveSettings(const core::Settings& s) {
   uint8_t tmp[sizeof(uint32_t) + sizeof(core::Settings)];
   memcpy(tmp, &kSettingsVersion, 4);
   memcpy(tmp + 4, &s, sizeof(s));
-  prefs.putBytes("set", tmp, sizeof(tmp));
+  put("set", tmp, sizeof(tmp));
 }
 
-void Storage::saveMarks(const core::WrapupMarks& m) { prefs.putBytes("mk", &m, sizeof(m)); }
+void Storage::saveMarks(const core::WrapupMarks& m) { put("mk", &m, sizeof(m)); }
 
 void Storage::savePlate(const History& h, const core::Plate& p, int dayEndHour) {
   if (!historyWritable_) return;
   size_t n;
-  if ((n = h.save(Section::Meta, buf_, bufCap_))) prefs.putBytes("meta", buf_, n);
-  if ((n = h.save(Section::Days, buf_, bufCap_))) prefs.putBytes("days", buf_, n);
-  if ((n = h.save(Section::Years, buf_, bufCap_))) prefs.putBytes("yrs", buf_, n);
+  if ((n = h.save(Section::Meta, buf_, bufCap_))) put("meta", buf_, n);
+  if ((n = h.save(Section::Days, buf_, bufCap_))) put("days", buf_, n);
+  if ((n = h.save(Section::Years, buf_, bufCap_))) put("yrs", buf_, n);
   const int32_t month = History::plateMonth(p, dayEndHour);
   if (h.keepsMonth(month)) {
     char key[12];
     monthKeyName(month, key);
-    if ((n = h.save(Section::Plates, buf_, bufCap_, month, dayEndHour))) prefs.putBytes(key, buf_, n);
+    // If the new month could not be written, keep every old month key too.
+    if ((n = h.save(Section::Plates, buf_, bufCap_, month, dayEndHour)) && !put(key, buf_, n)) return;
     bool known = false;
     for (int i = 0; i < knownCount_; ++i) known |= knownMonths_[i] == month;
     if (!known && knownCount_ < kMaxKnownMonths) knownMonths_[knownCount_++] = month;
@@ -174,7 +191,7 @@ void Storage::savePlate(const History& h, const core::Plate& p, int dayEndHour) 
 
 void Storage::savePending(const core::PendingPlate& p) {
   const size_t n = core::savePending(p, buf_, bufCap_);
-  if (n) prefs.putBytes("pend", buf_, n);
+  if (n) put("pend", buf_, n);
 }
 
 void Storage::clearPending() {
@@ -216,5 +233,7 @@ void Storage::eraseHistory() {
   historyWritable_ = true;
   knownCount_ = 0;
 }
+
+bool Storage::failed() const { return gFailed; }
 
 }  // namespace services

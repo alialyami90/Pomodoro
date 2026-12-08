@@ -37,6 +37,15 @@ A desk Pomodoro timer that draws one botanical plate per focus session, built in
 
 Run the PC unit tests with `pio test -e native`.
 
+## Wi-Fi and the clock
+
+The device uses Wi-Fi only to set its clock: on first power-on, after the clock is lost, and at most once a day after that (only while it sits on Ready). The radio is off the rest of the time. Two trade-offs, accepted for this device:
+
+- The setup network `herbarium-setup` is **open** (no password) for up to 10 minutes while the setup screen is shown. Anyone nearby could join it in that time and enter a network for the device.
+- The home Wi-Fi name and password are stored **unencrypted** in the ESP32's flash (NVS namespace `wifi`). Someone with the device and a USB cable could read them. Settings > Device > reset erases history, not the Wi-Fi; flash the firmware with a full erase to remove it.
+
+Without Wi-Fi, the time can be set by hand (Welcome > set time by hand, or tap CLOCK NOT SET on Ready).
+
 ## Status
 
 - **Firmware:** milestones 2, 3 and 5 are on `main` and run in the PC simulator: timer core with unit tests, all herbarium screens, wrap-ups, species, settings, NVS storage, Wi-Fi time sync and a set-the-time-by-hand page. V2 touch (CST3530) is supported.

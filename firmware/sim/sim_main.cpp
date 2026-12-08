@@ -416,9 +416,24 @@ int main(int argc, char** argv) {
   advance(27u * 60u * 1000u, app);
   check(screens.kind() == ui::Screens::Kind::NewSpecies && !app.timer().isBreak(),
         "F10: with the book closed New species waits");
+  shot("new-species");
   app.onLid(false);
   advance(15000, app);
   check(app.timer().isBreak(), "F10: after the lid opens the break starts 10 s later");
+
+  // F31: no screen may need most of the LVGL heap. A layer the size of the
+  // plate (about 80 KB) once took 91% of it; keep the peak under 70%.
+  {
+    lv_mem_monitor_t mon;
+    lv_mem_monitor(&mon);
+    const uint32_t limit = mon.total_size * 70u / 100u;
+    if (mon.total_size == 0) {
+      printf("LVGL heap peak not measured (system malloc build)\n");
+    } else {
+      printf("LVGL heap peak %u of %u bytes\n", static_cast<unsigned>(mon.max_used), static_cast<unsigned>(mon.total_size));
+      check(mon.max_used <= limit, "F31: LVGL heap peak stays under 70% of the pool");
+    }
+  }
 
   if (fails) return 1;
   printf("sim checks passed\n");
