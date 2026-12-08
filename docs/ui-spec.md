@@ -42,7 +42,7 @@ Two inks on paper, no gradients, no shadows, no rounded cards on the device. Ora
 
 | Type role | Font | Sizes (px) |
 | --- | --- | --- |
-| Timer digits and big numbers | Fraunces SemiBold, ink with an orange copy 3 px right and 2 px down behind (pending Ali's pick; the other option is plain orange) | 60 focus and year, 52 day count, 40 short break, 36 month, 34 long break |
+| Timer digits and big numbers | Fraunces SemiBold, ink with an orange copy 3 px right and 2 px down behind (chosen by Ali on 2026-12-08) | 60 focus and year, 52 day count, 40 short break, 36 month, 34 long break |
 | Names and titles | Fraunces Italic (SemiBold for titles) | 34, 24, 22, 18; 10 for names in the collection |
 | Messages | Fraunces Regular | 14, 13 |
 | Labels and data | IBM Plex Mono (Regular, SemiBold) | 12, 10 |
