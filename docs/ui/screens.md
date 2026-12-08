@@ -810,5 +810,5 @@ Ready while the clock has never been set. Ground: **paper**. Source: `docs/ui/mo
 | set clock to save › | 128 | 92 | 166.8 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
 | Start timer | 128 | 134 | 180 | 48 | fr_sb_20 | overprint | orange | radius 24px; button |
 | history | 12 | 194 | 93.8 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
-| plants 11/24 | 111.8 | 194 | 96.4 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| plants 11/32 | 111.8 | 194 | 96.4 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
 | settings | 214.2 | 194 | 93.8 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
