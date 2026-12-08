@@ -31,6 +31,10 @@ from dataclasses import dataclass, field
 
 import cadquery as cq
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from shapely.geometry import Polygon
 
 FONTS = Path(__file__).resolve().parent / "fonts"
 
@@ -41,22 +45,22 @@ FONTS = Path(__file__).resolve().parent / "fonts"
 @dataclass
 class Params:
     # ---- overall book ----
-    width: float = 130.0          # cover width along the spine (X)
-    depth: float = 100.0          # front edge of cover to hinge axis (Y)
+    width: float = 108.0          # cover width along the spine (X): board + USB socket + page margins
+    depth: float = 82.0           # front edge of cover to hinge axis (Y): bezel + page margins + hinge zone
     min_half_t: float = 13.0      # minimum thickness of each half (cover board + shell)
     cover_t: float = 2.6          # cover board thickness (P2, P4)
     overhang: float = 2.0         # cover boards overhang the page block (front, sides)
     wall: float = 1.6             # shell walls (4 perimeters at 0.4 mm)
-    joint_y: float = 88.0         # where the shells (P1/P3) meet the spine parts (P5/P8)
+    joint_y: float | None = None  # where the shells meet the spine parts (default depth - 12)
     groove_w: float = 2.0         # joint groove between front cover and upper spine
-    cover_end_y: float = 96.0     # rear edge of front cover P4
+    cover_end_y: float | None = None  # rear edge of front cover P4 (default depth - 4)
 
     # ---- hinge ----
     stop_angle: float = 105.0     # lid hard stop (deg). Base rear face is sloped (stop-90) deg
     stop_clear: float = 0.2       # gap between lid rear face and base slope at the stop
     spine_inner_clear: float = 0.4  # radial gap between the lid's round edge and P5
     spine_outer_r: float = 16.0   # P5 outer radius about the axis (closed depth = depth + this)
-    spine_foot_back: float = 18.0 # flat rear foot reaches this far behind the axis (Y)
+    spine_foot_back: float = 22.0 # flat rear foot reaches this far behind the axis (Y)
     rear_pad_t: float = 0.5       # silicone/felt strip under P5's foot (foot is raised by this)
     spine_corner_r: float = 3.0   # rounding of the foot's rear bottom corner
     knuckle_r: float = 5.0        # end-knuckle radius around the pin
@@ -73,7 +77,7 @@ class Params:
     cap_peg_l: float = 2.0
     wire_bore_d: float = 7.0      # hollow middle of the hinge (MX1.25 plug ~5 x 3.5 passes)
     wire_slot_w: float = 7.0      # radial exits into lid and base
-    wire_x: tuple = (52.0, 78.0)  # X range of the hollow wire passage
+    wire_x: tuple | None = None   # X range of the hollow wire passage (default: centre +-13)
 
     # ---- board (Waveshare ESP32-S3-Touch-LCD-2.8, landscape) ----
     board_w: float = 73.06        # outline, Waveshare wiki
@@ -84,7 +88,7 @@ class Params:
     screen_active: tuple = (57.6, 43.2)
     screen_window_clear: float = 0.3
     screen_offset: tuple = (0.0, 0.0)  # MEASURE: active-area centre minus board centre (X, Y)
-    screen_above_centre: float = 4.0   # screen sits this far toward the lid's top edge
+    bezel_front_margin: float = 2.0    # page margin between the lid's top edge and the bezel
     board_mount_holes: list = field(default_factory=list)  # MEASURE: [(x, y)] from board centre; empty = clamp only
 
     # ---- ports on the board edge (MEASURE) ----
@@ -99,13 +103,14 @@ class Params:
 
     # ---- bezel P6 ----
     bezel_t: float = 1.2          # = window lip depth (spec: <= 1.2)
-    bezel_size: tuple = (100.0, 74.0)
+    # bezel extents around the board: sides / top edge / hinge side (room for corners, snaps, label, screws)
+    bezel_ext: tuple = (41.0, 29.3, 33.5)
     bezel_ledge: float = 1.5      # P3 ledge the bezel rests on
     bezel_screw_x: tuple = (-30.0, 30.0)  # two M2 screws on the hinge-side edge (from centre)
     bezel_rule_off: float = 2.0   # engraved rule around the window
     bezel_rule_w: float = 0.9          # >= 0.8 so it survives slicing
     engrave: float = 0.4
-    bezel_title: str = "FLORA OF FOCUS"
+    bezel_title: str = ""               # dropped to keep the page tight around the screen
     bezel_title_size: float = 7.0       # Plex Mono Bold strokes >= 0.8 mm need >= 6.5 mm
     bezel_caption: str = "Drawn from life, one quiet hour at a time"  # printed label, not modelled
     snap_w: float = 8.0
@@ -114,39 +119,45 @@ class Params:
     snap_bump: float = 0.3
 
     # ---- base contents ----
-    ballast: tuple = (104.0, 30.0, 8.0)   # steel flat bar 30 x 8, cut to 104 (~196 g); fits between the corner bosses
-    ballast_y0: float = 5.0
-    battery: tuple = (60.0, 50.0, 6.0)    # LP606050 LiPo, ~2000 mAh, 6.0 x 50 x 60 mm, MX1.25 lead (max 6.5 thick)
-    battery_pos: tuple = (14.0, 35.5)     # min corner (X, Y)
+    ballast: tuple = (86.0, 24.0, 8.0)    # steel, 8 mm thick: two 12 x 8 flat bars side by side, cut to 86 (~130 g)
+    under_plate: tuple = (50.0, 40.0, 3.0)  # steel plate under the battery (~47 g); insulate with Kapton tape
+    ballast_y0: float = 4.0
+    battery: tuple = (50.0, 40.0, 6.0)    # LP604050 LiPo, ~1500 mAh, 6.0 x 40 x 50 mm, MX1.25 lead
+    battery_pos: tuple | None = None      # min corner (X, Y)
     speaker: tuple = (30.0, 20.0, 4.5)    # 2030 speaker
-    speaker_pos: tuple = (82.0, 45.0)
+    speaker_pos: tuple | None = None
     speaker_hole_d: float = 1.5
     speaker_slots: int = 3
     speaker_slot: tuple = (12.0, 1.5)     # side page-edge slots (Y length x Z height)
-    inlay_rect: tuple = (15.6, 114.4, 12.0, 80.0)  # x0, x1, y0, y1 of the contents plate on top of P1
+    inlay_rect: tuple | None = None       # x0, x1, y0, y1 of the contents plate on top of P1 (inside the bezel outline)
     inlay_t: float = 0.6          # P7 is tipped on top of P1; the lid's bezel sits this much deeper
-    caption_label: tuple = (72.0, 6.0, 0.4)  # recess in P6 for a printed paper caption label
+    caption_label: tuple = (50.0, 6.0, 0.4)  # recess in P6 for a printed paper caption label
 
     # ---- magnets and sensor ----
     magnet: tuple = (6.0, 2.0)            # disc d x t
     magnet_clear: float = 0.15
-    magnet_xy: list = field(default_factory=lambda: [(8.5, 8.5), (121.5, 8.5)])
-    sensor_xy: tuple = (65.0, 16.0)       # hall sensor in lid / target magnet in base
-    screws_p2: list = field(default_factory=lambda: [(8.5, 8.5), (121.5, 8.5), (8.5, 81.0), (121.5, 81.0)])
+    magnet_xy: list | None = None         # front corners
+    sensor_xy: tuple | None = None        # hall sensor in lid / target magnet in base
+    screws_p2: list | None = None
     insert_hole: float = 3.2              # M2 heat-set insert hole
     insert_depth: float = 4.0
     m2_clear: float = 2.4
     m2_head: float = 4.2
     boss_d: float = 8.0
-    spine_screws_x: list = field(default_factory=lambda: [30.0, 100.0])  # P1->P5, P3->P8
+    spine_screws_x: list | None = None    # P1->P5, P3->P8
 
     # ---- feet ----
     foot: tuple = (7.9, 2.2)              # silicone bumper d x h (e.g. 3M SJ5302)
-    foot_xy: list = field(default_factory=lambda: [(12.0, 12.0), (118.0, 12.0)])
+    foot_xy: list | None = None
 
     # ---- cover art (placeholder; final art designed separately) ----
     relief: float = 0.4                   # per ink layer
     title: str = "Flora of Focus"
+    cover_margin: float = 5.0             # cream panel inset from the cover edge
+    cover_band: float = 15.0              # blue title band at the panel's foot
+    cover_title_size: float = 9.0
+    cover_vol_size: float = 6.5           # Plex Mono Bold: >= 6.5 keeps strokes >= 0.8 mm
+    cover_line: float = 1.0               # blue linework width (spec: >= 0.8)
     volume: str = "VOL. I"
     font: str = "Fraunces"
     font_path: str | None = str(FONTS / "Fraunces-SemiBoldItalic.ttf")   # OFL, bundled
@@ -155,6 +166,36 @@ class Params:
     locate_pin_d: float = 1.75          # dowels: offcuts of 1.75 mm filament
     locate_pin_h: float = 2.0
     locate_pin_clear: float = 0.25
+
+    def __post_init__(self):
+        W, D = self.width, self.depth
+        if self.joint_y is None:
+            self.joint_y = D - 12.0
+        if self.cover_end_y is None:
+            self.cover_end_y = D - 4.0
+        if self.wire_x is None:
+            self.wire_x = (W / 2 - 13.0, W / 2 + 13.0)
+        c = 4.5   # corner boss / magnet inset from the page edge
+        x0, x1, y0 = self.overhang, W - self.overhang, self.overhang
+        if self.magnet_xy is None:
+            self.magnet_xy = [(x0 + c, y0 + c), (x1 - c, y0 + c)]
+        if self.screws_p2 is None:
+            ry = self.joint_y - 5.0
+            self.screws_p2 = [(x0 + c, y0 + c), (x1 - c, y0 + c), (x0 + c, ry), (x1 - c, ry)]
+        if self.spine_screws_x is None:
+            self.spine_screws_x = [22.0, W - 22.0]
+        if self.foot_xy is None:
+            self.foot_xy = [(12.0, 12.0), (W - 12.0, 12.0)]
+        bx0, bx1, by0, by1 = self.bezel_rect
+        if self.inlay_rect is None:
+            self.inlay_rect = (bx0 + 0.6, bx1 - 0.6, by0 + 0.6, by1 - 0.6)
+        if self.sensor_xy is None:
+            self.sensor_xy = (W / 2 + 15.0, by0 + 4.0)
+        if self.battery_pos is None:
+            self.battery_pos = (x0 + c + 4.5, self.ballast_y0 + self.ballast[1] + 0.3)
+        if self.speaker_pos is None:
+            ix1 = self.inlay_rect[1]
+            self.speaker_pos = (ix1 - self.speaker[0] - 1.5, self.battery_pos[1] + 12.0)
 
     # ------------------------------------------------------------------ #
     # derived values
@@ -211,8 +252,7 @@ class Params:
 
     @property
     def screen_centre(self) -> tuple:
-        lid_mid = (self.y0 + self.depth) / 2
-        return (self.width / 2, lid_mid - self.screen_above_centre)
+        return (self.width / 2, self.y0 + self.bezel_front_margin + self.bezel_ext[1])
 
     @property
     def board_rect(self) -> tuple:
@@ -224,8 +264,8 @@ class Params:
     @property
     def bezel_rect(self) -> tuple:
         cx, cy = self.screen_centre
-        w, h = self.bezel_size
-        return (cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2)
+        sx, top, bot = self.bezel_ext
+        return (cx - sx, cx + sx, cy - top, cy + bot)
 
     @property
     def lid_cavity(self) -> tuple:
@@ -624,10 +664,11 @@ def p6_bezel(p: Params, with_text: bool = True) -> cq.Workplane:
         top_gap = (scy - wh / 2) - (by0 + c)
         bot_gap = (by1 - c) - (scy + wh / 2)
         # title: 5 mm bold caps (strokes ~0.8 mm, same rule as the cover relief)
-        t1 = (cq.Workplane(face).center(scx, -(scy - wh / 2 - top_gap / 2 - 0.3))
+        t1 = None if not p.bezel_title else (cq.Workplane(face).center(scx, -(scy - wh / 2 - top_gap / 2 - 0.3))
               .text(p.bezel_title, p.bezel_title_size, -p.engrave, font=p.mono_font, fontPath=p.mono_font_path, kind="bold",
                     halign="center", valign="center", combine=False))
-        body = body.cut(t1)
+        if t1 is not None:
+            body = body.cut(t1)
         # caption: too fine to print, so it goes on a printed paper label set into this recess
         lw_, lh_, ld_ = p.caption_label
         ly = scy + wh / 2 + bot_gap / 2 - 1.0
@@ -650,81 +691,59 @@ def p7_inlay(p: Params) -> cq.Workplane:
     return body
 
 
+def shapely_to_solid(geom, z0: float, h: float) -> cq.Workplane | None:
+    """Extrude a shapely (Multi)Polygon between z0 and z0 + h."""
+    polys = [geom] if geom.geom_type == "Polygon" else [g for g in getattr(geom, "geoms", []) if g.geom_type == "Polygon"]
+    solids = []
+    for pg in polys:
+        if pg.is_empty or pg.area < 0.05:
+            continue
+        pg = pg.simplify(0.01)
+        outer = cq.Wire.makePolygon([cq.Vector(x, y, z0) for x, y in list(pg.exterior.coords)[:-1]], close=True)
+        inners = [cq.Wire.makePolygon([cq.Vector(x, y, z0) for x, y in list(r.coords)[:-1]], close=True)
+                  for r in pg.interiors if Polygon(r).area > 0.05]
+        face = cq.Face.makeFromWires(outer, inners)
+        solids.append(cq.Solid.extrudeLinear(face, cq.Vector(0, 0, h)))
+    if not solids:
+        return None
+    wp = cq.Workplane("XY").add(solids[0])
+    for sld in solids[1:]:
+        wp = wp.union(cq.Workplane("XY").add(sld))
+    return wp
+
+
 def p4_cover_layers(p: Params, art: bool = True) -> dict:
     """Front cover as ink layers: blue board, cream (+0.4), orange (+0.8), blue linework (+1.2).
 
     Every layer body starts on the board's top face, so a single-extruder printer
-    can make it as one STL with colour changes at those heights.
+    can make it as one STL with colour changes at those heights. Reading "up" = +Y (the spine).
     """
     zc = p.top - p.cover_t
     zt = p.top
     r = p.relief
-    board = box(0, p.width, 0, p.cover_end_y, zc, zt)
-    # locating pins on the underside go into P3/P8: model them as holes in P4 instead
+    W, H = p.width, p.cover_end_y
+    board = box(0, W, 0, H, zc, zt)
     for (x, y) in _p4_pins(p):
         board = board.cut(cyl_z(x, y, (p.locate_pin_d + p.locate_pin_clear) / 2, zc - 0.1, zc + 1.5))
     layers = {"blue": board}
     if not art:
         return layers
-    W = p.width
-    # cream plate panel and band text (reading up = +Y, toward the spine)
-    panel = box(12, W - 12, 32, p.cover_end_y - 8, zt, zt + r)
-    title = (cq.Workplane("XY", origin=(0, 0, zt)).center(W / 2, 18.0)
-             .text(p.title, 10.0, r, font=p.font, fontPath=p.font_path, kind="italic", halign="center", valign="center", combine=False))
-    vol = (cq.Workplane("XY", origin=(0, 0, zt)).center(W / 2, 8.5)
-           .text(p.volume, 7.0, r, font=p.mono_font, fontPath=p.mono_font_path, halign="center", valign="center", combine=False))
-    frame = box(10, W - 10, 3.5, 26, zt, zt + r).cut(box(10.9, W - 10.9, 4.4, 25.1, zt - 1, zt + 2))
-    cream = panel.union(title).union(vol).union(frame)
-    # orange flower heads + fern leaflets (inside the panel)
-    orange = None
-    heads = [(42.0, 70.0, 7.5), (68.0, 78.0, 6.0), (90.0, 64.0, 8.0)]
-    for (hx, hy, hr) in heads:
-        flower = cyl_z(hx, hy, hr * 0.38, zt, zt + 2 * r)
-        for k in range(6):
-            a = math.radians(k * 60 + 15)
-            flower = flower.union(cyl_z(hx + math.cos(a) * hr * 0.62, hy + math.sin(a) * hr * 0.62, hr * 0.36, zt, zt + 2 * r))
-        orange = flower if orange is None else orange.union(flower)
-    for i in range(6):
-        fy = 42 + i * 5.5
-        for side in (-1, 1):
-            leaf = (cq.Workplane("XY", origin=(0, 0, zt)).center(24 + side * (4.5 - i * 0.4), fy)
-                    .ellipse(3.6 - i * 0.35, 1.5).extrude(2 * r)
-                    .rotate((24 + side * (4.5 - i * 0.4), fy, 0), (24 + side * (4.5 - i * 0.4), fy, 1), side * 25))
-            orange = orange.union(leaf)
-    # blue linework over the top (>= 0.8 mm wide)
-    lw = 1.0
-    lines = None
-
-    def stroke(pts):
-        wp = cq.Workplane("XY", origin=(0, 0, zt))
-        s = None
-        for (a, b) in zip(pts[:-1], pts[1:]):
-            L = math.dist(a, b)
-            ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
-            seg = (cq.Workplane("XY", origin=(0, 0, zt)).center((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-                   .rect(L, lw).extrude(3 * r)
-                   .rotate(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0), ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 1), ang))
-            s = seg if s is None else s.union(seg)
-        for q in pts:   # round joints and ends, so segment corners never just touch
-            s = s.union(cyl_z(q[0], q[1], lw * 0.62, zt, zt + 3 * r))
-        return s
-
-    stems = [
-        [(46, 34), (44, 48), (43, 60), (42, 70)],
-        [(64, 34), (66, 50), (67, 66), (68, 78)],
-        [(84, 34), (86, 44), (89, 55), (90, 64)],
-        [(24, 34), (24, 50), (24, 64), (24, 74)],
-        [(66, 50), (74, 54)], [(44, 50), (36, 55)], [(87, 47), (96, 49)],
-    ]
-    for s in stems:
-        st = stroke(s)
-        lines = st if lines is None else lines.union(st)
-    for (hx, hy, hr) in heads:
-        ring = cyl_z(hx, hy, hr * 0.3, zt, zt + 3 * r).cut(cyl_z(hx, hy, hr * 0.3 - lw, zt - 1, zt + 2))
-        lines = lines.union(ring)
-    # "Pressed." stamp outline (cream panel corner)
-    stamp = cyl_z(W - 26, 44, 7.0, zt, zt + 3 * r).cut(cyl_z(W - 26, 44, 6.0, zt - 1, zt + 2))
-    lines = lines.union(stamp)
+    m, band_h = p.cover_margin, p.cover_band
+    # cream plate: the panel minus the blue title band at its foot
+    cream = box(m, W - m, m + band_h, H - m, zt, zt + r)
+    cream = cream.union(box(m, W - m, m, m + band_h, zt, zt + r).cut(box(m + 1.0, W - m - 1.0, m + 1.0, m + band_h - 1.0, zt - 1, zt + 2)))
+    title = (cq.Workplane("XY", origin=(0, 0, zt)).center(m + 4.0, m + band_h / 2)
+             .text(p.title, p.cover_title_size, r, font=p.font, fontPath=p.font_path, kind="italic",
+                   halign="left", valign="center", combine=False))
+    cream = cream.union(title)
+    vol = (cq.Workplane("XY", origin=(0, 0, zt)).center(W - m - 4.0, m + band_h / 2)
+           .text(p.volume, p.cover_vol_size, 2 * r, font=p.mono_font, fontPath=p.mono_font_path,
+                 halign="right", valign="center", combine=False))
+    import cover_art
+    art_area = (m + 2.5, m + band_h + 2.5, W - m - 2.5, H - m - 2.5)
+    geo = cover_art.layers(art_area, min_line=p.cover_line, ring_line=p.cover_line)
+    orange = shapely_to_solid(geo["orange"], zt, 2 * r).union(vol)
+    lines = shapely_to_solid(geo["lines"], zt, 3 * r)
     layers["cream"] = cream
     layers["orange"] = orange
     layers["lines"] = lines
@@ -775,10 +794,17 @@ def ballast_dummy(p: Params) -> cq.Workplane:
     return box(x0, x0 + bx, p.ballast_y0, p.ballast_y0 + by, p.cover_t - 0.6, p.cover_t - 0.6 + bz)
 
 
+def under_plate_dummy(p: Params) -> cq.Workplane:
+    ux, uy, uz = p.under_plate
+    x0, y0 = p.battery_pos
+    return box(x0, x0 + ux, y0, y0 + uy, p.cover_t, p.cover_t + uz)
+
+
 def battery_dummy(p: Params) -> cq.Workplane:
     bx, by, bz = p.battery
     x0, y0 = p.battery_pos
-    return box(x0, x0 + bx, y0, y0 + by, p.cover_t, p.cover_t + bz)
+    z0 = p.cover_t + p.under_plate[2]
+    return box(x0, x0 + bx, y0, y0 + by, z0, z0 + bz)
 
 
 def speaker_dummy(p: Params) -> cq.Workplane:
