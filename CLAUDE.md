@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Flora of Focus: a desk Pomodoro timer (firmware + enclosure CAD) given as a gift. All design decisions were made and building was approved on 2026-12-07. The repo holds the folder skeleton (milestone 1); the timer core, screens and CAD are being built next.
+Flora of Focus: a desk Pomodoro timer (firmware + enclosure CAD) given as a gift. All design decisions were made and building was approved on 2026-12-07. As of 2026-12-08: firmware milestones 1, 2, 3 and 5 are on `main` (verified in the PC simulator, not yet on hardware); enclosure CAD is at revision 5; Ali's V2 board has not arrived, so milestone 4 (bring-up) and all measured board dimensions are still pending. A clickable prototype of every screen: https://claude.ai/artifact/FicAh4p8SZPzV8A3tE3rWR (source in the project files, `prototype/src.html`).
 
-Specs in `docs/` are the source of truth in the repo. They mirror the original docs; if you change a decision, update both the file and the linked doc (or tell the owner):
+Specs in `docs/` are the source of truth and are kept up to date with what is built. The original docs below are the first drafts and may be older; if you change a decision, update the file in `docs/` and tell the owner:
 
 | File | Original |
 | --- | --- |
@@ -16,12 +16,12 @@ Specs in `docs/` are the source of truth in the repo. They mirror the original d
 
 ## Decided
 
-- **Board:** Waveshare ESP32-S3-Touch-LCD-2.8 (ESP32-S3R8, 16 MB flash, 8 MB octal PSRAM, ST7789 240x320 over SPI, capacitive touch over I2C, PCF85063 RTC, QMI8658 IMU, PCM5101 I2S audio + amp + 8 Ω speaker, LiPo charger, microSD). Two revisions have different touch chips: **CST328 (V1)** and **CST3530 (V2)**. Firmware must support both. Board outline 73.06 x 50.54 mm.
-- **UI:** "Risograph herbarium", used **landscape 320x240** (display rotated 90°; touch mapping must match). Palette paper #F6F1E6, riso blue #2F52A0, fluoro orange #FF6A2B, overprint #1E2F5C, faint #C9C2B2. Fonts Fraunces + IBM Plex Mono. Each focus session draws one botanical plate stroke by stroke; finished plates get an off-register orange fill and a "Pressed" stamp. Short break = blue screen, long break = orange folio. Wrap-ups: day, week, month, year. 9 collectible species. Full detail in `docs/ui-spec.md`.
+- **Board:** Waveshare ESP32-S3-Touch-LCD-2.8 (ESP32-S3R8, 16 MB flash, 8 MB octal PSRAM, ST7789 240x320 over SPI, capacitive touch over I2C, PCF85063 RTC, QMI8658 IMU, PCM5101 I2S audio + amp + 8 Ω speaker, LiPo charger, microSD). Two revisions have different touch chips: **CST328 (V1)** and **CST3530 (V2, addr 0x58)**. Ali's board is **V2**; its read path is ported from Waveshare's esp_lcd_touch_cst3530 (PR 4). Firmware must support both. Board outline 73.06 x 50.54 mm; every other board dimension is an estimate until it arrives.
+- **UI:** "Risograph herbarium", used **landscape 320x240** (display rotated 90°; touch mapping must match). Palette paper #F6F1E6, riso blue #2F52A0, fluoro orange #FF6A2B, overprint #1E2F5C, faint #C9C2B2. Fonts Fraunces + IBM Plex Mono. **Timer digits are final as option B:** ink digits with an orange off-register copy at (+3, +2) behind. Each focus session draws one botanical plate stroke by stroke; finished plates get an off-register orange fill and a "Pressed" stamp. Short break = blue screen, long break = orange folio. Wrap-ups: day, week, month, year. 9 collectible species. Full detail in `docs/ui-spec.md`.
 - **Control:** touch only (tap, long-press 0.8 s, horizontal swipe). No flip-to-start, no physical button.
-- **Enclosure:** "Flora of Focus" book that opens like a laptop (hinge stop ~105°, screen in the lid, battery/speaker/ballast in the base). Sleep-on-close uses a **hall-effect switch (or reed switch) on a spare GPIO** next to a lid magnet, **not the IMU**. ~125 g steel ballast in the base. LiPo at most 6.5 mm thick. Full detail in `docs/enclosure-spec.md`.
+- **Enclosure:** "Flora of Focus" book that opens like a laptop (hinge stop 105°, screen in the lid, battery/speaker/steel in the base), with the **Library label** cover. CAD rev 5: **84 × 117 × 31.4 mm** closed, ~350 g. Magnets and the lid sensor sit in a 6.3 mm strip above the screen; the bezel uses front hooks + 2 screws (no side snaps); flat rear foot 28 mm behind the axis. Battery **LP604050** (~1500 mAh, 30 g); ballast two 12 × 9 × 62 mm steel bars + a 70 × 40 × 3 mm steel under-plate. Sleep-on-close uses a **hall-effect switch on GPIO18** (active low) over a base magnet, **not the IMU**. Full detail in `docs/enclosure-spec.md` and `enclosure/README.md`.
 - **Stack:** PlatformIO + Arduino framework + LVGL 9, with LovyanGFX as the display driver feeding LVGL.
-- **Defaults (proposed, owner hasn't objected):** focus 25, short break 5, long break 15 after every 4th plate; daily goal 8; day ends at 4 AM; streak = at least 1 finished plate per day; soft chime; breaks start on their own, focus always waits for a tap on Ready. Time zone not yet given: make it a setting.
+- **Defaults (proposed, owner hasn't objected, used by the firmware):** focus 25, short break 5, long break 15 after every 4th plate; daily goal 8; day ends at 4 AM; streak = at least 1 finished plate per day; soft chime; breaks start on their own, focus always waits for a tap on Ready. Time zone is a setting (sent by the phone during Wi-Fi setup, or chosen on the Device page). Week starts Sunday, 12-hour clock.
 
 ## Architecture
 
@@ -34,7 +34,9 @@ Three layers: the app knows only about pomodoros/plates, services turn chip sign
 | `firmware/src/ui/` | LVGL screens per `docs/ui-spec.md` (Ready is home). |
 | `firmware/src/ui/assets/` | Generated plates, fonts and sounds. Never edit by hand: change `assets/ui/` and run `tools/ui-assets/` (see `docs/ui/assets.md`). |
 | `docs/ui/` | Build reference for the screens: `screens.md` (exact layout of all 20 screens), `build-notes.md` (LVGL recipes, motion, sound, changes from the canvas), mockup sources and renders. |
-| `firmware/src/services/` | Display/LVGL glue, touch, clock (SNTP + PCF85063), storage (NVS), sound (I2S), lid sensor. |
+| `firmware/src/services/` | Clock (SNTP + PCF85063, RTC holds UTC, POSIX TZ), storage (NVS), sound (I2S), lid sensor, Wi-Fi setup portal. |
+| `firmware/src/app/` | Glue: routes timer events to screens, sound and storage. |
+| `firmware/sim/` | CMake PC simulator: runs the real `app/`, `ui/`, `core/` against LVGL and writes screenshots (see its README). |
 | `firmware/test/` | Native unit tests. |
 | `enclosure/cad/` | Parametric CadQuery source; `step/`, `stl/`, `renders/` are generated exports. |
 
@@ -59,10 +61,14 @@ Note: in Claude Code cloud sessions the PlatformIO registry (api.registry.platfo
 ## Milestones
 
 1. Skeleton: folder structure, PlatformIO project, README with parts and flashing steps, CI. (done)
-2. Timer core with native unit tests (cycle, plates, day summaries, streak, species unlocks, 4 AM boundary).
-3. Herbarium screens in LVGL (Ready, Focus, Paused, breaks), chime.
-4. Bring-up on real hardware: screen, touch V1/V2, RTC, speaker, lid sensor; verify pins and landscape rotation.
-5. Wrap-ups, species collection, settings, NVS, Wi-Fi time sync. This is v1.
-6. Enclosure CAD (CadQuery source, STEP, STL per part), test print of the hinge, final print.
+2. Timer core with native unit tests (cycle, plates, day summaries, streak, species unlocks, 4 AM boundary). (done, PR 1)
+3. Herbarium screens in LVGL (Ready, Focus, Paused, breaks), chime. (done, PRs 1 and 2)
+4. Bring-up on real hardware: screen, touch V1/V2, RTC, speaker, lid sensor; verify pins and landscape rotation. (waiting for the board; V2 touch read path in PR 4)
+5. Wrap-ups, species collection, settings, NVS, Wi-Fi time sync, set time by hand. This is v1. (done, PR 1; hardware checks pending)
+6. Enclosure CAD (CadQuery source, STEP, STL per part), test print of the hinge, final print. (CAD rev 5 done on estimated board values, PRs 3, 5, 6, 7; re-run with measurements, then print)
 
-Milestones 1 to 3 and the CAD can proceed before the board is in hand; 4 needs it.
+## Working rules
+
+- Work runs in role threads: UI - Designer, UI - Reviewer, Firmware - Coder, Firmware - Reviewer, Enclosure - CAD Designer, Enclosure - Reviewer.
+- **Only the reviewer thread of each area merges PRs** (firmware, UI, enclosure), once all review points in its area are cleared and CI passes. Builders never merge their own PRs. Mark drafts ready first and respect dependency order (UI assets before the firmware that uses them).
+- Docs-only changes may be pushed straight to `main` (CI skips them). Keep `docs/`, the READMEs and this file in step with what is merged.
