@@ -34,7 +34,7 @@ SHELL_T = 0.9       # effective solid skin (walls + top/bottom layers), mm
 PRINT_ORIENT = {
     "P1_base_shell": "z",        # seam face down
     "P2_back_cover": "z",        # outer face down on a textured plate
-    "P3_lid_frame": "z",         # seam face down
+    "P3_lid_frame": "z",         # COVER side down (flipped): bezel-screw bosses then grow from the bed
     "P4_front_cover": "z",       # underside down, art up
     "P5_lower_spine": "x",       # standing on its end
     "P6_plate_bezel": "z",       # visible face down
@@ -97,6 +97,7 @@ def run_checks(p: fb.Params, parts: dict, R: Report):
     base = ["P1_base_shell", "P2_back_cover", "P5_lower_spine", "P7_contents_inlay"]
     lid = list(fb.LID_PARTS)
     dummies_base = {"ballast": fb.ballast_dummy(p), "under_plate": fb.under_plate_dummy(p),
+                    "speaker_shim": fb.speaker_shim_dummy(p),
                     "battery": fb.battery_dummy(p), "speaker": fb.speaker_dummy(p)}
     dummies_lid = {"board": fb.board_dummy(p)}
 
@@ -167,6 +168,11 @@ def run_checks(p: fb.Params, parts: dict, R: Report):
     plate = STEEL_DENSITY * ux * uy * uz
     c = dummies_base["under_plate"].val().Center()
     items.append((plate, c.y, c.z, "under_plate"))
+    sw_, sh_, _ = p.speaker
+    shim = STEEL_DENSITY * sw_ * sh_ * p.speaker_shim
+    c = dummies_base["speaker_shim"].val().Center()
+    items.append((shim, c.y, c.z, "speaker_shim"))
+    plate += shim
     c = dummies_base["battery"].val().Center()
     items.append((BATTERY_G, c.y, c.z, "battery"))
     c = dummies_base["speaker"].val().Center()
@@ -278,6 +284,7 @@ def export(p: fb.Params, parts: dict, R: Report):
         asm.add(fb.ballast_dummy(p), name="ballast_ref", color=cq.Color(0.5, 0.5, 0.5))
         asm.add(fb.battery_dummy(p), name="battery_ref", color=cq.Color(0.6, 0.6, 0.65))
         asm.add(fb.under_plate_dummy(p), name="under_plate_ref", color=cq.Color(0.5, 0.5, 0.5))
+        asm.add(fb.speaker_shim_dummy(p), name="speaker_shim_ref", color=cq.Color(0.5, 0.5, 0.5))
         asm.export(str(step / f"flora_of_focus_{name}.step"))
     R(f"exported {len(parts)} part STLs, 4 cover layer STLs and closed/open assembly STEPs")
 

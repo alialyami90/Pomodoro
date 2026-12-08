@@ -6,7 +6,7 @@
 
 We build a pocket-sized touchscreen Pomodoro timer on the Waveshare ESP32-S3-Touch-LCD-2.8, a single board with screen, touch, battery charging, clock chip, motion sensor and speaker. It boots in about a second, runs on a small battery, and keeps your history in its own flash.
 
-All five decisions are made, and Ali approved building on 2026-12-07. The repo is github.com/alialyami90/Pomodoro. As of 2026-12-08, the firmware for milestones 2, 3 and 5 is on `main` (tested in a PC simulator), the enclosure CAD is at revision 5, and the board (V2) has not arrived yet. A [clickable prototype](https://claude.ai/artifact/FicAh4p8SZPzV8A3tE3rWR) of every screen runs in the browser.
+All five decisions are made, and Ali approved building on 2026-12-07. The repo is github.com/alialyami90/Pomodoro. As of 2026-12-08, the firmware for milestones 2, 3 and 5 is on `main` (tested in a PC simulator), the enclosure CAD is at revision 6, and the board (V2) has not arrived yet. A [clickable prototype](https://claude.ai/artifact/FicAh4p8SZPzV8A3tE3rWR) of every screen runs in the browser.
 
 | # | Decision | Recommendation | Status |
 | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ What the board gives us: a 2.8" 240x320 color screen with capacitive touch, ESP3
 | USB-C data cable | Flashing and charging | 5 |
 | 3D-printed Flora of Focus book | The case; CAD in `enclosure/` | 0-10 |
 
-The enclosure adds a hall-effect switch on GPIO18 with small magnets for sleep-on-close, about 170 g of steel ballast (two bars and an under-plate), a USB-C FPC extension, and the printed book itself. The full hardware list is in [enclosure/README.md](../enclosure/README.md#hardware).
+The enclosure adds a hall-effect switch on GPIO18 with small magnets for sleep-on-close, about 230 g of steel ballast (one bar and two plates), a USB-C FPC extension, and the printed book itself. The full hardware list is in [enclosure/README.md](../enclosure/README.md#hardware).
 
 Prices are approximate from memory; the Waveshare page did not list one when checked. Two versions of the board exist with different touch chips (CST328 on V1, CST3530 on V2, printed on the back). The firmware supports both. Ali's board is V2 (CST3530), supported since PR 4.
 
@@ -64,6 +64,7 @@ v1 is a complete, fun timer that works with no Wi-Fi at all. Everything in "Late
 | Clock from the onboard RTC, set by Wi-Fi time (NTP) or by hand | Yes | |
 | Screen dims while a session runs; tap to wake | Yes | |
 | Flip to start (v1 is touch only) | | Maybe (motion sensor) |
+| Power off by holding the board's PWR key 2 s (saves settings, cuts the battery) | Yes | |
 | Battery level icon | | Yes |
 | Wi-Fi setup from a phone (the device hosts a setup page) | Yes | |
 | Task labels ("Writing", "Study") per pomodoro | | Yes |
@@ -107,7 +108,7 @@ History is stored in the ESP32's built-in flash (NVS), so it survives power loss
 - **Per day:** date and completed pomodoros. We keep a tiny record per plate plus 366 daily summaries, which cover the day, week, month and year wrap-ups and the streak.
 - **Settings:** durations, daily goal, chime, brightness, time zone, clock format. Wi-Fi credentials are kept by the ESP32's Wi-Fi stack.
 - **Live session:** not saved. A reboot mid-session returns to Ready (resume after reboot is a later idea).
-- **Format:** sectioned NVS blobs in a 128 KB NVS partition (`firmware/partitions.csv`). A blob that can't be read is backed up, never overwritten. Plates aren't recorded while the clock is unset.
+- **Format:** sectioned NVS blobs in a 128 KB NVS partition (`firmware/partitions.csv`), format version 2 with room for 32 species (version 1 migrates on load). Plates are kept for the two newest months that hold plates; a clock change never prunes them. A blob that can't be read is backed up, never overwritten. Plates aren't recorded while the clock is unset.
 - **Writes:** only at session end, day change and settings change, which keeps flash wear negligible.
 
 "Today" comes from the onboard PCF85063 clock chip, which holds UTC; local time comes from a POSIX time-zone rule saved in settings. On first boot a welcome screen offers Wi-Fi setup: the device opens a "herbarium-setup" access point, the phone's browser sends the Wi-Fi details and its time zone, and NTP sets the clock (then once a day, radio off otherwise). Without Wi-Fi, "set time by hand" opens a Set the time page. Until the clock is set, Ready shows CLOCK NOT SET. The day ends at 4 AM local.
@@ -155,9 +156,9 @@ A typical moment: you tap Start, the touch chip reports it, the Touch service se
 
 The enclosure is decided: the **"Flora of Focus" book** ([spec](enclosure-spec.md), [mockup](https://claude.ai/artifact/LSFN2wNZi9xUwXH8qeS9bi)). Closed, it looks like a cloth-bound album with riso cover art. It opens like a laptop, with a hinge stop at about 105 degrees, and the landscape screen sits inside the cover. The speaker is behind a contents page.
 
-Closed, it measures 84 × 117 × 31.4 mm and weighs about 350 g. The cover is the "Library label" design Ali chose on 2026-12-08: blue cloth with a cream label, a small orange ginkgo and *Flora of Focus, Vol. I*. The lid hugs the board, with the magnets and lid sensor in a strip above the screen and the bezel held by front hooks and two screws.
+Closed, it measures 84 × 108 × 30 mm and weighs about 400 g. The cover is the "Library label" design Ali chose on 2026-12-08: blue cloth with a cream label, a small orange ginkgo and *Flora of Focus, Vol. I*. The lid hugs the board, with hidden closing magnets and the lid sensor in a strip above the screen and the bezel held by front hooks and two screws.
 
-Closing the book puts the device to sleep: a hall sensor on GPIO18 in the lid sees a magnet in the base. The motion sensor can't tell closed from standing upright on a shelf, so it isn't used for this. Two steel bars and a steel under-plate in the base (about 170 g) and a long flat rear foot keep the open book from tipping. All board dimensions in the CAD are estimates until the real board arrives. Full details are in the [enclosure spec](enclosure-spec.md).
+Closing the book puts the device to sleep: a hall sensor on GPIO18 in the lid sees a magnet in the base. The motion sensor can't tell closed from standing upright on a shelf, so it isn't used for this. A 25 × 10 × 76 mm steel bar and two steel plates in the base (about 230 g) and a short rear heel keep the open book from tipping (it tips at 2.05 N at the lid's top edge against a 2 N target). All board dimensions in the CAD are estimates until the real board arrives. Full details are in the [enclosure spec](enclosure-spec.md).
 
 ### CAD deliverables
 
@@ -177,7 +178,7 @@ Each milestone ends with something you can flash and try. Milestones 1 to 3 and 
 3. **Herbarium screens:** Ready, Focus, Paused, Pressed and breaks, chime. **Done** (PR 1, assets in PR 2).
 4. **Bring-up on hardware:** screen rotation and colours, touch (V2 read path in PR 4), clock chip, speaker volume, lid sensor polarity. **Waiting for the board.**
 5. **History and settings:** wrap-ups, species collection, settings, NVS storage, Wi-Fi setup and time sync, set time by hand. This is v1. **Done** (PR 1), apart from checks on hardware.
-6. **Enclosure:** CadQuery source, STEP, STL per part (revisions 1 to 5, PRs 3, 5, 6, 7). **CAD done on estimated board values**; measure the board, re-run, print the hinge test, then the final print.
+6. **Enclosure:** CadQuery source, STEP, STL per part (revisions 1 to 6, PRs 3, 5, 6, 7, 11). **CAD done on estimated board values**; measure the board, re-run, print the hinge test, then the final print.
 
 ## How the work is run
 
