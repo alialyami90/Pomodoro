@@ -299,10 +299,11 @@ Tap a plant on the Today page. Ground: **paper**. Source: `docs/ui/mockups/HerbE
 | ‹ today | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
 | SESSION 4 OF 6 | 90.4 | 15.5 | 217.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
 | (plate frame) | 16 | 52.5 | 124 | 161 |  |  |  |  |
+| (paw print) | 128 | 137 | 20 | 20 |  |  |  | rotated 18° |
 | NO. 4 / 11:35 / 8 DEC | 94 | 159 | 58 | 58 | mono_sb_10 | orange | paper, 2px solid orange | radius 50%; rotated -14° |
 | Patience fern | 154 | 49 | 154 | 23.1 | fr_sbi_22 | blue |  |  |
 | Filix patientia | 154 | 76.1 | 154 | 19.8 | fr_i_18 | blue |  |  |
-| 11:10 – 11:35 / 25 MIN FOCUS / 12TH FERN SO FAR | 154 | 101.9 | 154 | 53 | mono_r_10 | blue | 1px solid blue |  |
+| 11:10 – 11:35 / 25 MIN FOCUS / 12TH FERN SO FAR / PAW PRINT | 154 | 101.9 | 154 | 69 | mono_r_10 | blue | 1px solid blue |  |
 | ‹ prev | 154 | 185 | 73.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
 | next › | 233.2 | 185 | 73.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
 
@@ -537,40 +538,40 @@ History page 4 of 4. Ground: **orange**. Source: `docs/ui/mockups/HerbWraps.dc.h
 | MOST FOUND / / LONGEST STREAK 31 DAYS | 12 | 171 | 150 | 56.6 | mono_sb_10 | overprint | 1px solid overprint |  |
 | Patience fern | 12 | 190 | 106.1 | 23 | fr_i_18 | overprint |  |  |
 | January | 174 | 58.3 | 42 | 13 | mono_r_10 | overprint |  |  |
-| (box) | 220 | 64.3 | 72 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| (box) | 220 | 64.3 | 72 | 1 |  |  | bottom 1px dotted overprint | moved 0, -3 |
 | 72 | 296 | 58.3 | 12 | 13 | mono_r_10 | overprint |  |  |
 | February | 174 | 71.3 | 48 | 13 | mono_r_10 | overprint |  |  |
-| (box) | 226 | 77.3 | 66 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| (box) | 226 | 77.3 | 66 | 1 |  |  | bottom 1px dotted overprint | moved 0, -3 |
 | 88 | 296 | 71.3 | 12 | 13 | mono_r_10 | overprint |  |  |
 | March | 174 | 84.3 | 30 | 13 | mono_r_10 | overprint |  |  |
-| (box) | 208 | 90.3 | 78 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| (box) | 208 | 90.3 | 78 | 1 |  |  | bottom 1px dotted overprint | moved 0, -3 |
 | 101 | 290 | 84.3 | 18 | 13 | mono_r_10 | overprint |  |  |
 | April | 174 | 97.3 | 30 | 13 | mono_r_10 | overprint |  |  |
-| (box) | 208 | 103.3 | 84 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| (box) | 208 | 103.3 | 84 | 1 |  |  | bottom 1px dotted overprint | moved 0, -3 |
 | 95 | 296 | 97.3 | 12 | 13 | mono_r_10 | overprint |  |  |
 | May | 174 | 110.3 | 18 | 13 | mono_r_10 | overprint |  |  |
-| (box) | 196 | 116.3 | 90 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| (box) | 196 | 116.3 | 90 | 1 |  |  | bottom 1px dotted overprint | moved 0, -3 |
 | 110 | 290 | 110.3 | 18 | 13 | mono_r_10 | overprint |  |  |
 | June | 174 | 123.3 | 24 | 13 | mono_r_10 | overprint |  |  |
-| (box) | 202 | 129.3 | 90 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| (box) | 202 | 129.3 | 90 | 1 |  |  | bottom 1px dotted overprint | moved 0, -3 |
 | 84 | 296 | 123.3 | 12 | 13 | mono_r_10 | overprint |  |  |
 | July | 174 | 136.3 | 24 | 13 | mono_r_10 | overprint |  |  |
-| (box) | 202 | 142.3 | 90 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| (box) | 202 | 142.3 | 90 | 1 |  |  | bottom 1px dotted overprint | moved 0, -3 |
 | 79 | 296 | 136.3 | 12 | 13 | mono_r_10 | overprint |  |  |
 | August | 174 | 149.3 | 36 | 13 | mono_r_10 | overprint |  |  |
-| (box) | 214 | 155.3 | 72 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| (box) | 214 | 155.3 | 72 | 1 |  |  | bottom 1px dotted overprint | moved 0, -3 |
 | 102 | 290 | 149.3 | 18 | 13 | mono_r_10 | overprint |  |  |
 | September | 174 | 162.3 | 54 | 13 | mono_r_10 | overprint |  |  |
-| (box) | 232 | 168.3 | 54 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| (box) | 232 | 168.3 | 54 | 1 |  |  | bottom 1px dotted overprint | moved 0, -3 |
 | 131 | 290 | 162.3 | 18 | 13 | mono_r_10 | overprint |  |  |
 | October | 174 | 175.3 | 42 | 13 | mono_sb_10 | overprint |  |  |
-| (box) | 220 | 181.3 | 66 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| (box) | 220 | 181.3 | 66 | 1 |  |  | bottom 1px dotted overprint | moved 0, -3 |
 | 148 | 290 | 175.3 | 18 | 13 | mono_sb_10 | overprint |  |  |
 | November | 174 | 188.3 | 48 | 13 | mono_r_10 | overprint |  |  |
-| (box) | 226 | 194.3 | 60 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| (box) | 226 | 194.3 | 60 | 1 |  |  | bottom 1px dotted overprint | moved 0, -3 |
 | 142 | 290 | 188.3 | 18 | 13 | mono_r_10 | overprint |  |  |
 | December | 174 | 201.3 | 48 | 13 | mono_r_10 | overprint |  |  |
-| (box) | 226 | 207.3 | 60 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| (box) | 226 | 207.3 | 60 | 1 |  |  | bottom 1px dotted overprint | moved 0, -3 |
 | 120 | 290 | 201.3 | 18 | 13 | mono_r_10 | overprint |  |  |
 | (box) | 142.5 | 230 | 5 | 5 |  |  | 1px solid overprint | radius 50% |
 | (box) | 152.5 | 230 | 5 | 5 |  |  | 1px solid overprint | radius 50% |
@@ -592,6 +593,7 @@ Plants page 1 of 6, from "plants" on Ready (common tier). Ground: **paper**. Sou
 | › | 276 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
 | COMMON · ANY SESSION | 12 | 43 | 296 | 13 | mono_sb_10 | blue |  | letter space 0.2px |
 | (box) | 12 | 60 | 96 | 80 |  |  | 1px solid blue |  |
+| (misprint mark) | 95 | 61 | 12 | 12 |  |  | 12px solid orange |  |
 | (plate frame) | 42 | 65 | 36 | 47 |  |  |  |  |
 | FOCUS FLOWER | 24 | 112 | 72 | 12 | mono_sb_10 | blue |  |  |
 | ×41 | 51 | 124 | 18 | 12 | mono_r_10 | blue |  |  |

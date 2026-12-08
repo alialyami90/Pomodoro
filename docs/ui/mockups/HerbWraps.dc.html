@@ -121,7 +121,8 @@ a{color:#2F52A0}a:hover{color:#FF6A2B}
 <div style="font-size: 10px; letter-spacing: .02em; font-weight: 600; margin-top: 4px">COMMON · ANY SESSION</div>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 4px">
 <sc-for list="{{common}}" as="p" hint-placeholder-count="6">
-<div style="height: 80px; border: 1px {{p.style}} #2F52A0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 4px 3px; box-sizing: border-box; text-align: center">
+<div style="position: relative; height: 80px; border: 1px {{p.style}} #2F52A0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 4px 3px; box-sizing: border-box; text-align: center">
+<sc-if value="{{p.mis}}" hint-placeholder-val="{{ false }}"><span data-name="misprint mark" style="position: absolute; top: 0; right: 0; width: 0; height: 0; border-top: 12px solid #FF6A2B; border-left: 12px solid transparent"></span></sc-if>
 <sc-if value="{{p.found}}" hint-placeholder-val="{{ true }}"><svg width="36" height="47" viewBox="0 0 100 130" aria-hidden="true"><g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{p.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g><g fill="none" stroke="#2F52A0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{p.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g></svg></sc-if>
 <sc-if value="{{p.locked}}" hint-placeholder-val="{{ false }}"><span style="font-family: Fraunces, serif; font-size: 30px; line-height: 1.2">?</span></sc-if>
 <sc-if value="{{p.bar}}" hint-placeholder-val="{{ false }}"><span style="display: flex; width: 60px; height: 4px; border: 1px solid #2F52A0; margin-bottom: 3px"><span style="width: {{p.pct}}%; background: #2F52A0"></span></span></sc-if>
@@ -141,7 +142,8 @@ a{color:#2F52A0}a:hover{color:#FF6A2B}
 <div style="font-size: 10px; letter-spacing: .02em; font-weight: 600; margin-top: 4px">MILESTONES · TOTAL SESSIONS</div>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 4px">
 <sc-for list="{{miles}}" as="p" hint-placeholder-count="6">
-<div style="height: 80px; border: 1px {{p.style}} #2F52A0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 4px 3px; box-sizing: border-box; text-align: center">
+<div style="position: relative; height: 80px; border: 1px {{p.style}} #2F52A0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 4px 3px; box-sizing: border-box; text-align: center">
+<sc-if value="{{p.mis}}" hint-placeholder-val="{{ false }}"><span data-name="misprint mark" style="position: absolute; top: 0; right: 0; width: 0; height: 0; border-top: 12px solid #FF6A2B; border-left: 12px solid transparent"></span></sc-if>
 <sc-if value="{{p.found}}" hint-placeholder-val="{{ true }}"><svg width="36" height="47" viewBox="0 0 100 130" aria-hidden="true"><g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{p.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g><g fill="none" stroke="#2F52A0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{p.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g></svg></sc-if>
 <sc-if value="{{p.locked}}" hint-placeholder-val="{{ false }}"><span style="font-family: Fraunces, serif; font-size: 30px; line-height: 1.2">?</span></sc-if>
 <sc-if value="{{p.bar}}" hint-placeholder-val="{{ false }}"><span style="display: flex; width: 60px; height: 4px; border: 1px solid #2F52A0; margin-bottom: 3px"><span style="width: {{p.pct}}%; background: #2F52A0"></span></span></sc-if>
@@ -207,9 +209,9 @@ let dn = 0;
 const month = lv.concat([-1,-1,-1,-1,-1,-1]).slice(0, 35).map((l) => { if (l < 0) return { d: '', s: 0, x: -99, y: 0, x2: -99, y2: 0 }; dn++; const s = l === 0 ? 0 : 6 + l * 3; const x = 19 - s / 2, y = 17 - s / 2; return { d: String(dn), s, x, y, x2: x + 2, y2: y - 1.5 }; });
 const yr = [72, 88, 101, 95, 110, 84, 79, 102, 131, 148, 142, 120];
 const yl = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const got = (id, name, n) => ({ ...plate(id, 1), found: true, locked: false, bar: false, pct: 0, style: 'solid', name, note: '×' + n });
-const lock = (hint, note, pct) => ({ found: false, locked: true, bar: pct > 0, pct, style: 'dashed', name: hint, note, done: [], fill: [] });
-const common = [got('focalis', 'FOCUS FLOWER', 41), got('fern', 'PATIENCE FERN', 37), got('monstera', 'STUDY LEAF', 22), got('daisy', 'BREAK DAISY', 19), lock('ANY SESSION', '', 0), lock('ANY SESSION', '', 0)];
+const got = (id, name, n, mis) => ({ ...plate(id, 1), mis: !!mis, found: true, locked: false, bar: false, pct: 0, style: 'solid', name, note: '×' + n });
+const lock = (hint, note, pct) => ({ mis: false, found: false, locked: true, bar: pct > 0, pct, style: 'dashed', name: hint, note, done: [], fill: [] });
+const common = [got('focalis', 'FOCUS FLOWER', 41, true), got('fern', 'PATIENCE FERN', 37), got('monstera', 'STUDY LEAF', 22), got('daisy', 'BREAK DAISY', 19), lock('ANY SESSION', '', 0), lock('ANY SESSION', '', 0)];
 const miles = [got('fiddle', 'FIDDLEHEAD', 3), got('ginkgo', 'MEMORY GINKGO', 1), lock('100 SESSIONS', '63/100', 63), lock('250 SESSIONS', '', 0), lock('500 SESSIONS', '', 0), lock('1000 SESSIONS', '', 0)];
 return { day, week, month, index: yr.map((v, i) => ({ l: yl[i], v, w: i === 9 ? 600 : 400 })), common, miles };
 }
