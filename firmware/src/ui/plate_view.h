@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "lvgl.h"
+#include "assets/herb_species.h"
 
 namespace ui {
 
@@ -26,6 +27,7 @@ class PlateView {
   // Paused: whole drawing at 45%.
   void setFaded(bool faded);
   lv_obj_t* frame() const { return frame_; }
+  int lineCount() const { return lineCount_; }
   // Pressed plate only: grow both mask images from `from` to 256 (100%)
   // around the plate's centre. Each image is scaled as it is drawn, so no
   // layer the size of the plate is needed (review F31).
@@ -41,7 +43,8 @@ class PlateView {
   lv_obj_t* line_ = nullptr;
   uint8_t species_ = 0;
   uint32_t drawnLen10_ = 0;
-  static constexpr int kMaxLines = 32;
+  // One line per sub-path; the asset generator reports the largest plate (F32).
+  static constexpr int kMaxLines = HERB_MAX_SUBPATHS;
   lv_obj_t* lines_[kMaxLines] = {};
   lv_point_precise_t* points_[kMaxLines] = {};
   uint8_t lineStroke_[kMaxLines] = {};

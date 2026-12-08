@@ -192,13 +192,30 @@ void pollPowerKey() {
 
 }  // namespace
 
+// The boot log names why the chip last reset (bring-up: watchdog, brownout).
+static const char* resetReasonName(esp_reset_reason_t r) {
+  switch (r) {
+    case ESP_RST_POWERON: return "power on";
+    case ESP_RST_EXT: return "external pin";
+    case ESP_RST_SW: return "software restart";
+    case ESP_RST_PANIC: return "crash (panic)";
+    case ESP_RST_INT_WDT: return "interrupt watchdog";
+    case ESP_RST_TASK_WDT: return "task watchdog";
+    case ESP_RST_WDT: return "other watchdog";
+    case ESP_RST_DEEPSLEEP: return "wake from deep sleep";
+    case ESP_RST_BROWNOUT: return "brownout";
+    case ESP_RST_SDIO: return "SDIO";
+    default: return "unknown";
+  }
+}
+
 void setup() {
   board::powerBegin();  // first: on battery the board turns off without it (review F1)
   setCpuFrequencyMhz(80);  // review F2: SPI, I2S and Wi-Fi all run at 80 MHz
   Serial.begin(115200);
   delay(100);
-  Serial.printf("Flora of Focus booting on %s, battery %d mV, reset reason %d\n", board::kName,
-                board::batteryMillivolts(), static_cast<int>(esp_reset_reason()));
+  Serial.printf("Flora of Focus booting on %s, battery %d mV, reset reason: %s\n", board::kName,
+                board::batteryMillivolts(), resetReasonName(esp_reset_reason()));
   enableLoopWDT();  // a hang reboots instead of freezing in the closed book (review F14)
 
   if (!board::displayBegin()) Serial.println("display: init failed");

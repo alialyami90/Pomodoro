@@ -10,6 +10,8 @@
 
 #include "app/app.h"
 #include "lvgl.h"
+#include "ui/assets/herb_species.h"
+#include "ui/plate_view.h"
 #include "ui/screens.h"
 
 namespace {
@@ -420,6 +422,25 @@ int main(int argc, char** argv) {
   app.onLid(false);
   advance(15000, app);
   check(app.timer().isBreak(), "F10: after the lid opens the break starts 10 s later");
+
+  // F32: every plant draws to the end during focus: one line per sub-path.
+  {
+    lv_obj_t* scr = lv_obj_create(nullptr);
+    for (uint8_t sp = 0; sp < HERB_SPECIES_COUNT; ++sp) {
+      int subpaths = 0;
+      for (uint8_t k = 0; k < herb_species[sp].n_strokes; ++k) subpaths += herb_species[sp].strokes[k].n_sub;
+      ui::PlateView* pv = new ui::PlateView(scr, 0, 0);
+      pv->setSpecies(sp);
+      pv->setProgress(1000, false);
+      char what[96];
+      snprintf(what, sizeof(what), "F32: %s draws all %d sub-paths at 100%% (got %d)", herb_species[sp].id, subpaths,
+               pv->lineCount());
+      check(pv->lineCount() == subpaths, what);
+      delete pv;
+      lv_obj_clean(scr);
+    }
+    lv_obj_delete(scr);
+  }
 
   // F31: no screen may need most of the LVGL heap. A layer the size of the
   // plate (about 80 KB) once took 91% of it; keep the peak under 70%.
