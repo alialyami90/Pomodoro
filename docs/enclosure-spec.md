@@ -6,7 +6,7 @@
 
 The Pomodoro timer's case is a small cloth-bound field album, **Flora of Focus, Vol. I**. Closed, it is a book with a library-label cover in two risograph inks. Opened like a laptop, it shows the landscape touchscreen inside the front cover and a contents page below. Ali chose this on 8 Dec 2026, after several rounds of exploring.
 
-- **Size:** 84 × 117 × 31.4 mm closed, including the feet and the cover relief; about 350 g. It is bound along its top edge, so the screen is landscape when the book is open on a desk.
+- **Size:** 84 × 108 × 30.0 mm closed, including the feet and the cover relief; about 400 g. It is bound along its top edge, so the screen is landscape when the book is open on a desk.
 - **Screen:** Waveshare ESP32-S3-Touch-LCD-2.8, V2 (CST3530 touch), used landscape (320 × 240), set in the lid. The lid hugs the board: the frame at the sides is the board's own border (about 7 mm) plus a 1.5 mm ledge and a 1.6 mm wall.
 - **Stand:** the back cover lies flat on the desk, weighted with steel so taps can't tip it. The lid opens to a hard stop at 105°.
 - **Control:** touch only. Closing the book puts the timer to sleep, and opening it wakes it. A hall sensor in the lid, on **GPIO18**, sees a magnet in the base. The motion sensor (IMU) is not used for this.
@@ -48,19 +48,19 @@ The book has two halves joined by a hinge along the back long edge. Every size i
 | Parameter | Value | Notes |
 | --- | --- | --- |
 | Cover width (along spine) | 84 mm | Board 73.06 mm + 0.3 clearance + 1.5 mm ledge + 1.6 mm wall + 2 mm cover overhang each side |
-| Cover depth (front edge to hinge axis) | 89 mm | Closed depth 117 mm with the spine and its rear foot |
-| Half thickness | 14 mm each | Sized for an estimated 9 mm board stack; the halves resize if the stack changes |
-| Cover boards (P2, P4) | 2.6 mm | Overhang the page block by 2 mm, like a real hardback |
+| Cover depth (front edge to hinge axis) | 89 mm | Closed depth 108 mm with the spine and its rear heel |
+| Half thickness | 13.3 mm each | Sized for an estimated 9 mm board stack; the halves resize if the stack changes |
+| Cover boards (P2, P4) | 2.0 mm | Overhang the page block by 2 mm, like a real hardback |
 | Shell wall | 1.6 mm | Four perimeters at 0.4 mm nozzle |
-| Strip above the screen | 6.3 mm | Holds the closing magnets and the lid sensor |
+| Strip above the screen | 6.3 mm | Holds the closing magnets (blind pockets, hidden) and the lid sensor |
 | Screen window | 58.2 × 43.8 mm | Active area 57.6 × 43.2 mm + 0.3 mm each side; lip 1.2 mm deep |
 | Hinge | Two 3 × 26 mm steel pins in printed knuckles, hollow 7 mm middle for wires | An MX1.25 plug passes through the middle |
 | Hinge stop | 105° | Hard stop: the upper spine lands on the lower spine's sloped face |
-| Rear foot | Flat, reaches 28 mm behind the hinge axis | On a 0.5 mm silicone strip |
+| Rear foot | A 3 mm heel, 19 mm behind the hinge axis, blended into the spine's round | On a 0.5 mm silicone strip |
 | Front feet | 2 silicone bumpers, 7.9 × 2.2 mm | Under the front corners of P2 |
-| Ballast | Two 12 × 9 × 62 mm steel bars (≈ 105 g) + a 70 × 40 × 3 mm steel under-plate (≈ 66 g) | Bars across the front of the base; plate under the battery and speaker |
+| Ballast | One stock 25 × 10 mm bright steel bar cut to 76 mm (≈ 149 g) + a 76 × 40 × 3 mm under-plate (≈ 72 g) + a 20 × 30 × 2 mm piece under the speaker (≈ 9 g) | Bar across the front of the base (it backs the closing magnets); plates under the battery and speaker |
 
-**Staying upright.** The lid's centre of mass sits behind the hinge at the stop, so the steel in the front of the base and the long rear foot do the work. Target: a 2 N push at the top edge of the open lid doesn't lift the front of the book. Current result: it tips at 3.2 N on the screen centre, 2.4 N on the top row and 2.11 N at the lid's top edge (about 5 % margin). Weigh the real board and battery and re-run `build.py` before the final print.
+**Staying upright.** The lid's centre of mass sits behind the hinge at the stop, so the steel in the front of the base does the work (the rear foot is now only a short heel). Target: a 2 N push at the top edge of the open lid doesn't lift the front of the book. Current result: it tips at 3.1 N on the screen centre, 2.3 N on the top row and 2.05 N at the lid's top edge. Weigh the real board and battery and re-run `build.py` before the final print.
 
 ## Parts and hardware
 
@@ -68,12 +68,12 @@ Nine printed parts plus two pin caps and a two-piece hinge test. The colour spli
 
 | # | Part | Colour | Holds or does |
 | --- | --- | --- | --- |
-| P1 | Base shell | cream | Tray open underneath: magnet pockets, speaker grille, 3 side sound slots, P2 screw bosses |
-| P2 | Back cover board | blue | Underside of the book; screws to P1 from below; holds the ballast |
-| P3 | Lid frame | cream | Open frame around the board. Magnets and the lid sensor pocket in the strip above the screen; USB-C socket pocket in the strip below the board |
+| P1 | Base shell | cream | Tray open underneath: hidden pocket for the lid sensor's target disc, speaker grille, 3 side sound slots, slots for P2's front hooks, two rear P2 screw bosses |
+| P2 | Back cover board | blue | Underside of the book; front hooks into P1, two screws at the rear; holds the steel bar |
+| P3 | Lid frame | cream | Open frame around the board. Hidden magnet pockets and the lid sensor pocket in the strip above the screen; USB-C socket pocket in the strip below the board |
 | P4 | Front cover board | blue + cream + orange | Library-label cover in layered relief, glued to P3 and P8 on dowels |
 | P5 | Lower spine | blue | Base knuckles, sloped stop face, wire passage, flat rear foot |
-| P6 | Plate bezel | cream | Frames the screen and is the lid's service panel. No snaps: two hooks on its front edge slide under a lip in P3, then 2 × M2 screws on the hinge side |
+| P6 | Plate bezel | cream | Frames the screen and is the lid's service panel. No snaps: two hooks on its front edge slide under a lip in P3, then 2 × M2 screws on the hinge side, hidden under the caption label |
 | P7 | Contents plate | cream | Glued on top of P1 (or a printed card); its dotted leaders sit over the speaker holes |
 | P8 | Upper spine | blue | The lid's rounded rear edge and its knuckles |
 | P9 | Pin caps × 2 | orange | Press into the pin holes to keep the pins in; pry off to service |
@@ -81,15 +81,15 @@ Nine printed parts plus two pin caps and a two-piece hinge test. The colour spli
 | Hardware | Qty | Notes |
 | --- | --- | --- |
 | Steel hinge pins, 3 × 26 mm | 2 | |
-| Neodymium discs, 4 × 2 mm | 5 | Two pairs for closing (lid strip and base), one in the base under the lid sensor |
-| Hall-effect switch, 3.3 V (or reed switch) | 1 | In P3's strip above the screen, wired to GPIO18 on the 12-pin header |
+| Neodymium discs, 4 × 3 mm and 4 × 1 mm | 2 + 3 | Two in the lid strip pull on two thin discs in the base (backed by the steel bar), about 1 N for the pair; one more thin disc in the base under the lid sensor |
+| Hall-effect switch, 3.3 V (or reed switch) | 1 | In P3's strip above the screen (front-left corner), wired to GPIO18 on the 12-pin header |
 | LiPo LP604050, 3.7 V, ≈ 1500 mAh, 6 × 40 × 50 mm, ≈ 30 g, MX1.25 plug | 1 | Check plug polarity against the board |
-| Steel flat bar 12 × 9 mm, cut to 62 mm | 2 | ≈ 105 g together |
-| Steel plate 70 × 40 × 3 mm | 1 | ≈ 66 g, under the battery and speaker; Kapton tape on top |
+| Steel flat bar 25 × 10 mm, cut to 76 mm | 1 | ≈ 149 g |
+| Steel plate 76 × 40 × 3 mm + 20 × 30 × 2 mm piece | 1 + 1 | ≈ 72 + 9 g, under the battery and speaker; Kapton tape on top |
 | USB-C FPC extension (female socket to 90° male plug, 5–10 cm) | 1 | Brings the port to the lid's side page edge |
-| M2 heat-set inserts + M2 screws | 12 | |
+| M2 heat-set inserts + M2 screws | 8 | |
 | Silicone bumpers 7.9 × 2.2 mm, 0.5 mm silicone strip | 2 + 1 | Front feet and rear foot |
-| Speaker 2030 (comes with the board), foam tape, 26–28 AWG wire, 6 mm orange ribbon, printed caption label | — | See the enclosure README |
+| Speaker 2030 (comes with the board), foam tape, 26–28 AWG wire, 10 mm orange ribbon (covers the wires in the gutter), printed caption label | — | See the enclosure README |
 
 ## Electronics integration
 
@@ -101,7 +101,7 @@ The board lives in the lid. The battery, speaker and steel live in the base, and
 - **Buttons:** BOOT, RESET and power get pinholes in the lid's page edge (positions estimated).
 - **Battery:** LP604050 on the steel under-plate, leads through the hinge to the board's MX1.25 header.
 - **Speaker:** the included 2030 speaker under P7's dotted leaders (1.5 mm sound holes), plus three side slots so the chime is heard with the book closed.
-- **Sleep on close:** hall sensor on GPIO18 (active low) over the fifth magnet, away from the closing magnets so they can't hold it on. It works in any position, including upright on a shelf or in a bag, which the motion sensor can't tell apart from open. It is also the wake source.
+- **Sleep on close:** hall sensor on GPIO18 (active low) over a thin disc in the base, more than 20 mm from the closing magnets so they can't hold it on. It works in any position, including upright on a shelf or in a bag, which the motion sensor can't tell apart from open. It is also the wake source.
 - **Timer while closed:** a running focus keeps counting with the screen off and wakes the board to chime. Closing on Ready or a break sleeps.
 
 ## Look and finish
