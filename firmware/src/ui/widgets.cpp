@@ -72,7 +72,10 @@ lv_obj_t* hitArea(lv_obj_t* parent, lv_obj_t* around) {
   lv_obj_t* h = lv_obj_create(parent);
   lv_obj_remove_style_all(h);
   lv_obj_set_size(h, w, 36);
-  lv_obj_set_pos(h, lv_obj_get_x(around) - 4, 0);
+  // Centred on the label, at least 36 px tall (header labels clamp to the top edge).
+  int y = lv_obj_get_y(around) + lv_obj_get_height(around) / 2 - 18;
+  if (y < 0) y = 0;
+  lv_obj_set_pos(h, lv_obj_get_x(around) - 4, y);
   return h;
 }
 
