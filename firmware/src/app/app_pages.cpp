@@ -137,9 +137,9 @@ void App::buildWrapup(ui::WrapupModel& m) const {
     m.streak = history_.currentStreak(d);
     core::Plate plates[64];
     const size_t n = history_.platesOn(d, deh, plates, 64);
-    uint16_t seen = 0;
+    uint32_t seen = 0;
     for (size_t i = 0; i < n; ++i) {
-      if (plates[i].finished) seen |= static_cast<uint16_t>(1u << plates[i].species);
+      if (plates[i].finished && plates[i].species < core::kSpeciesCap) seen |= 1u << plates[i].species;
       if (m.cellCount < 8) {
         ui::WrapupModel::Cell& cell = m.cells[m.cellCount++];
         cell.species = plates[i].species;
