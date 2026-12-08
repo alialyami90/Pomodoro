@@ -40,9 +40,9 @@ The flattening keeps segments at or under 1.5 units (about 2 px on the large pla
 | 10 | ivy | common | ANY SESSION | 11 | 499 |
 | 11 | morningglory | hours | EARLY | 8 | 453 |
 | 12 | sunflower | hours | NOON | 24 | 805 |
-| 13 | chamomile | hours | TEA TIME | 36 | 710 |
+| 13 | chamomile | hours | TEA TIME | 37 | 777 |
 | 14 | poppy | hours | WEEKENDS | 9 | 444 |
-| 15 | cherry | seasons | SPRING | 23 | 529 |
+| 15 | cherry | seasons | SPRING | 30 | 686 |
 | 16 | crocus | seasons | SPRING | 8 | 481 |
 | 17 | strawberry | seasons | SUMMER | 12 | 534 |
 | 18 | waterlily | seasons | SUMMER | 10 | 555 |
@@ -52,13 +52,13 @@ The flattening keeps segments at or under 1.5 units (about 2 px on the large pla
 | 22 | holly | seasons | WINTER | 10 | 527 |
 | 23 | fiddle | milestones | 10 SESSIONS | 7 | 312 |
 | 24 | bamboo | milestones | 250 SESSIONS | 11 | 582 |
-| 25 | bonsai | milestones | 500 SESSIONS | 9 | 556 |
-| 26 | yarrow | milestones | 1000 SESSIONS | 6 | 458 |
+| 25 | bonsai | milestones | 500 SESSIONS | 9 | 570 |
+| 26 | yarrow | milestones | 1000 SESSIONS | 13 | 751 |
 | 27 | sweetpea | feats | NO SKIPS | 12 | 404 |
 | 28 | resfern | feats | COMEBACK | 12 | 546 |
 | 29 | bluebell | feats | LONG FOCUS | 9 | 524 |
 | 30 | edelweiss | feats | GOAL DAY | 13 | 577 |
-| 31 | forgetmenot | feats | 30 DAYS | 11 | 621 |
+| 31 | forgetmenot | feats | 30 DAYS | 7 | 778 |
 
 ### Images (A8 masks)
 
@@ -86,7 +86,7 @@ lv_obj_set_style_image_recolor_opa(img, LV_OPA_COVER, 0);
 
 Also: `herb_img_ready_outline` (retired 2026-12-08: Ready now shows an empty sheet and a seed dot; was Ready's placeholder: the focus flower dotted, 90 x 117 frame; the real species stays a surprise), and `herb_img_leaf_line` / `herb_img_leaf_fill` (the Week folio leaf, 26 x 14).
 
-Total image data is about 845 KB of flash for the 32 plants, including the retired todo masks and Ready outline; the firmware PR that stops using them removes them. The app partition is 6 MB.
+Total image data is about 875 KB of flash for the 32 plants, including the retired todo masks and Ready outline; the firmware PR that stops using them removes them. The app partition is 6 MB.
 
 ## Fonts
 

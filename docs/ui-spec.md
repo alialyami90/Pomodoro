@@ -202,13 +202,13 @@ There are 32 plants in five tiers (Ali chose 32 on 2026-12-08). The plant is pic
 
 | Tier | Plants | How they are found |
 | --- | --- | --- |
-| Common (6) | focus flower, patience fern, study leaf, short-break daisy, *clover*, *desk ivy* | Any session. |
-| Hours and days (6) | *morning glory* (4 to 8 AM), morning tulip (4 to 11 AM), *noon sunflower* (11 AM to 2 PM), *tea-time chamomile* (3 to 5 PM), quiet lavender (6 PM to 4 AM), *weekend poppy* (Saturday or Sunday) | Only for sessions started in their window. |
+| Common (6) | focus flower, patience fern, study leaf, break daisy, *clover*, *desk ivy* | Any session. |
+| Hours and days (6) | *morning glory* (4 to 8 AM), morning tulip (4 to 11 AM), *noon sunflower* (11 AM to 2 PM), *chamomile* (3 to 5 PM), quiet lavender (6 PM to 4 AM), *weekend poppy* (Saturday or Sunday) | Only for sessions started in their window. |
 | Seasons (8) | spring: *cherry blossom*, *crocus*; summer: *strawberry*, *water lily*; autumn: *toadstool*, *maple*; winter: *snowdrop*, *holly* | Only in their season: Mar to May, Jun to Aug, Sep to Nov, Dec to Feb (northern-hemisphere months). Two Plants pages: spring and summer, autumn and winter. |
 | Milestones (6) | *fiddlehead* (10), memory ginkgo (30), cat-tail (100), *bamboo* (250), *bonsai* (500), *yarrow* (1000) | The first session after the total of finished sessions reaches the number. |
-| Feats (6) | catnip (a 7-day streak), *sweet pea* (four sessions in a row today with no break skipped), *resurrection fern* (the first session after 7 or more days without one), *bluebell* (a finished focus of 45 minutes or more), *edelweiss* (the first day the daily goal is met), *forget-me-not* (sessions on 30 different days in all) | The first session after the feat. |
+| Feats (6) | catnip (a 7-day streak), *sweet pea* (four sessions in a row today with no break skipped), *revival fern* (the first session after 7 or more days without one), *bluebell* (a finished focus of 45 minutes or more), *edelweiss* (the first day the daily goal is met), *forget-me-not* (sessions on 30 different days in all) | The first session after the feat. |
 
-New plants in *italics*. No feat punishes a missed day: the resurrection fern turns a week away into a find, and forget-me-not counts days in all, not in a row.
+New plants in *italics*. No feat punishes a missed day: the revival fern turns a week away into a find, and forget-me-not counts days in all, not in a row.
 
 **Picking rules.** At Start, in this order:
 
@@ -235,7 +235,7 @@ If two unfound window plants are open at once (morning glory and tulip at 7 AM),
 | focus flower | Pomodorus focalis | Common | yes |
 | patience fern | Filix patientia | Common | yes |
 | study leaf | Monstera studiosa | Common | yes |
-| short-break daisy | Bellis brevis | Common | yes |
+| break daisy | Bellis brevis | Common | yes |
 | morning tulip | Tulipa matutina | Hours: before 11 AM | yes |
 | quiet lavender | Lavandula quieta | Hours: after 6 PM | yes |
 | memory ginkgo | Ginkgo memoria | Milestone 30 | yes |
@@ -245,7 +245,7 @@ If two unfound window plants are open at once (morning glory and tulip at 7 AM),
 | desk ivy | Hedera lucerna | Common: any session | yes |
 | morning glory | Ipomoea aurora | Hours: early | yes |
 | noon sunflower | Helianthus meridies | Hours: noon | yes |
-| tea-time chamomile | Matricaria hora | Hours: tea time | yes |
+| chamomile | Matricaria hora | Hours: tea time | yes |
 | weekend poppy | Papaver otium | Hours: weekends | yes |
 | cherry blossom | Prunus vernalis | Season: spring | yes |
 | crocus | Crocus primus | Season: spring | yes |
@@ -260,12 +260,12 @@ If two unfound window plants are open at once (morning glory and tulip at 7 AM),
 | bonsai | Pinus parva | Milestone: 500 sessions | yes |
 | yarrow | Achillea mille | Milestone: 1000 sessions | yes |
 | sweet pea | Lathyrus dulcis | Feat: no skips | yes |
-| resurrection fern | Pleopeltis rediviva | Feat: comeback | yes |
+| revival fern | Pleopeltis rediviva | Feat: comeback | yes |
 | bluebell | Hyacinthoides longa | Feat: long focus | yes |
 | edelweiss | Leontopodium summa | Feat: goal day | yes |
 | forget-me-not | Myosotis memor | Feat: 30 days | yes |
 
-The Latin names are playful inventions, except Nepeta cataria, which is real catnip. A streak counts days with at least one finished session. New plants are appended to the plant list after catnip, so stored records keep their meaning.
+Common names are at most 14 letters, so they fit the 22 px title column on one line and the Plants cell in capitals. The Latin names are playful inventions, except Nepeta cataria, which is real catnip. A streak counts days with at least one finished session. New plants are appended to the plant list after catnip, so stored records keep their meaning.
 
 ## Motion and sound
 
