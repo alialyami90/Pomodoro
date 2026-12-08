@@ -2,6 +2,7 @@
 
 #include <Arduino.h>
 #include <driver/gpio.h>
+#include <driver/usb_serial_jtag.h>
 #include <esp_sleep.h>
 
 #include "board.h"
@@ -26,6 +27,37 @@ int batteryMillivolts() {
   for (int i = 0; i < kReads; ++i) sum += analogReadMilliVolts(kBatAdc);
   if (sum == 0) return -1;
   return static_cast<int>(sum / kReads) * kBatDividerNum;
+}
+
+bool powerUsbConnected() { return usb_serial_jtag_is_connected(); }
+
+bool powerLightSleep(uint32_t ms, bool lidClosedNow, bool touchWakes) {
+  const gpio_num_t lid = static_cast<gpio_num_t>(kLidHall);
+  const gpio_num_t tp = static_cast<gpio_num_t>(kTouchInt);
+  // Wake when the lid pin leaves its current level.
+  const bool closedLevelHigh = kLidClosedLevel;
+  const bool lidLevelNowHigh = lidClosedNow ? closedLevelHigh : !closedLevelHigh;
+  gpio_wakeup_enable(lid, lidLevelNowHigh ? GPIO_INTR_LOW_LEVEL : GPIO_INTR_HIGH_LEVEL);
+  if (touchWakes) gpio_wakeup_enable(tp, GPIO_INTR_LOW_LEVEL);
+  // The PWR key wakes too, so a long press to switch off is seen at once.
+  const gpio_num_t key = static_cast<gpio_num_t>(kBatKey);
+  gpio_wakeup_enable(key, kBatKeyPressedLevel ? GPIO_INTR_HIGH_LEVEL : GPIO_INTR_LOW_LEVEL);
+  esp_sleep_enable_gpio_wakeup();
+  esp_sleep_enable_timer_wakeup(static_cast<uint64_t>(ms) * 1000u);
+  esp_light_sleep_start();
+  const bool byPin = esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_GPIO;
+  gpio_wakeup_disable(lid);
+  gpio_wakeup_disable(key);
+  if (touchWakes) gpio_wakeup_disable(tp);
+  esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_GPIO);
+  esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_TIMER);
+  // gpio_wakeup_enable() switches the pin interrupt to level mode; put the
+  // touch edge interrupt back (attachInterrupt in board/touch).
+  if (touchWakes) {
+    gpio_set_intr_type(tp, GPIO_INTR_NEGEDGE);
+    gpio_intr_enable(tp);
+  }
+  return byPin;
 }
 
 void powerOff() {

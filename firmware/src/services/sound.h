@@ -12,5 +12,7 @@ bool soundBegin();
 // Queue a sound; ignored if chime is off. `lidClosed` raises the gain so the
 // bell is heard through the closed book.
 void soundPlay(app::Sound s, core::Chime chime, bool lidClosed);
+// True while a sound plays or I2S is still running (about 1 s after it).
+bool soundBusy();
 
 }  // namespace services

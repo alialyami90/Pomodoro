@@ -279,6 +279,19 @@ void App::update() {
 
 // ------------------------------------------------------------ screen power
 
+uint32_t App::msUntilDue() const {
+  const uint32_t now = p_.millis();
+  uint32_t due = UINT32_MAX;
+  const Mode m = timer_.mode();
+  if (m == Mode::Focus || timer_.isBreak()) due = timer_.remainingMs(now);
+  if (waitingNewSpecies_) {
+    const uint32_t gone = now - newSpeciesAtMs_;
+    const uint32_t left = gone >= kNewSpeciesWaitMs ? 0 : kNewSpeciesWaitMs - gone;
+    if (left < due) due = left;
+  }
+  return due;
+}
+
 void App::updateScreenPower() {
   if (lidClosed_) return;
   const uint32_t idle = p_.millis() - lastTouchMs_;

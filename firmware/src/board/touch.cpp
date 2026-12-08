@@ -113,6 +113,16 @@ bool point3530(int16_t& px, int16_t& py) {
   return got;
 }
 
+// INT gating (review F2, F12): the chip pulls INT low when it has a report.
+// While no finger is down, the bus is read only after an INT edge, plus a
+// slow fallback poll in case INT is quiet on this chip setup (UNVERIFIED).
+volatile bool intSeen = false;
+bool wasDown = false;
+uint32_t lastPollMs = 0;
+constexpr uint32_t kFallbackPollMs = 250;
+
+void IRAM_ATTR onTouchInt() { intSeen = true; }
+
 }  // namespace
 
 TouchChip touchBegin() {
@@ -137,6 +147,7 @@ TouchChip touchBegin() {
     chip = TouchChip::Cst328;
     writeReg16(kCst328Addr, 0xD109, nullptr, 0);
   }
+  attachInterrupt(digitalPinToInterrupt(kTouchInt), onTouchInt, FALLING);
   Serial.printf("touch: %s\n", chip == TouchChip::Cst328    ? "CST328 (V1)"
                                : chip == TouchChip::Cst3530 ? "CST3530 (V2)"
                                                             : "not found");
@@ -162,11 +173,18 @@ static bool point328(int16_t& px, int16_t& py) {
   return true;
 }
 
+void touchKick() { intSeen = true; }
+
 bool touchRead(int16_t& x, int16_t& y) {
   int16_t px = 0, py = 0;
   bool ok = false;
+  const uint32_t now = millis();
+  if (!wasDown && !intSeen && now - lastPollMs < kFallbackPollMs) return false;
+  intSeen = false;
+  lastPollMs = now;
   if (chip == TouchChip::Cst3530) ok = point3530(px, py);
   else if (chip == TouchChip::Cst328) ok = point328(px, py);
+  wasDown = ok;
   if (!ok) return false;
   // Panel space: portrait 240x320.
   // Landscape (rotation 1): screen x = panel y, screen y = 239 - panel x.

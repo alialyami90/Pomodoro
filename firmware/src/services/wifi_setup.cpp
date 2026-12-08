@@ -287,6 +287,8 @@ void wifiPoll() {
   }
 }
 
+bool wifiBusy() { return state != State::Off || scanPending; }
+
 const char* wifiName() { return ssid; }
 
 bool wifiTakeClockSynced() {

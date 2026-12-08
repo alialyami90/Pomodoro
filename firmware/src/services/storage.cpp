@@ -119,8 +119,12 @@ LoadReport Storage::load(core::Settings& s, core::WrapupMarks& m, History& h) {
     char key[12];
     monthKeyName(mk, key);
     if (!prefs.isKey(key)) return;
-    loadKey(key, Section::Plates, h, buf_, bufCap_, r, historyWritable_);
-    if (knownCount_ < kMaxKnownMonths) knownMonths_[knownCount_++] = mk;
+    const LoadStatus st = loadKey(key, Section::Plates, h, buf_, bufCap_, r, historyWritable_);
+    // Only a month that loaded, or whose bytes are safe in a backup, may be
+    // removed later; a failed read with no backup stays in flash untouched.
+    char bk[16];
+    snprintf(bk, sizeof(bk), "b_%s", key);
+    if ((st == LoadStatus::Ok || prefs.isKey(bk)) && knownCount_ < kMaxKnownMonths) knownMonths_[knownCount_++] = mk;
   };
   if (h.keptMonth(0) != History::kNoMonth) {
     tryMonth(h.keptMonth(0));
@@ -179,6 +183,9 @@ void Storage::clearPending() {
 
 // Remove month keys the history no longer keeps. Runs only after a plate is
 // saved, so it moves with the data, not with the clock (review F3).
+// If power is lost between the new month's write and this, the old month key
+// stays in flash as an orphan until Settings > reset. It is small (one month
+// of plates at most) and is never loaded, because meta names the kept months.
 void Storage::forgetMonths(const History& h) {
   int keep = 0;
   for (int i = 0; i < knownCount_; ++i) {
