@@ -153,6 +153,7 @@ class Params:
     # ---- cover art (placeholder; final art designed separately) ----
     relief: float = 0.4                   # per ink layer
     title: str = "Flora of Focus"
+    cover_design: str = "cutpaper"   # cover_designs.py: cutpaper | specimen | label
     cover_margin: float = 5.0             # cream panel inset from the cover edge
     cover_band: float = 15.0              # blue title band at the panel's foot
     cover_title_size: float = 9.0
@@ -733,25 +734,13 @@ def p4_cover_layers(p: Params, art: bool = True) -> dict:
     layers = {"blue": board}
     if not art:
         return layers
-    m, band_h = p.cover_margin, p.cover_band
-    # cream plate: the panel minus the blue title band at its foot
-    cream = box(m, W - m, m + band_h, H - m, zt, zt + r)
-    cream = cream.union(box(m, W - m, m, m + band_h, zt, zt + r).cut(box(m + 1.0, W - m - 1.0, m + 1.0, m + band_h - 1.0, zt - 1, zt + 2)))
-    title = (cq.Workplane("XY", origin=(0, 0, zt)).center(m + 4.0, m + band_h / 2)
-             .text(p.title, p.cover_title_size, r, font=p.font, fontPath=p.font_path, kind="italic",
-                   halign="left", valign="center", combine=False))
-    cream = cream.union(title)
-    vol = (cq.Workplane("XY", origin=(0, 0, zt)).center(W - m - 4.0, m + band_h / 2)
-           .text(p.volume, p.cover_vol_size, 2 * r, font=p.mono_font, fontPath=p.mono_font_path,
-                 halign="right", valign="center", combine=False))
-    import cover_art
-    art_area = (m + 2.5, m + band_h + 2.5, W - m - 2.5, H - m - 2.5)
-    geo = cover_art.layers(art_area, min_line=p.cover_line, ring_line=p.cover_line)
-    orange = shapely_to_solid(geo["orange"], zt, 2 * r).union(vol)
-    lines = shapely_to_solid(geo["lines"], zt, 3 * r)
-    layers["cream"] = cream
-    layers["orange"] = orange
-    layers["lines"] = lines
+    import cover_designs
+    geo = cover_designs.layers(p.cover_design, W, H)
+    tiers = {"cream": 1, "orange": 2, "lines": 3}
+    for k, n in tiers.items():
+        g = geo.get(k)
+        if g is not None and not g.is_empty:
+            layers[k] = shapely_to_solid(g, zt, n * r)
     return layers
 
 
