@@ -3,7 +3,7 @@
 How to turn the herbarium design into LVGL 9 screens. Read with:
 
 - `docs/ui-spec.md`: what the screens are and how they behave (flow, gestures, edge cases, data).
-- `docs/ui/screens.md`: the exact box, font and ink of every element on all 18 screens, with a 2x picture of each.
+- `docs/ui/screens.md`: the exact box, font and ink of every element on all 20 screens, with a 2x picture of each.
 - `docs/ui/assets.md`: the generated plates, fonts and sounds, and how to use them.
 
 The mockups in `docs/ui/mockups/` are the source of the pictures and tables. They started as the design canvas boards and carry the fixes listed at the end of this file.
@@ -48,7 +48,7 @@ Pressed state for every control: bg (or border and label) turns overprint for 12
 
 **Scale bar.** One 2 px wide tick per minute of the focus setting, every 4 px, bottoms aligned. Every 5th is 10 px tall, the rest 6. Done ticks blue, the rest faint. With long focus settings it would overflow the 160 px text column: if minutes × 4 > 160, use one tick per 2 minutes (and so on) so it fits; the 5th-tick rule then counts ticks.
 
-**Timer digits (option B, pending Ali's pick).** Two labels with the same text and font: the offset copy at (+3, +2) in orange, drawn first; the main copy on top in the screen's ink (blue on paper, paper on the blue break, overprint on orange screens, where the copy is paper). Option A, if chosen: a single orange label (paper screens), and no offset copy. Fonts: Focus and Paused `fr_sb_60`, short break `fr_sb_40`, long break `fr_sb_34`, year total `fr_sb_60` (same two-label build).
+**Timer digits (option B, chosen by Ali on 2026-12-08).** Two labels with the same text and font: the offset copy at (+3, +2) in orange, drawn first; the main copy on top in the screen's ink (blue on paper, paper on the blue break, overprint on orange screens, where the copy is paper). Fonts: Focus and Paused `fr_sb_60`, short break `fr_sb_40`, long break `fr_sb_34`, year total `fr_sb_60` (same two-label build).
 
 **Paused.** The plate column and both timer labels at 45% opacity (about 2.1 : 1 on purpose: paused should look faded; the 60 px digits stay legible) (`lv_obj_set_style_opa(obj, 115, 0)`), faded over 300 ms.
 
@@ -95,7 +95,7 @@ The board's speaker is small: nothing below about 250 Hz will be heard, which is
 
 The canvas (https://claude.ai/artifact/QB2bihsucabG18qLzq9wMH) is the concept; these files are the build reference. Changed after the UI review (https://claude.ai/artifact/9auCTHRicEy59uxad7qdS3):
 
-1. Timer digits: ink + orange off-register copy (option B), pending Ali's choice.
+1. Timer digits: ink + orange off-register copy (option B, chosen by Ali on 2026-12-08).
 2. Paused digits: Focus digits at 45%, not an outline.
 3. Small orange text turned blue or overprint: week counts and "best", "/8", "+3", species rule tags.
 4. Sketches sit after the empty goal boxes, so empty boxes always equal plates still to go; sketch time in full blue.
@@ -110,3 +110,4 @@ The canvas (https://claude.ai/artifact/QB2bihsucabG18qLzq9wMH) is the concept; t
 13. New species: a thin orange ring behind the plate (stamp-like) instead of a tinted disc.
 14. Readable text is at least 10 px (plate times, calendar numbers, Latin names, labels). Mono 9 px and 8 px are gone.
 15. Font sizes rounded to the font set: welcome title 22 (was 21), sketch note 13 (was 12), plate detail name SemiBold Italic 22, year "most drawn" Italic 18.
+16. Added with the firmware: Set the time (by-hand clock) and Ready's "CLOCK NOT SET ›" state.

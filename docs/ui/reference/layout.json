@@ -4793,6 +4793,517 @@
    }
   ]
  },
+ "set-the-time": {
+  "name": "Set the time",
+  "source": "HerbExtras.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 46.2,
+    "h": 13,
+    "text": "‹ READY",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "span",
+    "x": 228.8,
+    "y": 10,
+    "w": 79.2,
+    "h": 13,
+    "text": "SET THE TIME",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 36,
+    "w": 142,
+    "h": 60,
+    "border": "bottom 1px solid #C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 36,
+    "w": 142,
+    "h": 13,
+    "text": "DAY",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "button",
+    "x": 12,
+    "y": 52,
+    "w": 38,
+    "h": 38,
+    "text": "−",
+    "font": "Fraunces 400 22px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 76.2,
+    "y": 57,
+    "w": 13.6,
+    "h": 28,
+    "text": "9",
+    "font": "Fraunces 600 22px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "button",
+    "x": 116,
+    "y": 52,
+    "w": 38,
+    "h": 38,
+    "text": "+",
+    "font": "Fraunces 400 22px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "div",
+    "x": 166,
+    "y": 36,
+    "w": 142,
+    "h": 60,
+    "border": "bottom 1px solid #C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 166,
+    "y": 36,
+    "w": 142,
+    "h": 13,
+    "text": "MONTH",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "button",
+    "x": 166,
+    "y": 52,
+    "w": 38,
+    "h": 38,
+    "text": "−",
+    "font": "Fraunces 400 22px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 216.7,
+    "y": 57,
+    "w": 40.6,
+    "h": 28,
+    "text": "Dec",
+    "font": "Fraunces 600 22px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "button",
+    "x": 270,
+    "y": 52,
+    "w": 38,
+    "h": 38,
+    "text": "+",
+    "font": "Fraunces 400 22px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 102,
+    "w": 142,
+    "h": 60,
+    "border": "bottom 1px solid #C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 102,
+    "w": 142,
+    "h": 13,
+    "text": "YEAR",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "button",
+    "x": 12,
+    "y": 118,
+    "w": 38,
+    "h": 38,
+    "text": "−",
+    "font": "Fraunces 400 22px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 55.3,
+    "y": 123,
+    "w": 55.4,
+    "h": 28,
+    "text": "2026",
+    "font": "Fraunces 600 22px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "button",
+    "x": 116,
+    "y": 118,
+    "w": 38,
+    "h": 38,
+    "text": "+",
+    "font": "Fraunces 400 22px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "div",
+    "x": 166,
+    "y": 102,
+    "w": 142,
+    "h": 60,
+    "border": "bottom 1px solid #C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 166,
+    "y": 102,
+    "w": 142,
+    "h": 13,
+    "text": "HOUR",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "button",
+    "x": 166,
+    "y": 118,
+    "w": 38,
+    "h": 38,
+    "text": "−",
+    "font": "Fraunces 400 22px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 221.2,
+    "y": 123,
+    "w": 31.6,
+    "h": 28,
+    "text": "9",
+    "font": "Fraunces 600 22px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 234.8,
+    "y": 135,
+    "w": 18,
+    "h": 13,
+    "text": "pm",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "button",
+    "x": 270,
+    "y": 118,
+    "w": 38,
+    "h": 38,
+    "text": "+",
+    "font": "Fraunces 400 22px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 168,
+    "w": 142,
+    "h": 60,
+    "border": "bottom 1px solid #C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 168,
+    "w": 142,
+    "h": 13,
+    "text": "MINUTE",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "button",
+    "x": 12,
+    "y": 184,
+    "w": 38,
+    "h": 38,
+    "text": "−",
+    "font": "Fraunces 400 22px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 69.2,
+    "y": 189,
+    "w": 27.7,
+    "h": 28,
+    "text": "05",
+    "font": "Fraunces 600 22px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "button",
+    "x": 116,
+    "y": 184,
+    "w": 38,
+    "h": 38,
+    "text": "+",
+    "font": "Fraunces 400 22px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 166,
+    "y": 168,
+    "w": 142,
+    "h": 16,
+    "text": "Wi-Fi can fix it later.",
+    "font": "Fraunces 400 13px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "button",
+    "x": 166,
+    "y": 190,
+    "w": 142,
+    "h": 36,
+    "text": "set clock",
+    "font": "IBM Plex Mono 600 12px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "18px"
+   }
+  ]
+ },
+ "ready-clock-not-set": {
+  "name": "Ready (clock not set)",
+  "source": "HerbExtras.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 72.6,
+    "h": 13,
+    "text": "TUE 8 DEC ›",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "span",
+    "x": 242,
+    "y": 10,
+    "w": 66,
+    "h": 13,
+    "text": "SETTINGS ›",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 36,
+    "w": 118,
+    "h": 170,
+    "border": "1px dashed #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 26,
+    "y": 54,
+    "w": 90,
+    "h": 117
+   },
+   {
+    "tag": "span",
+    "x": 47,
+    "y": 175,
+    "w": 48,
+    "h": 13,
+    "text": "PLATE 05",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 142,
+    "y": 42,
+    "w": 166,
+    "h": 50.4,
+    "text": "What will grow next?",
+    "font": "Fraunces 400 italic 24px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 142,
+    "y": 100.4,
+    "w": 96,
+    "h": 13,
+    "text": "CLOCK NOT SET ›",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "span",
+    "x": 242,
+    "y": 104.4,
+    "w": 5,
+    "h": 5,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "button",
+    "x": 142,
+    "y": 122.4,
+    "w": 166,
+    "h": 48,
+    "text": "Start drawing",
+    "font": "Fraunces 600 20px",
+    "color": "#1E2F5C",
+    "bg": "#FF6A2B",
+    "radius": "24px"
+   },
+   {
+    "tag": "span",
+    "x": 142,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "bg": "#FF6A2B",
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 160,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "bg": "#FF6A2B",
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 178,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "bg": "#FF6A2B",
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 196,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "bg": "#FF6A2B",
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 214,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 232,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 250,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 268,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "border": "1px solid #2F52A0"
+   }
+  ]
+ },
  "settings": {
   "name": "Settings",
   "source": "HerbSystem.dc.html",
