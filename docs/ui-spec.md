@@ -181,7 +181,7 @@ Each history page shows itself once at the end of its period (day, week, month, 
 | Situation | What happens |
 | --- | --- |
 | First power-on | Welcome: "A focus timer that grows a plant each session." Then Wi-Fi setup to get the time (the phone joins "herbarium-setup" and sends Wi-Fi details and its time zone), or "set time by hand", then Ready with default settings. If the clock is lost but home Wi-Fi is saved, Ready shows CLOCK NOT SET while the device joins that Wi-Fi; Welcome and the setup network appear only if that sync fails. |
-| Clock never set | Sessions are saved as usual, marked "date not confirmed". When the clock is set, their times are corrected by the difference between the RTC and the real time (if the RTC lost power in between, they are dated to the day the clock was set). Ready says "CLOCK NOT SET" and offers "set clock to save ›" until then. |
+| Clock never set | Sessions are saved as usual, marked "date not confirmed". When the clock is set, sessions from the same power-on move by the exact offset between the unset clock and the real time; sessions from before any restart are dated to the day the clock was set; a session still running gets its real start time straight away. Ready says "CLOCK NOT SET" and offers "set clock to save ›" until then. |
 | No Wi-Fi | The clock runs from the battery-backed RTC, set by hand on Set the time. Everything else works. |
 | Power key held 2 s | Settings are saved and the battery is cut (the board turns off). On USB it deep-sleeps until the next press. The press that switched the board on is ignored. |
 | Power lost during focus | On restart the session is kept as an unfinished session and Ready shows. |
@@ -207,7 +207,7 @@ There are 32 plants in five tiers (Ali chose 32 on 2026-12-08). The plant is pic
 | Hours and days (6) | *morning glory* (4 to 8 AM), morning tulip (4 to 11 AM), *noon sunflower* (11 AM to 2 PM), *chamomile* (3 to 5 PM), quiet lavender (6 PM to 4 AM), *weekend poppy* (Saturday or Sunday) | Only for sessions started in their window. |
 | Seasons (8) | spring: *cherry blossom*, *crocus*; summer: *strawberry*, *water lily*; autumn: *toadstool*, *maple*; winter: *snowdrop*, *holly* | Only in their season: Mar to May, Jun to Aug, Sep to Nov, Dec to Feb (northern-hemisphere months). Two Plants pages: spring and summer, autumn and winter. |
 | Milestones (6) | *fiddlehead* (10), memory ginkgo (30), cat-tail (100), *bamboo* (250), *bonsai* (500), *yarrow* (1000) | The first session after the total of finished sessions reaches the number. |
-| Feats (6) | catnip (a 7-day streak), *sweet pea* (four sessions in a row today with no break skipped), *revival fern* (the first session after 7 or more days without one), *bluebell* (a finished focus of 45 minutes or more), *edelweiss* (the first day the daily goal is met), *forget-me-not* (sessions on 30 different days in all) | The first session after the feat. |
+| Feats (6) | catnip (a 7-day streak), *sweet pea* (four sessions in a row today with no break skipped; closing the book on a break counts as skipping it, and a stopped session or a new day restarts the count), *revival fern* (the first session after 7 or more days without one), *bluebell* (a finished focus of 45 minutes or more), *edelweiss* (the first day the daily goal is met), *forget-me-not* (sessions on 30 different days in all) | The first session after the feat. |
 
 New plants in *italics*. No feat punishes a missed day: the revival fern turns a week away into a find, and forget-me-not counts days in all, not in a row.
 
@@ -227,44 +227,46 @@ If two unfound window plants are open at once (morning glory and tulip at 7 AM),
 
 **The Plants pages.** Six pages, up to six large cells each (3 × 2). A found plant shows its drawing, common name and "×41" (times grown). Tapping it opens its **plant card**: name, Latin name, how it is found, times grown, first found date, and whether its misprint is found. The card reads the per-plant counts, so it works for plants last grown long ago. A plant not found yet shows "?" and its hint word (ANY SESSION, EARLY, MORNINGS, NOON, TEA TIME, EVENINGS, WEEKENDS, SPRING, SUMMER, AUTUMN, WINTER, 7-DAY STREAK, NO SKIPS, COMEBACK, LONG FOCUS, GOAL DAY, 30 DAYS, or the milestone number). The next milestone also shows a bar and "63/100". Never a silhouette.
 
-**Near a milestone.** When the next milestone plant is 5 or fewer sessions away, Ready shows "3 sessions to something new." under Start timer ("1 session" when singular).
+**Near a milestone.** Ready counts to the session that grows the next milestone plant: N = milestone + 1 − finished sessions in all. When N is 5 or less it shows "N sessions to something new." under Start timer ("1 session" when singular). With the fiddlehead at 10: after 9 finished sessions it reads "2 sessions to something new.", after 10 it reads "1 session to something new.", and session 11 grows it.
 
 **Pace** (an estimate at about six sessions a day): roughly 12 of 32 in the first week, about 18 by the end of the first month, then something new every two to six weeks. The season plants arrive across the first year, and yarrow at 1000 sessions comes after about six months.
 
-| Plant | Latin | Tier | Drawn |
+| Plant | Latin | Tier | Line of fun |
 | --- | --- | --- | --- |
-| focus flower | Pomodorus focalis | Common | yes |
-| patience fern | Filix patientia | Common | yes |
-| study leaf | Monstera studiosa | Common | yes |
-| break daisy | Bellis brevis | Common | yes |
-| morning tulip | Tulipa matutina | Hours: before 11 AM | yes |
-| quiet lavender | Lavandula quieta | Hours: after 6 PM | yes |
-| memory ginkgo | Ginkgo memoria | Milestone 30 | yes |
-| cat-tail | Typha felina | Milestone 100 | yes |
-| catnip | Nepeta cataria | Feat: 7-day streak | yes |
-| clover | Trifolium constans | Common: any session | yes |
-| desk ivy | Hedera lucerna | Common: any session | yes |
-| morning glory | Ipomoea aurora | Hours: early | yes |
-| noon sunflower | Helianthus meridies | Hours: noon | yes |
-| chamomile | Matricaria hora | Hours: tea time | yes |
-| weekend poppy | Papaver otium | Hours: weekends | yes |
-| cherry blossom | Prunus vernalis | Season: spring | yes |
-| crocus | Crocus primus | Season: spring | yes |
-| strawberry | Fragaria aestas | Season: summer | yes |
-| water lily | Nymphaea lenta | Season: summer | yes |
-| toadstool | Amanita autumnalis | Season: autumn | yes |
-| maple | Acer ambra | Season: autumn | yes |
-| snowdrop | Galanthus hiemalis | Season: winter | yes |
-| holly | Ilex brumalis | Season: winter | yes |
-| fiddlehead | Osmunda prima | Milestone: 10 sessions | yes |
-| bamboo | Bambusa constans | Milestone: 250 sessions | yes |
-| bonsai | Pinus parva | Milestone: 500 sessions | yes |
-| yarrow | Achillea mille | Milestone: 1000 sessions | yes |
-| sweet pea | Lathyrus dulcis | Feat: no skips | yes |
-| revival fern | Pleopeltis rediviva | Feat: comeback | yes |
-| bluebell | Hyacinthoides longa | Feat: long focus | yes |
-| edelweiss | Leontopodium summa | Feat: goal day | yes |
-| forget-me-not | Myosotis memor | Feat: 30 days | yes |
+| focus flower | Pomodorus focalis | Common | The house flower. Any session will do. |
+| patience fern | Filix patientia | Common | Unrolls one leaflet at a time. |
+| study leaf | Monstera studiosa | Common | Split leaves let the light through. |
+| break daisy | Bellis brevis | Common | It opens again after every break. |
+| morning tulip | Tulipa matutina | Hours: 4 to 11 AM | Opens with the first coffee. |
+| quiet lavender | Lavandula quieta | Hours: 6 PM to 4 AM | Found when the light goes soft. |
+| memory ginkgo | Ginkgo memoria | Milestone: 30 sessions | Thirty sessions. It remembers each. |
+| cat-tail | Typha felina | Milestone: 100 sessions | A hundred sessions. Soft as a tail. |
+| catnip | Nepeta cataria | Feat: 7-day streak | Every cat you know will approve. |
+| clover | Trifolium constans | Common: any session | Luck is mostly showing up. |
+| desk ivy | Hedera lucerna | Common: any session | It climbs the desk lamp a little. |
+| morning glory | Ipomoea aurora | Hours: early | Up early, and so were you. |
+| noon sunflower | Helianthus meridies | Hours: noon | Turns to face the midday sun. |
+| chamomile | Matricaria hora | Hours: tea time | Grown while the kettle boils. |
+| weekend poppy | Papaver otium | Hours: weekends | Only opens on slow days off. |
+| cherry blossom | Prunus vernalis | Season: spring | Here for a few weeks of spring. |
+| crocus | Crocus primus | Season: spring | First colour through the snow. |
+| strawberry | Fragaria aestas | Season: summer | Sweet, small, and only in summer. |
+| water lily | Nymphaea lenta | Season: summer | Floats through a long afternoon. |
+| toadstool | Amanita autumnalis | Season: autumn | Comes up after the autumn rain. |
+| maple | Acer ambra | Season: autumn | Turns amber one leaf at a time. |
+| snowdrop | Galanthus hiemalis | Season: winter | Rings in the cold without a sound. |
+| holly | Ilex brumalis | Season: winter | Keeps its green all winter. |
+| fiddlehead | Osmunda prima | Milestone: 10 sessions | Ten sessions. The first curl. |
+| bamboo | Bambusa constans | Milestone: 250 sessions | Two hundred and fifty, node by node. |
+| bonsai | Pinus parva | Milestone: 500 sessions | Five hundred small, patient cuts. |
+| yarrow | Achillea mille | Milestone: 1000 sessions | A thousand sessions, a thousand buds. |
+| sweet pea | Lathyrus dulcis | Feat: no skips | Four sessions, every break taken. |
+| revival fern | Pleopeltis rediviva | Feat: comeback | Dry for days, green again today. |
+| bluebell | Hyacinthoides longa | Feat: long focus | One long, unbroken focus. |
+| edelweiss | Leontopodium summa | Feat: goal day | Grows where the day's goal is reached. |
+| forget-me-not | Myosotis memor | Feat: 30 days | Thirty days. It won't forget them. |
+
+The line of fun shows on New plant under how the plant was found, in `fr_r_13`. Each line fits in two lines of the 160 px column (measured). All 32 plants are drawn.
 
 Common names are at most 14 letters, so they fit the 22 px title column on one line and the Plants cell in capitals. The Latin names are playful inventions, except Nepeta cataria, which is real catnip. A streak counts days with at least one finished session. New plants are appended to the plant list after catnip, so stored records keep their meaning.
 
@@ -300,7 +302,7 @@ One small record per session is enough to draw every screen, including the year.
 | Paw print | 1 bit | The cat stamp |
 | Date not confirmed | 1 bit | Saved before the clock was set; corrected when it is |
 
-Kept on the device: per-session records for the current and last month, plus one summary per day for the year (sessions, minutes, goal met). The year needs at most 366 day summaries. Also kept: for each of the 32 plants, times grown (2 bytes), first found date (2 bytes, days since 2026-01-01), misprints found (1 byte) and the window count for the guarantee (1 byte); milestone and feat plants met but not yet given; total sessions; current and longest streak; the last session's day (for the comeback feat); and settings. All of it fits easily in NVS.
+Kept on the device: per-session records for the two newest months that hold sessions, plus one summary per day (sessions, minutes, goal met; the firmware keeps up to 400 days). Sessions from an unset clock are kept apart until they are re-dated. Also kept: for each of the 32 plants, times grown (2 bytes), first found date (2 bytes, days since 2026-01-01), misprints found (1 byte) and the window count for the guarantee (1 byte); milestone and feat plants met but not yet given; total sessions; current and longest streak; the last session's day (for the comeback feat); and settings. All of it fits easily in NVS.
 
 Year totals (sessions, hours, longest streak, most-found plant) are kept for good, one small record per year, so old years can still be opened. Times are stored in local time using the time zone from settings, so the hours plants and the day boundary stay right without Wi-Fi.
 
