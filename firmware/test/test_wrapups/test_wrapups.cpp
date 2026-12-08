@@ -14,6 +14,7 @@ void setUp() {
 void tearDown() { delete h; }
 
 static LocalTime T(int y, int mo, int d, int hh, int mi = 0) { return localFromCivil(y, mo, d, hh, mi); }
+static DayNum D(int y, int mo, int d) { return daysFromCivil(y, mo, d); }
 static void addAt(LocalTime t) {
   Plate p{};
   p.start = static_cast<uint32_t>(t);
@@ -78,6 +79,26 @@ static void test_year_on_new_years_eve() {
   TEST_ASSERT_EQUAL(0, dueWrapups(T(2027, 1, 6, 12), s, *h, m) & YEAR);
 }
 
+// Review F3: after the clock jumps a year ahead and back, the real year
+// wrap-up still shows on New Year's Eve.
+static void test_marks_clamped_after_clock_moves_back() {
+  WrapupMarks m;
+  addAt(T(2026, 12, 7, 10));
+  // Clock set to 8 Dec 2027 by mistake: the 2026 year wrap-up is due and seen.
+  TEST_ASSERT_EQUAL(YEAR, dueWrapups(T(2027, 12, 8, 10), s, *h, m) & YEAR);
+  markSeen(Wrapup::Year, T(2027, 12, 8, 10), s, *h, m);
+  markSeen(Wrapup::Day, T(2027, 12, 8, 22), s, *h, m);
+  TEST_ASSERT_EQUAL(2026, m.year);
+  // Back to 8 Dec 2026.
+  TEST_ASSERT_TRUE(clampMarks(T(2026, 12, 8, 10), s, *h, m));
+  TEST_ASSERT_EQUAL(2024, m.year);  // just before the 2025 target
+  TEST_ASSERT_EQUAL(D(2026, 12, 6), m.day);
+  TEST_ASSERT_FALSE(clampMarks(T(2026, 12, 8, 10), s, *h, m));  // nothing more to pull back
+  TEST_ASSERT_EQUAL(YEAR, dueWrapups(T(2026, 12, 31, 21), s, *h, m) & YEAR);
+  // Yesterday's day wrap-up (already due before the jump) stays due.
+  TEST_ASSERT_EQUAL(DAY, dueWrapups(T(2026, 12, 8, 10), s, *h, m) & DAY);
+}
+
 static void test_month_keys() {
   TEST_ASSERT_EQUAL(daysFromCivil(2026, 12, 1), monthFirstDay(2026 * 12 + 11));
   TEST_ASSERT_EQUAL(daysFromCivil(2026, 12, 31), monthLastDay(2026 * 12 + 11));
@@ -99,6 +120,7 @@ int main(int, char**) {
   RUN_TEST(test_week_on_last_evening);
   RUN_TEST(test_month_on_first_evening);
   RUN_TEST(test_year_on_new_years_eve);
+  RUN_TEST(test_marks_clamped_after_clock_moves_back);
   RUN_TEST(test_month_keys);
   RUN_TEST(test_day_end_hour_is_clamped);
   return UNITY_END();

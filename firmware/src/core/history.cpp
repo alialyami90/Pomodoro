@@ -26,6 +26,7 @@ void History::clear() {
   for (auto& f : firstFound_) f = 0;
   longestStreak_ = 0;
   lastSpecies_ = kNoSpecies;
+  keptMonths_[0] = keptMonths_[1] = kNoMonth;
 }
 
 const DaySummary* History::findDay(DayNum d) const {
@@ -131,6 +132,7 @@ AddResult History::add(const Plate& p, uint8_t goal, int dayEndHour) {
   const DayNum d = logicalDay(p.start, dayEndHour);
 
   insertPlate(p);
+  trimToTwoMonths(dayEndHour);
 
   DaySummary& s = dayFor(d, goal);
   // The last species counts sketches too, so the screen never shows the same
@@ -151,7 +153,7 @@ AddResult History::add(const Plate& p, uint8_t goal, int dayEndHour) {
   ++finishedTotal_;
   const uint8_t sp = p.species < kSpeciesCount ? p.species : 0;
   if (!((foundMask_ >> sp) & 1u)) {
-    foundMask_ = static_cast<uint16_t>(foundMask_ | (1u << sp));
+    foundMask_ |= 1u << sp;
     firstFound_[sp] = d;
     r.newSpecies = true;
   }
@@ -200,21 +202,26 @@ RangeStats History::range(DayNum from, DayNum to, int dayEndHour) const {
   }
   for (uint8_t sp = 0; sp < kSpeciesCount; ++sp)
     if (((foundMask_ >> sp) & 1u) && firstFound_[sp] >= from && firstFound_[sp] <= to)
-      r.newSpeciesMask = static_cast<uint16_t>(r.newSpeciesMask | (1u << sp));
+      r.newSpeciesMask |= 1u << sp;
   return r;
 }
 
-void History::prune(DayNum today) {
-  Date t = civilFromDays(today);
-  int y = t.year, m = t.month - 1;
-  if (m == 0) {
-    m = 12;
-    --y;
+void History::trimToTwoMonths(int dayEndHour) {
+  // plates_ is sorted by start time, so months only go up along the array.
+  int32_t newest = kNoMonth, second = kNoMonth;
+  for (int i = static_cast<int>(plateCount_) - 1; i >= 0; --i) {
+    const int32_t m = plateMonth(plates_[i], dayEndHour);
+    if (newest == kNoMonth) newest = m;
+    else if (m != newest) {
+      second = m;
+      break;
+    }
   }
-  const LocalTime cutoff = static_cast<LocalTime>(daysFromCivil(y, m, 1)) * 86400;
+  keptMonths_[0] = newest;
+  keptMonths_[1] = second;
   uint16_t keep = 0;
   for (uint16_t i = 0; i < plateCount_; ++i)
-    if (static_cast<LocalTime>(plates_[i].start) >= cutoff) plates_[keep++] = plates_[i];
+    if (keepsMonth(plateMonth(plates_[i], dayEndHour))) plates_[keep++] = plates_[i];
   plateCount_ = keep;
 }
 
@@ -230,7 +237,7 @@ void History::prune(DayNum today) {
 
 static_assert(sizeof(Plate) == 8, "Plate layout is part of the flash format; bump kVersion");
 static_assert(sizeof(DaySummary) == 12, "DaySummary layout is part of the flash format; bump kVersion");
-static_assert(sizeof(YearTotal) == 28, "YearTotal layout is part of the flash format; bump kVersion");
+static_assert(sizeof(YearTotal) == 76, "YearTotal layout is part of the flash format; bump kVersion");
 
 namespace {
 constexpr size_t kHeader = 4 + 2 + 2;
@@ -238,15 +245,38 @@ constexpr size_t kCrc = 4;
 
 uint32_t magicFor(Section s) { return 0x00425248u | (static_cast<uint32_t>('0' + static_cast<int>(s)) << 24); }
 
+// Version 2 (review F30): room for 32 species, and the two plate months kept
+// in flash (review F3).
+struct MetaV2 {
+  uint32_t finishedTotal;
+  uint32_t foundMask;
+  uint16_t longestStreak;
+  uint8_t lastSpecies;
+  uint8_t _pad;
+  int32_t keptMonths[2];  // newest first; INT32_MIN = none
+  DayNum firstFound[kSpeciesCap];
+};
+static_assert(sizeof(MetaV2) == 148, "MetaV2 layout is part of the flash format; bump kVersion");
+
+// Version 1 layouts (firmware of 2026-12-07/08, 9 species). Read only, for migration.
+constexpr uint8_t kV1Species = 9;
 struct MetaV1 {
   uint32_t finishedTotal;
   uint16_t foundMask;
   uint16_t longestStreak;
-  DayNum firstFound[kSpeciesCount];
+  DayNum firstFound[kV1Species];
   uint8_t lastSpecies;
   uint8_t _pad[3];
 };
-static_assert(sizeof(MetaV1) == 48, "MetaV1 layout is part of the flash format; bump kVersion");
+static_assert(sizeof(MetaV1) == 48, "MetaV1 is a frozen flash layout");
+struct YearTotalV1 {
+  int16_t year;
+  uint16_t plates;
+  uint32_t minutes;
+  uint16_t longestStreak;
+  uint16_t speciesCount[kV1Species];
+};
+static_assert(sizeof(YearTotalV1) == 28, "YearTotalV1 is a frozen flash layout");
 
 size_t writeBlob(Section s, const void* payload, size_t recSize, uint16_t count, uint8_t* out, size_t cap) {
   const size_t n = kHeader + recSize * count + kCrc;
@@ -264,7 +294,7 @@ size_t writeBlob(Section s, const void* payload, size_t recSize, uint16_t count,
 
 size_t History::maxBlobSize(Section s) {
   switch (s) {
-    case Section::Meta: return kHeader + sizeof(MetaV1) + kCrc;
+    case Section::Meta: return kHeader + sizeof(MetaV2) + kCrc;
     case Section::Days: return kHeader + sizeof(DaySummary) * kDayCap + kCrc;
     case Section::Years: return kHeader + sizeof(YearTotal) * kYearCap + kCrc;
     case Section::Plates: return kHeader + sizeof(Plate) * kPlatesPerMonthCap + kCrc;
@@ -280,11 +310,13 @@ int32_t History::plateMonth(const Plate& p, int dayEndHour) {
 size_t History::save(Section s, uint8_t* out, size_t cap, int32_t month, int dayEndHour) const {
   switch (s) {
     case Section::Meta: {
-      MetaV1 m;
+      MetaV2 m;
       memset(&m, 0, sizeof(m));
       m.finishedTotal = finishedTotal_;
       m.foundMask = foundMask_;
       m.longestStreak = longestStreak_;
+      m.keptMonths[0] = keptMonths_[0];
+      m.keptMonths[1] = keptMonths_[1];
       memcpy(m.firstFound, firstFound_, sizeof(firstFound_));
       m.lastSpecies = lastSpecies_;
       return writeBlob(s, &m, sizeof(m), 1, out, cap);
@@ -321,19 +353,39 @@ LoadStatus History::load(Section s, const uint8_t* in, size_t len) {
   memcpy(&stored, in + len - kCrc, 4);
   if (magic != magicFor(s) || crc32(in, len - kCrc) != stored) return LoadStatus::Corrupt;
   if (ver > kVersion) return LoadStatus::TooNew;
-  // ver < kVersion: migrate here when a version 2 exists. Version 1 is the first.
+  if (ver == 0) return LoadStatus::Corrupt;
+  // Older versions are migrated here. Days, Plates and Pending have not changed
+  // since version 1; Meta and Years grew in version 2 (32 species).
   const uint8_t* p = in + kHeader;
   const size_t payload = len - kHeader - kCrc;
   switch (s) {
     case Section::Meta: {
-      if (count != 1 || payload != sizeof(MetaV1)) return LoadStatus::Corrupt;
-      MetaV1 m;
+      if (count != 1) return LoadStatus::Corrupt;
+      if (ver == 1) {
+        if (payload != sizeof(MetaV1)) return LoadStatus::Corrupt;
+        MetaV1 m;
+        memcpy(&m, p, sizeof(m));
+        finishedTotal_ = m.finishedTotal;
+        foundMask_ = m.foundMask;
+        longestStreak_ = m.longestStreak;
+        for (auto& f : firstFound_) f = 0;
+        memcpy(firstFound_, m.firstFound, sizeof(m.firstFound));
+        lastSpecies_ = m.lastSpecies;
+        // Version 1 did not record which months are in flash: the loader
+        // looks for them (Storage::load) and trimToTwoMonths() sets these.
+        keptMonths_[0] = keptMonths_[1] = kNoMonth;
+        return LoadStatus::Ok;
+      }
+      if (payload != sizeof(MetaV2)) return LoadStatus::Corrupt;
+      MetaV2 m;
       memcpy(&m, p, sizeof(m));
       finishedTotal_ = m.finishedTotal;
       foundMask_ = m.foundMask;
       longestStreak_ = m.longestStreak;
       memcpy(firstFound_, m.firstFound, sizeof(firstFound_));
       lastSpecies_ = m.lastSpecies;
+      keptMonths_[0] = m.keptMonths[0];
+      keptMonths_[1] = m.keptMonths[1];
       return LoadStatus::Ok;
     }
     case Section::Days:
@@ -342,7 +394,24 @@ LoadStatus History::load(Section s, const uint8_t* in, size_t len) {
       dayCount_ = count;
       return LoadStatus::Ok;
     case Section::Years:
-      if (count > kYearCap || payload != sizeof(YearTotal) * count) return LoadStatus::Corrupt;
+      if (count > kYearCap) return LoadStatus::Corrupt;
+      if (ver == 1) {
+        if (payload != sizeof(YearTotalV1) * count) return LoadStatus::Corrupt;
+        memset(years_, 0, sizeof(years_));
+        for (uint16_t i = 0; i < count; ++i) {
+          YearTotalV1 o;
+          memcpy(&o, p + i * sizeof(o), sizeof(o));
+          YearTotal& t = years_[i];
+          t.year = o.year;
+          t.plates = o.plates;
+          t.minutes = o.minutes;
+          t.longestStreak = o.longestStreak;
+          memcpy(t.speciesCount, o.speciesCount, sizeof(o.speciesCount));
+        }
+        yearCount_ = static_cast<uint8_t>(count);
+        return LoadStatus::Ok;
+      }
+      if (payload != sizeof(YearTotal) * count) return LoadStatus::Corrupt;
       memcpy(years_, p, payload);
       yearCount_ = static_cast<uint8_t>(count);
       return LoadStatus::Ok;

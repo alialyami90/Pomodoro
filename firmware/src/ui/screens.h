@@ -109,7 +109,7 @@ struct WrapupModel {
   uint8_t yearMostDrawn;    // 0xFF if none
   uint16_t yearLongestStreak;
   // Species
-  uint16_t foundMask;
+  uint32_t foundMask;
 };
 
 struct ReadyModel {

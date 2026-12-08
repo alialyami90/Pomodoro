@@ -252,8 +252,10 @@ void App::update() {
       const core::DayNum d = today();
       if (d != lastDay_) {
         lastDay_ = d;
-        history_.prune(d);
-        p_.pruneMonths(core::monthKey(d));
+        // Plate records are trimmed only when a plate lands in a newer month
+        // (History::trimToTwoMonths), never by the clock (review F3). What a
+        // day change does: pull wrap-up marks back if the clock went backwards.
+        if (core::clampMarks(p_.localNow(), settings_, history_, marks_)) p_.saveMarks(marks_);
       }
     }
     if (m == Mode::Focus && screens_.kind() == ui::Screens::Kind::Focus) {

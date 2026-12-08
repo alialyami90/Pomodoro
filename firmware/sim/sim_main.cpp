@@ -55,7 +55,6 @@ class SimPlatform : public app::Platform {
   void saveMarks(const core::WrapupMarks&) override {}
   void eraseHistory() override {}
   bool clockValid() override { return gClockValid; }
-  void pruneMonths(int32_t) override {}
   void setLocalTime(core::LocalTime) override {}
   void startWifiSetup() override {}
   const char* wifiName() override { return "Greenhouse"; }

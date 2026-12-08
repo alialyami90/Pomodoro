@@ -183,6 +183,7 @@ Each history page shows itself once at the end of its period (day, week, month, 
 | First power-on | Welcome: "A focus timer that grows a plant each session." Then Wi-Fi setup to get the time (the phone joins "herbarium-setup" and sends Wi-Fi details and its time zone), or "set time by hand", then Ready with default settings. |
 | Clock never set | Sessions are saved as usual, marked "date not confirmed". When the clock is set, their times are corrected by the difference between the RTC and the real time (if the RTC lost power in between, they are dated to the day the clock was set). Ready says "CLOCK NOT SET" and offers "set clock to save ›" until then. |
 | No Wi-Fi | The clock runs from the battery-backed RTC, set by hand on Set the time. Everything else works. |
+| Power key held 2 s | Settings are saved and the battery is cut (the board turns off). On USB it deep-sleeps until the next press. The press that switched the board on is ignored. |
 | Power lost during focus | On restart the session is kept as an unfinished session and Ready shows. |
 | Screen asleep (dimmed) | The first tap only wakes it and does nothing else. |
 | Midnight during focus | The session belongs to the day it started (by the 4 AM rule). |

@@ -44,6 +44,12 @@ uint8_t dueWrapups(LocalTime now, const Settings& s, const History& h, const Wra
 // Mark one wrap-up as seen for its current target.
 void markSeen(Wrapup w, LocalTime now, const Settings& s, const History& h, WrapupMarks& m);
 
+// After the clock moves backwards, a mark can sit in the future and would keep
+// that period's wrap-up hidden when it really comes (review F3). Pull every
+// mark from the future back to just before the period that would show now, so
+// that period shows (again). Returns true if any changed.
+bool clampMarks(LocalTime now, const Settings& s, const History& h, WrapupMarks& m);
+
 // First and last logical day of a month key.
 DayNum monthFirstDay(int32_t key);
 DayNum monthLastDay(int32_t key);

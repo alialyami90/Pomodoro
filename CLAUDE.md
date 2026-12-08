@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Flora of Focus: a desk Pomodoro timer (firmware + enclosure CAD) given as a gift. All design decisions were made and building was approved on 2026-12-07. As of 2026-12-08: firmware milestones 1, 2, 3 and 5 are on `main` (verified in the PC simulator, not yet on hardware); enclosure CAD is at revision 5; Ali's V2 board has not arrived, so milestone 4 (bring-up) and all measured board dimensions are still pending. A clickable prototype of every screen: https://claude.ai/artifact/FicAh4p8SZPzV8A3tE3rWR (source in the project files, `prototype/src.html`).
+Flora of Focus: a desk Pomodoro timer (firmware + enclosure CAD) given as a gift. All design decisions were made and building was approved on 2026-12-07. As of 2026-12-08: firmware milestones 1, 2, 3 and 5 are on `main` (verified in the PC simulator, not yet on hardware); enclosure CAD is at revision 6; Ali's V2 board has not arrived, so milestone 4 (bring-up) and all measured board dimensions are still pending. A clickable prototype of every screen: https://claude.ai/artifact/FicAh4p8SZPzV8A3tE3rWR (source in the project files, `prototype/src.html`).
 
 Specs in `docs/` are the source of truth and are kept up to date with what is built. The original docs below are the first drafts and may be older; if you change a decision, update the file in `docs/` and tell the owner:
 
@@ -18,8 +18,8 @@ Specs in `docs/` are the source of truth and are kept up to date with what is bu
 
 - **Board:** Waveshare ESP32-S3-Touch-LCD-2.8 (ESP32-S3R8, 16 MB flash, 8 MB octal PSRAM, ST7789 240x320 over SPI, capacitive touch over I2C, PCF85063 RTC, QMI8658 IMU, PCM5101 I2S audio + amp + 8 Ω speaker, LiPo charger, microSD). Two revisions have different touch chips: **CST328 (V1)** and **CST3530 (V2, addr 0x58)**. Ali's board is **V2**; its read path is ported from Waveshare's esp_lcd_touch_cst3530 (PR 4). Firmware must support both. Board outline 73.06 x 50.54 mm; every other board dimension is an estimate until it arrives.
 - **UI:** "Risograph herbarium", used **landscape 320x240** (display rotated 90°; touch mapping must match). Palette paper #F6F1E6, riso blue #2F52A0, fluoro orange #FF6A2B, overprint #1E2F5C, faint #C9C2B2. Fonts Fraunces + IBM Plex Mono. **Timer digits are final as option B:** ink digits with an orange off-register copy at (+3, +2) behind. Each focus session draws one botanical plate stroke by stroke; finished plates get an off-register orange fill and a "Pressed" stamp. Short break = blue screen, long break = orange folio. Wrap-ups: day, week, month, year. 9 collectible species. Full detail in `docs/ui-spec.md`.
-- **Control:** touch only (tap, long-press 0.8 s, horizontal swipe). No flip-to-start, no physical button.
-- **Enclosure:** "Flora of Focus" book that opens like a laptop (hinge stop 105°, screen in the lid, battery/speaker/steel in the base), with the **Library label** cover. CAD rev 5: **84 × 117 × 31.4 mm** closed, ~350 g. Magnets and the lid sensor sit in a 6.3 mm strip above the screen; the bezel uses front hooks + 2 screws (no side snaps); flat rear foot 28 mm behind the axis. Battery **LP604050** (~1500 mAh, 30 g); ballast two 12 × 9 × 62 mm steel bars + a 70 × 40 × 3 mm steel under-plate. Sleep-on-close uses a **hall-effect switch on GPIO18** (active low) over a base magnet, **not the IMU**. Full detail in `docs/enclosure-spec.md` and `enclosure/README.md`.
+- **Control:** touch only (tap, long-press 0.8 s, horizontal swipe). No flip-to-start, no extra physical button. The board's own PWR key (GPIO6) is a power switch only: hold 2 s to save settings and cut the battery (deep sleep on USB).
+- **Enclosure:** "Flora of Focus" book that opens like a laptop (hinge stop 105°, screen in the lid, battery/speaker/steel in the base), with the **Library label** cover. CAD rev 6: **84 × 108 × 30.0 mm** closed, ~400 g. Hidden closing magnets (two 4 × 3 discs in blind pockets in the lid strip, over two 4 × 1 discs in the base backed by the steel bar) and the lid sensor (over a third 4 × 1 disc) sit in a 6.3 mm strip above the screen; the bezel uses front hooks + 2 screws under the caption label; P2 uses front hooks + 2 rear screws; short 19 mm rear heel. Battery **LP604050** (~1500 mAh, 30 g); ballast one stock 25 × 10 × 76 mm steel bar + a 76 × 40 × 3 mm under-plate + a 20 × 30 × 2 mm piece under the speaker. Sleep-on-close uses a **hall-effect switch on GPIO18** (active low) over a base magnet, **not the IMU**. Full detail in `docs/enclosure-spec.md` and `enclosure/README.md`.
 - **Stack:** PlatformIO + Arduino framework + LVGL 9, with LovyanGFX as the display driver feeding LVGL.
 - **Defaults (proposed, owner hasn't objected, used by the firmware):** focus 25, short break 5, long break 15 after every 4th plate; daily goal 8; day ends at 4 AM; streak = at least 1 finished plate per day; soft chime; breaks start on their own, focus always waits for a tap on Ready. Time zone is a setting (sent by the phone during Wi-Fi setup, or chosen on the Device page). Week starts Sunday, 12-hour clock.
 
@@ -29,7 +29,7 @@ Three layers: the app knows only about pomodoros/plates, services turn chip sign
 
 | Folder | Holds |
 |---|---|
-| `firmware/src/board/` | The single place for pins and chip drivers. Porting to another ESP32-S3 board should mean editing only this. **Pins must be verified against Waveshare's schematic/demo code, never guessed.** |
+| `firmware/src/board/` | The single place for pins and chip drivers (display, touch, RTC, power: battery latch GPIO7, PWR key GPIO6, battery ADC GPIO8). Porting to another ESP32-S3 board should mean editing only this. **Pins must be verified against Waveshare's schematic/demo code, never guessed.** |
 | `firmware/src/core/` | Timer state machine, plate records, day summaries, streak, species picking. Plain C++17, no Arduino or hardware includes, so it runs in `pio test -e native`. |
 | `firmware/src/ui/` | LVGL screens per `docs/ui-spec.md` (Ready is home). |
 | `firmware/src/ui/assets/` | Generated plates, fonts and sounds. Never edit by hand: change `assets/ui/` and run `tools/ui-assets/` (see `docs/ui/assets.md`). |
@@ -41,7 +41,7 @@ Three layers: the app knows only about pomodoros/plates, services turn chip sign
 | `enclosure/cad/` | Parametric CadQuery source; `step/`, `stl/`, `renders/` are generated exports. |
 
 Data and time rules:
-- Per-plate record (start time, focus minutes, species, finished bit) for the current and last month, plus up to 366 day summaries and one small record per year, in NVS.
+- Per-plate record (start time, focus minutes, species, finished bit) for the two newest months that hold plates (the window moves only when a plate lands in a newer month, never on a clock change), plus up to 366 day summaries and one small record per year, in NVS. Flash format version 2 has room for 32 species (32-bit found mask); version 1 migrates on load.
 - Flash writes happen only at session end, day change and settings change. Don't add per-second writes.
 - "Today" comes from the PCF85063 RTC; NTP sets it on first boot and at most daily when Wi-Fi is configured. Day boundary 4 AM local, time zone from settings.
 - Closing the book during focus keeps the timer running with the screen off and wakes to chime; closing on Ready or a break sleeps.
@@ -65,7 +65,7 @@ Note: in Claude Code cloud sessions the PlatformIO registry (api.registry.platfo
 3. Herbarium screens in LVGL (Ready, Focus, Paused, breaks), chime. (done, PRs 1 and 2)
 4. Bring-up on real hardware: screen, touch V1/V2, RTC, speaker, lid sensor; verify pins and landscape rotation. (waiting for the board; V2 touch read path in PR 4)
 5. Wrap-ups, species collection, settings, NVS, Wi-Fi time sync, set time by hand. This is v1. (done, PR 1; hardware checks pending)
-6. Enclosure CAD (CadQuery source, STEP, STL per part), test print of the hinge, final print. (CAD rev 5 done on estimated board values, PRs 3, 5, 6, 7; re-run with measurements, then print)
+6. Enclosure CAD (CadQuery source, STEP, STL per part), test print of the hinge, final print. (CAD rev 6 done on estimated board values, PRs 3, 5, 6, 7, 11; re-run with measurements, then print)
 
 ## Working rules
 
