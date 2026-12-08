@@ -45,8 +45,8 @@ FONTS = Path(__file__).resolve().parent / "fonts"
 @dataclass
 class Params:
     # ---- overall book ----
-    width: float = 108.0          # cover width along the spine (X): board + USB socket + page margins
-    depth: float = 82.0           # front edge of cover to hinge axis (Y): bezel + page margins + hinge zone
+    width: float = 95.0           # cover width along the spine (X): board + USB socket + page margins
+    depth: float = 87.0           # front edge of cover to hinge axis (Y): bezel + page margins + hinge zone
     min_half_t: float = 13.0      # minimum thickness of each half (cover board + shell)
     cover_t: float = 2.6          # cover board thickness (P2, P4)
     overhang: float = 2.0         # cover boards overhang the page block (front, sides)
@@ -60,15 +60,15 @@ class Params:
     stop_clear: float = 0.2       # gap between lid rear face and base slope at the stop
     spine_inner_clear: float = 0.4  # radial gap between the lid's round edge and P5
     spine_outer_r: float = 16.0   # P5 outer radius about the axis (closed depth = depth + this)
-    spine_foot_back: float = 25.0 # flat rear foot reaches this far behind the axis (Y)
+    spine_foot_back: float = 26.0 # flat rear foot reaches this far behind the axis (Y)
     rear_pad_t: float = 0.5       # silicone/felt strip under P5's foot (foot is raised by this)
     spine_corner_r: float = 3.0   # rounding of the foot's rear bottom corner
     knuckle_r: float = 5.0        # end-knuckle radius around the pin
     knuckle_clear: float = 0.4    # radial / axial clearance around knuckles
-    base_knuckle_len: float = 14.0  # P5 end knuckles, from the cover edge inward
-    lid_knuckle_len: float = 20.0   # P8 knuckles next to them (the pin ends inside these)
+    base_knuckle_len: float = 12.0  # P5 end knuckles, from the cover edge inward
+    lid_knuckle_len: float = 18.0   # P8 knuckles next to them (the pin ends inside these)
     pin_d: float = 3.0            # steel pin diameter
-    pin_len: float = 30.0
+    pin_len: float = 26.0
     pin_hole_base: float = 3.15   # slip fit in P5 (pin is held by the P9 cap)
     pin_hole_lid: float = 3.3     # running fit in P8
     cap_d: float = 6.0            # P9 cap diameter (counterbore in P5 end face)
@@ -96,7 +96,7 @@ class Params:
     usb_y: float = 0.0            # port centre along the edge, from board centre (lid Y)
     usb_z: float = 7.2            # MEASURE. Estimate: port on the PCB back, centre 1.6 above it (4.0 + 1.6 + 1.6)
     usb_opening: tuple = (9.4, 3.6)  # USB-C receptacle mouth in the page edge (W x H, rounded)
-    usb_socket: tuple = (14.0, 12.0, 5.2)  # MEASURE on arrival: FPC extension's female socket board, Y x X x Z
+    usb_socket: tuple = (11.0, 12.0, 5.2)  # MEASURE on arrival: FPC extension's female socket board, Y x X x Z
     usb_plug: tuple = (8.6, 2.8)    # FPC extension's male plug body at the board end (W x H)
     button_holes: list = field(default_factory=lambda: [(-12.0, 7.0), (12.0, 7.0)])  # MEASURE (y, z) like usb; kept clear of P3's back face
     button_hole_d: float = 1.8    # pin-press holes for BOOT / RESET / PWR
@@ -104,9 +104,9 @@ class Params:
     # ---- bezel P6 ----
     bezel_t: float = 1.2          # = window lip depth (spec: <= 1.2)
     # bezel extents around the board: sides / top edge / hinge side (room for corners, snaps, label, screws)
-    bezel_ext: tuple = (41.0, 29.3, 33.5)
+    bezel_ext: tuple = (39.6, 29.3, 38.5)
     bezel_ledge: float = 1.5      # P3 ledge the bezel rests on
-    bezel_screw_x: tuple = (-30.0, 30.0)  # two M2 screws on the hinge-side edge (from centre)
+    bezel_screw_x: tuple = (-24.0, 24.0)  # two M2 screws on the hinge-side edge (from centre)
     bezel_rule_off: float = 2.0   # engraved rule around the window
     bezel_rule_w: float = 0.9          # >= 0.8 so it survives slicing
     engrave: float = 0.4
@@ -119,12 +119,12 @@ class Params:
     snap_bump: float = 0.3
 
     # ---- base contents ----
-    ballast: tuple = (86.0, 24.0, 8.0)    # steel, 8 mm thick: two 12 x 8 flat bars side by side, cut to 86 (~130 g)
-    under_plate: tuple = (50.0, 40.0, 3.0)  # steel plate under the battery (~47 g); insulate with Kapton tape
+    ballast: tuple = (73.0, 24.0, 8.0)    # steel, 8 mm thick: two 12 x 8 flat bars side by side, cut to 86 (~130 g)
+    under_plate: tuple = (74.0, 40.0, 3.0)  # steel plate under the battery and speaker (~70 g); insulate with Kapton tape
     ballast_y0: float = 4.0
     battery: tuple = (50.0, 40.0, 6.0)    # LP604050 LiPo, ~1500 mAh, 6.0 x 40 x 50 mm, MX1.25 lead
     battery_pos: tuple | None = None      # min corner (X, Y)
-    speaker: tuple = (30.0, 20.0, 4.5)    # 2030 speaker
+    speaker: tuple = (20.0, 30.0, 4.5)    # 2030 speaker, turned 90 deg to sit beside the battery
     speaker_pos: tuple | None = None
     speaker_hole_d: float = 1.5
     speaker_slots: int = 3
@@ -134,7 +134,7 @@ class Params:
     caption_label: tuple = (50.0, 6.0, 0.4)  # recess in P6 for a printed paper caption label
 
     # ---- magnets and sensor ----
-    magnet: tuple = (6.0, 2.0)            # disc d x t
+    magnet: tuple = (4.0, 2.0)            # disc d x t
     magnet_clear: float = 0.15
     magnet_xy: list | None = None         # front corners
     sensor_xy: tuple | None = None        # hall sensor in lid / target magnet in base
@@ -178,7 +178,8 @@ class Params:
         c = 4.5   # corner boss / magnet inset from the page edge
         x0, x1, y0 = self.overhang, W - self.overhang, self.overhang
         if self.magnet_xy is None:
-            self.magnet_xy = [(x0 + c, y0 + c), (x1 - c, y0 + c)]
+            m = self.magnet[0] / 2 + 1.3   # 4 mm discs in the narrow P3 side strip, clear of the bezel pocket
+            self.magnet_xy = [(x0 + m, y0 + c), (x1 - m, y0 + c)]
         if self.screws_p2 is None:
             ry = self.joint_y - 5.0
             self.screws_p2 = [(x0 + c, y0 + c), (x1 - c, y0 + c), (x0 + c, ry), (x1 - c, ry)]
@@ -195,7 +196,7 @@ class Params:
             self.battery_pos = (x0 + c + 4.5, self.ballast_y0 + self.ballast[1] + 0.3)
         if self.speaker_pos is None:
             ix1 = self.inlay_rect[1]
-            self.speaker_pos = (ix1 - self.speaker[0] - 1.5, self.battery_pos[1] + 12.0)
+            self.speaker_pos = (ix1 - self.speaker[0] - 1.5, self.battery_pos[1] + 5.0)
 
     # ------------------------------------------------------------------ #
     # derived values
@@ -494,10 +495,11 @@ def p1_base(p: Params) -> cq.Workplane:
     ring = ring.cut(box(sx + 4, sx + sw - 4, sy - 5, sy + sh + 5, z1 - w - 3, z1))   # leave corners only
     ring = ring.cut(box(sx - 5, sx + sw + 5, sy + 4, sy + sh - 4, z1 - w - 3, z1))
     body = body.union(ring)
-    for row in range(5):
-        yy = sy + 2.5 + row * (sh - 5) / 4
-        for k in range(9):
-            xx = sx + 3 + k * (sw - 6) / 8
+    rows, cols = int((sh - 5) // 3.2) + 1, int((sw - 6) // 3.0) + 1
+    for row in range(rows):
+        yy = sy + 2.5 + row * (sh - 5) / (rows - 1)
+        for k in range(cols):
+            xx = sx + 3 + k * (sw - 6) / (cols - 1)
             body = body.cut(cyl_z(xx, yy, p.speaker_hole_d / 2, z1 - w - 1, z1 + 1))
     sl, sz = p.speaker_slot
     ymid = sy + sh / 2
@@ -582,7 +584,9 @@ def p3_lid_frame(p: Params) -> cq.Workplane:
 def usb_socket_geom(p: Params):
     """Centre (y, z) of the USB-C socket in the lid's page edge."""
     bx0, bx1, by0, by1 = p.board_rect
-    y = (by0 + by1) / 2 + p.usb_y
+    # socket sits in the strip between the board's hinge-side edge and the hinge, so the
+    # page margins beside the screen stay narrow
+    y = by1 + p.board_clear + 0.3 + p.usb_socket[0] / 2
     z = (p.seam + p.top - p.cover_t) / 2
     return y, z
 
@@ -683,10 +687,11 @@ def p7_inlay(p: Params) -> cq.Workplane:
     body = box(ix0 + c, ix1 - c, iy0 + c, iy1 - c, z1 - p.inlay_t, z1)
     sx, sy = p.speaker_pos
     sw, sh, _ = p.speaker
-    for row in range(5):
-        yy = sy + 2.5 + row * (sh - 5) / 4
-        for k in range(9):
-            xx = sx + 3 + k * (sw - 6) / 8
+    rows, cols = int((sh - 5) // 3.2) + 1, int((sw - 6) // 3.0) + 1
+    for row in range(rows):
+        yy = sy + 2.5 + row * (sh - 5) / (rows - 1)
+        for k in range(cols):
+            xx = sx + 3 + k * (sw - 6) / (cols - 1)
             body = body.cut(cyl_z(xx, yy, p.speaker_hole_d / 2, z1 - 2, z1 + 1))
     return body
 
