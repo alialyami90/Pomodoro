@@ -237,15 +237,15 @@ If two unfound window plants are open at once (morning glory and tulip at 7 AM),
 | patience fern | Filix patientia | Common | Unrolls one leaflet at a time. |
 | study leaf | Monstera studiosa | Common | Split leaves let the light through. |
 | break daisy | Bellis brevis | Common | It opens again after every break. |
-| morning tulip | Tulipa matutina | Hours: before 11 AM | Opens with the first coffee. |
-| quiet lavender | Lavandula quieta | Hours: after 6 PM | Found when the light goes soft. |
-| memory ginkgo | Ginkgo memoria | Milestone 30 | Thirty sessions. It remembers each. |
-| cat-tail | Typha felina | Milestone 100 | A hundred sessions. Soft as a tail. |
+| morning tulip | Tulipa matutina | Hours: 4 to 11 AM | Opens with the first coffee. |
+| quiet lavender | Lavandula quieta | Hours: 6 PM to 4 AM | Found when the light goes soft. |
+| memory ginkgo | Ginkgo memoria | Milestone: 30 sessions | Thirty sessions. It remembers each. |
+| cat-tail | Typha felina | Milestone: 100 sessions | A hundred sessions. Soft as a tail. |
 | catnip | Nepeta cataria | Feat: 7-day streak | Every cat you know will approve. |
 | clover | Trifolium constans | Common: any session | Luck is mostly showing up. |
 | desk ivy | Hedera lucerna | Common: any session | It climbs the desk lamp a little. |
-| morning glory | Ipomoea aurora | Hours: early | Up before the sun, and so were you. |
-| noon sunflower | Helianthus meridies | Hours: noon | It faces the work at midday. |
+| morning glory | Ipomoea aurora | Hours: early | Up early, and so were you. |
+| noon sunflower | Helianthus meridies | Hours: noon | Turns to face the midday sun. |
 | chamomile | Matricaria hora | Hours: tea time | Grown while the kettle boils. |
 | weekend poppy | Papaver otium | Hours: weekends | Only opens on slow days off. |
 | cherry blossom | Prunus vernalis | Season: spring | Here for a few weeks of spring. |
@@ -263,7 +263,7 @@ If two unfound window plants are open at once (morning glory and tulip at 7 AM),
 | sweet pea | Lathyrus dulcis | Feat: no skips | Four sessions, every break taken. |
 | revival fern | Pleopeltis rediviva | Feat: comeback | Dry for days, green again today. |
 | bluebell | Hyacinthoides longa | Feat: long focus | One long, unbroken focus. |
-| edelweiss | Leontopodium summa | Feat: goal day | Found at the top of a goal day. |
+| edelweiss | Leontopodium summa | Feat: goal day | Grows where the day's goal is reached. |
 | forget-me-not | Myosotis memor | Feat: 30 days | Thirty days. It won't forget them. |
 
 The line of fun shows on New plant under how the plant was found, in `fr_r_13`. Each line fits in two lines of the 160 px column (measured). All 32 plants are drawn.
