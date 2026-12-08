@@ -188,7 +188,7 @@ Each history page shows itself once at the end of its period (day, week, month, 
 | Screen asleep (dimmed) | The first tap only wakes it and does nothing else. |
 | Midnight during focus | The session belongs to the day it started (by the 4 AM rule). |
 | Settings changed mid-cycle | New timings start with the next focus or break. |
-| Save failed | A flash write fails: the old data is kept. The only signs are an orange dot on the settings button on Ready and "NOT SAVED: RESTART" in the Device page header instead of the battery level. Both clear on the next good save. |
+| Save failed | A flash write fails and the old data is kept. The only signs are an orange dot on the settings button on Ready, and "NOT SAVED: RESTART" in the header of both Settings pages, instead of "TIMINGS · 1 OF 2" or the battery level. Both clear on the next good save. To restart, hold the power key for 2 s, then press it again. |
 | Low battery | Under 15%, Ready's header right reads "LOW BATTERY · 10:42 AM". The Device page header always shows the level ("BATTERY 82%", or "CHARGING"). Needs the board's battery reading, checked at bring-up. |
 | Past days | Only what was done is shown. Empty goal frames appear on today's page only, and Week leaves are orange for every finished session, not only on goal days. |
 | Goal reached | The last goal box on Ready gets the stamp, and the Today page is offered (dot on history). Focus can go on, and extra sessions still count. |
