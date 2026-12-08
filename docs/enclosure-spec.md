@@ -58,7 +58,7 @@ The book has two halves joined by a hinge along the back long edge. Every size i
 | Hinge stop | 105° | Hard stop: the upper spine lands on the lower spine's sloped face |
 | Rear foot | A 3 mm heel, 19 mm behind the hinge axis, blended into the spine's round | On a 0.5 mm silicone strip |
 | Front feet | 2 silicone bumpers, 7.9 × 2.2 mm | Under the front corners of P2 |
-| Ballast | One stock 25 × 10 mm steel bar cut to 76 mm (≈ 149 g) + a 76 × 40 × 3 mm under-plate (≈ 72 g) + a 20 × 30 × 2 mm piece under the speaker (≈ 9 g) | Bar across the front of the base (the lid's closing magnets pull on it); plates under the battery and speaker |
+| Ballast | One stock 25 × 10 mm bright steel bar cut to 76 mm (≈ 149 g) + a 76 × 40 × 3 mm under-plate (≈ 72 g) + a 20 × 30 × 2 mm piece under the speaker (≈ 9 g) | Bar across the front of the base (it backs the closing magnets); plates under the battery and speaker |
 
 **Staying upright.** The lid's centre of mass sits behind the hinge at the stop, so the steel in the front of the base does the work (the rear foot is now only a short heel). Target: a 2 N push at the top edge of the open lid doesn't lift the front of the book. Current result: it tips at 3.1 N on the screen centre, 2.3 N on the top row and 2.05 N at the lid's top edge. Weigh the real board and battery and re-run `build.py` before the final print.
 
@@ -81,7 +81,7 @@ Nine printed parts plus two pin caps and a two-piece hinge test. The colour spli
 | Hardware | Qty | Notes |
 | --- | --- | --- |
 | Steel hinge pins, 3 × 26 mm | 2 | |
-| Neodymium discs, 4 × 3 mm and 4 × 1 mm | 2 + 1 | Two in the lid strip pull on the steel bar to keep the book shut; one thin disc in the base under the lid sensor |
+| Neodymium discs, 4 × 3 mm and 4 × 1 mm | 2 + 3 | Two in the lid strip pull on two thin discs in the base (backed by the steel bar), about 1 N for the pair; one more thin disc in the base under the lid sensor |
 | Hall-effect switch, 3.3 V (or reed switch) | 1 | In P3's strip above the screen (front-left corner), wired to GPIO18 on the 12-pin header |
 | LiPo LP604050, 3.7 V, ≈ 1500 mAh, 6 × 40 × 50 mm, ≈ 30 g, MX1.25 plug | 1 | Check plug polarity against the board |
 | Steel flat bar 25 × 10 mm, cut to 76 mm | 1 | ≈ 149 g |

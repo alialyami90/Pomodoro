@@ -114,7 +114,8 @@ class Params:
     bezel_caption: str = "Drawn from life, one quiet hour at a time"  # printed label, not modelled
 
     # ---- base contents ----
-    ballast: tuple = (76.0, 25.0, 10.0)    # steel, 8 mm thick: two 12 x 8 flat bars side by side, cut to 86 (~130 g)
+    ballast: tuple = (76.0, 25.0, 10.0)    # one stock 25 x 10 bright (cold-drawn) steel flat bar, cut to 76 (~149 g)
+    ballast_recess: float = 0.6           # depth of the bar's locating recess in P2 (deepen if the bar is thick)
     under_plate: tuple = (76.0, 40.0, 3.0)  # steel plate under the battery and speaker (~72 g); insulate with Kapton tape
     speaker_shim: float = 2.0             # extra steel under the speaker only (fills the space below it)
     ballast_y0: float = 4.75
@@ -130,9 +131,10 @@ class Params:
     caption_label: tuple = (50.0, 10.0, 0.4)  # recess in P6 for a printed paper caption label
 
     # ---- magnets and sensor ----
-    magnet: tuple = (4.0, 3.0)            # lid closing discs d x t; they pull on the steel ballast bar
-    magnet_skin: float = 0.6              # blind pockets: skin left on the visible face (try a test coupon)
-    sensor_magnet: tuple = (4.0, 1.0)     # target disc for the hall switch, in P1's top wall
+    magnet: tuple = (4.0, 3.0)            # lid closing discs d x t, in P3's strip above the screen
+    magnet_skin: float = 0.6              # P1 blind pockets: skin left on the visible face (try a test coupon)
+    lid_magnet_skin: float = 1.9          # P3 blind pockets: sets the closing gap (2.5 mm to the base discs, ~1.1 N pair)
+    sensor_magnet: tuple = (4.0, 1.0)     # base discs in P1's top wall: hall target + one under each lid magnet
     magnet_clear: float = 0.15
     magnet_xy: list | None = None         # front corners
     sensor_xy: tuple | None = None        # hall sensor in lid / target magnet in base
@@ -141,6 +143,7 @@ class Params:
     insert_depth: float = 4.0
     m2_clear: float = 2.4
     m2_head: float = 4.2
+    bezel_csk_d: float = 4.6              # bezel screws: M2 head ends level with the label recess floor
     boss_d: float = 7.0
     spine_screws_x: list | None = None    # P1->P5, P3->P8
 
@@ -178,7 +181,8 @@ class Params:
         x0, x1, y0 = self.overhang, W - self.overhang, self.overhang
         if self.magnet_xy is None:
             # in the lid's front strip (above the screen), over the steel bar in the base
-            my = y0 + 0.8 + self.magnet[0] / 2 + self.magnet_clear
+            # as far back as a 0.8 mm wall to the bezel pocket allows (more of the disc over the bar)
+            my = self.bezel_rect[2] - 0.8 - self.magnet[0] / 2 - self.magnet_clear
             self.magnet_xy = [(W / 2 - 15.0, my), (W / 2 + 15.0, my)]
         if self.screws_p2 is None:
             # rear only: P2's front edge hooks under lips in P1 (p2_front_hooks), which frees the
@@ -484,12 +488,12 @@ def p1_base(p: Params) -> cq.Workplane:
         body = body.cut(cyl_z(x, y, p.insert_hole / 2, z0 - 0.1, z0 + p.insert_depth + 0.5))
     # hall-switch target disc: pocket from below in the top wall, skin on the visible face
     # (no closing magnets in the base: the lid's magnets pull on the steel bar)
+    # Same 4 x 1 disc under each lid magnet: it sits over the steel bar and closes the book.
+    # Pockets stay inside the 1.6 mm wall (1.0 pocket + 0.6 skin), nothing hangs below it.
     smd, smt = p.sensor_magnet
-    sx_, sy_ = p.sensor_xy
     ztop = z1 - p.magnet_skin
-    body = body.union(cyl_z(sx_, sy_, smd / 2 + 1.2, min(ztop - smt - 0.2, z1 - w), z1)
-                      .intersect(box(p.x0, p.x1, p.y0, p.joint_y, z0, z1)))
-    body = body.cut(cyl_z(sx_, sy_, smd / 2 + p.magnet_clear, ztop - smt - 0.2, ztop))
+    for (x, y) in [p.sensor_xy] + list(p.magnet_xy):
+        body = body.cut(cyl_z(x, y, smd / 2 + p.magnet_clear, z1 - w - 0.1, ztop))
     # slots for P2's front hooks
     for h in p2_front_hooks(p, grow=0.2):
         body = body.cut(h)
@@ -527,12 +531,15 @@ def p2_front_hooks(p: Params, grow: float = 0.0):
     Fit the noses first, swing P2 up, then the two rear screws. grow = clearance (P1 slots)."""
     z0 = p.cover_t
     y_in = p.y0 + p.wall          # inner face of P1's front wall
+    g, k = grow, grow * (2 ** 0.5 - 1)
+    # side profile (Y, Z): post + a 0.6 mm nose with a 45 deg underside (prints clean, leads in);
+    # the slot leaves 0.8 mm of P1's front wall
+    prof = [(y_in + 0.05 - g, z0 - 0.01), (y_in + 0.85 + g, z0 - 0.01), (y_in + 0.85 + g, z0 + 2.4 + g),
+            (y_in - 0.6 - g, z0 + 2.4 + g), (y_in - 0.6 - g, z0 + 1.8 - k), (y_in + 0.05 - g, z0 + 1.15 - k)]
     out = []
     for xc in (p.width / 2 - 25.0, p.width / 2 + 25.0):
-        xa, xb = xc - 3.0, xc + 3.0
-        post = box(xa - grow, xb + grow, y_in + 0.05 - grow, y_in + 0.85 + grow, z0 - 0.01, z0 + 2.4 + grow)
-        nose = box(xa - grow, xb + grow, y_in - 0.9 - grow, y_in + 0.85 + grow, z0 + 1.2 - grow, z0 + 2.4 + grow)
-        out.append(post.union(nose))
+        xa, xb = xc - 5.0 - g, xc + 5.0 + g
+        out.append(cq.Workplane("YZ", origin=(xa, 0, 0)).polyline(prof).close().extrude(xb - xa))
     return out
 
 
@@ -546,7 +553,7 @@ def p2_back_cover(p: Params) -> cq.Workplane:
     # ballast locating recess on the inside face
     bx, by, bz = p.ballast
     x0 = (p.width - bx) / 2
-    body = body.cut(box(x0 - 0.3, x0 + bx + 0.3, p.ballast_y0 - 0.3, p.ballast_y0 + by + 0.3, p.cover_t - 0.6, p.cover_t + 1))
+    body = body.cut(box(x0 - 0.3, x0 + bx + 0.3, p.ballast_y0 - 0.3, p.ballast_y0 + by + 0.3, p.cover_t - p.ballast_recess, p.cover_t + 1))
     for h in p2_front_hooks(p):
         body = body.union(h)
     # foot locating dimples
@@ -576,7 +583,7 @@ def p3_lid_frame(p: Params) -> cq.Workplane:
     # closing magnets: blind pockets from the cover side, a thin skin hides them on the page
     md, mt = p.magnet
     for (x, y) in p.magnet_xy:
-        body = body.cut(cyl_z(x, y, md / 2 + p.magnet_clear, z0 + p.magnet_skin, zc + 1))
+        body = body.cut(cyl_z(x, y, md / 2 + p.magnet_clear, z0 + p.lid_magnet_skin, zc + 1))
     # lid sensor: hall switch on a small board, in a blind pocket in the front strip
     # (0.8 mm skin on the seam face), open to the cavity for its wires
     sx_, sy_ = p.sensor_xy
@@ -608,7 +615,7 @@ def bezel_screw_y(p: Params) -> float:
 
 def caption_label_y(p: Params) -> float:
     """Label centre: low enough that its paper covers the two countersunk screw heads."""
-    return bezel_screw_y(p) + p.m2_head / 2 + 0.3 - p.caption_label[1] / 2
+    return bezel_screw_y(p) + p.bezel_csk_d / 2 + 0.3 - p.caption_label[1] / 2
 
 
 def usb_socket_geom(p: Params):
@@ -705,8 +712,8 @@ def p6_bezel(p: Params, with_text: bool = True) -> cq.Workplane:
     for dx in p.bezel_screw_x:
         x, y = p.width / 2 + dx, bezel_screw_y(p)
         body = body.cut(cyl_z(x, y, p.m2_clear / 2, z0 - 1, z0 + 5))
-        body = body.cut(cq.Workplane("XY", origin=(0, 0, z0 - 0.01)).center(x, y).circle(p.m2_head / 2)
-                        .workplane(offset=1.0).circle(p.m2_clear / 2).loft())
+        body = body.cut(cq.Workplane("XY", origin=(0, 0, z0 - 0.01)).center(x, y).circle(p.bezel_csk_d / 2)
+                        .workplane(offset=(p.bezel_csk_d - p.m2_clear) / 2).circle(p.m2_clear / 2).loft())
     if with_text:
         # visible face is z = seam (facing down when closed). Reading "up" = -Y.
         face = cq.Plane(origin=(0, 0, z0), xDir=(1, 0, 0), normal=(0, 0, -1))
@@ -828,7 +835,7 @@ def board_dummy(p: Params) -> cq.Workplane:
 def ballast_dummy(p: Params) -> cq.Workplane:
     bx, by, bz = p.ballast
     x0 = (p.width - bx) / 2
-    return box(x0, x0 + bx, p.ballast_y0, p.ballast_y0 + by, p.cover_t - 0.6, p.cover_t - 0.6 + bz)
+    return box(x0, x0 + bx, p.ballast_y0, p.ballast_y0 + by, p.cover_t - p.ballast_recess, p.cover_t - p.ballast_recess + bz)
 
 
 def under_plate_dummy(p: Params) -> cq.Workplane:

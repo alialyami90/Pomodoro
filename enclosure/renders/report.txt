@@ -11,11 +11,11 @@ PASS lid clears the base from 0 to 105 deg (worst 0.000 mm^3)
 PASS hard stop: at 108 deg the upper spine would push 329.1 mm^3 into the stop face
 
 == Tip-over at the stop angle ==
-  P1_base_shell          17.8 g   CoG y=  40.0 z=  10.6
+  P1_base_shell          17.8 g   CoG y=  40.1 z=  10.6
   P2_back_cover          14.5 g   CoG y=  40.4 z=   0.9
   P5_lower_spine         14.7 g   CoG y=  91.1 z=   4.9
   P7_contents_inlay       3.5 g   CoG y=  41.0 z=  13.6
-  P3_lid_frame           12.6 g   CoG y= 108.8 z=  64.1
+  P3_lid_frame           12.6 g   CoG y= 108.8 z=  64.2
   P4_front_cover         18.3 g   CoG y= 113.1 z=  55.0
   P6_plate_bezel          3.3 g   CoG y= 101.4 z=  54.7
   P8_upper_spine         11.5 g   CoG y=  94.5 z=  11.5
@@ -27,7 +27,7 @@ PASS hard stop: at 108 deg the upper spine would push 329.1 mm^3 into the stop f
   battery                30.0 g   CoG y=  50.0 z=   8.0
   speaker                 4.0 g   CoG y=  50.0 z=   9.4
   pins                    2.9 g   CoG y=  89.0 z=  13.3
-total 402 g (lid side 84 g, CoG +18.5 mm from axis); ballast 149 + 81 g; book CoG y=50.8; rear tipping edge y=102.0
+total 401 g (lid side 84 g, CoG +18.5 mm from axis); ballast 149 + 81 g; book CoG y=50.8; rear tipping edge y=102.0
 a push into the screen tips the book at: 3.09 N (screen centre, 67 mm up), 2.32 N (top row of the screen), 2.05 N (top edge of the lid)
 PASS target from the spec: 2 N at the top edge of the open lid
 PASS lid weight alone keeps the book on its feet (restoring moment 202 N*mm)
