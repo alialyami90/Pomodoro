@@ -61,7 +61,7 @@ Two inks on paper, no gradients, no shadows, no rounded cards on the device. Ora
 - **Plant drawing:** a 100×130 drawing box. Lines are 2.4 units blue (about 3 px on screen), finished fills are orange and offset. Strokes still to come are never shown.
 - **Seed:** Ready's empty dashed sheet holds one blue dot at the bottom, where the stem will start.
 - **Stamp:** a 60 px orange ring rotated −14° with session number, time and date (live text in a rotated container).
-- **Scale bar:** one tick per minute (25 at the default) across the full text column, with a taller tick every 5. Done ticks are blue, the rest tint.
+- **Scale bar:** one tick per minute (25 at the default) across the full text column, with a taller tick every 5. Focus settings over 40 minutes use one tick per 2 or 3 minutes so the ticks stay apart. Done ticks are blue, the rest tint.
 - **Pager dots** under History (4 pages) and Plants (6 pages) say where you are; the ‹ › buttons and a swipe both turn the page.
 
 ## Screens
@@ -78,7 +78,7 @@ Every screen is in [`docs/ui/screens.md`](ui/screens.md) with a picture and exac
 | New plant | Paper | Focus ends on a plant never found before | Header "NEW PLANT" and the break countdown. Plant in an orange ring, common name, Latin name, how it was found ("FEAT · 7-DAY STREAK"), a line of fun, "12 OF 32 PLANTS FOUND", add to collection. Stays until tapped. |
 | Short break | Blue | Focus finished | Finished plant in paper lines with orange fill and stamp. Title is the plant's name, "SESSION DONE", "Five-minute break. Look out a window.", 5-minute timer, skip break. |
 | Long break | Orange | After every 4th session | "Long break.", "Four sessions done. Go for a walk.", "NEW: PATIENCE FERN", the last four plants as cards, 15-minute timer, skip break. |
-| Today | Paper | History page 1; also after the goal is met or at 9 PM | Up to 8 cells: finished sessions with plant and time, then dashed frames for what is left of today's goal, then unfinished sessions. Count, focus time, streak, kinds of plant. |
+| Today | Paper | History page 1; also after the goal is met or at 9 PM | Up to 8 cells: finished sessions with plant and time, then dashed frames for what is left of today's goal, then unfinished sessions. An unfinished session always keeps its cell (5 finished, goal 8, 1 unfinished shows 5 + 2 + 1). Count, focus time, streak, kinds of plant. |
 | Week | Paper | History page 2; also on Saturday evening | A stack of pressed leaves per day, one orange leaf per finished session, totals, best day. |
 | Month | Paper | History page 3; also on the first evening of a month | One off-register ink dot per day, size by count, totals, change vs last month, new plants. No "missed days" count. |
 | Year | Orange | History page 4; also on New Year's Eve | "Flora of 2026": total sessions and hours, the index of months (from the first month with a session), most-found plant, longest streak. |
@@ -101,7 +101,7 @@ The long-break count runs within a day and starts again from one each new day. T
 | Daily goal | 8 sessions | 1 to 12 | 1 |
 | Sound | Soft | Soft, loud, off | |
 
-The scale bar always shows one tick per minute of the chosen focus time, so it has 25 ticks only at the default.
+The scale bar shows one tick per minute of the chosen focus time (one per 2 or 3 minutes above 40 minutes), so it has 25 ticks only at the default.
 
 ## Flow
 

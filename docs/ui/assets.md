@@ -21,7 +21,7 @@ All `.c` files that use LVGL are wrapped in `#if __has_include("lvgl.h")`, so th
 `herb_species.h` (plain C, no LVGL) holds, for each of the 32 plants, in the order of `herb_species_id_t`:
 
 - `latin`, `common`, `rule_text` (the hint word on a locked Plants cell), the find rule (`rule`, `rule_value`, see the comments in `herb_species.h`; an hour window is stored as from × 100 + to) and `tier` (which Plants page). The enum index is what a plate record stores; never reorder it, only append.
-- `strokes`: the drawing as polylines, in drawing order. Points are in tenths of a plate unit, inside the 100 x 130 plate box. Multiply by the plate's scale to get screen pixels (large plate: 1.24, so `px = v * 124 / 1000`). One stroke can hold several sub-paths (monstera's veins). `len10` gives each stroke's ink length, and the species' total, so the drawing can grow by length.
+- `strokes`: the drawing as polylines, in drawing order. Points are in tenths of a plate unit, inside the 100 x 130 plate box. Multiply by the plate's scale to get screen pixels (large plate: 1.24, so `px = v * 124 / 1000`). One stroke can hold several sub-paths (monstera's veins); the generator writes the largest count as `HERB_MAX_SUBPATHS` into `herb_species.h`, so the firmware sizes its buffers to draw every plant in full. `len10` gives each stroke's ink length, and the species' total, so the drawing can grow by length.
 
 The flattening keeps segments at or under 1.5 units (about 2 px on the large plate). The build checks the polylines against the original SVG paths and fails if they differ.
 
