@@ -48,7 +48,7 @@ class Params:
     width: float = 84.0           # cover width along the spine (X): board + USB socket + page margins
     depth: float = 89.0           # front edge of cover to hinge axis (Y): bezel + page margins + hinge zone
     min_half_t: float = 13.0      # minimum thickness of each half (cover board + shell)
-    cover_t: float = 2.6          # cover board thickness (P2, P4)
+    cover_t: float = 2.0          # cover board thickness (P2, P4)
     overhang: float = 2.0         # cover boards overhang the page block (front, sides)
     wall: float = 1.6             # shell walls (4 perimeters at 0.4 mm)
     joint_y: float | None = None  # where the shells meet the spine parts (default depth - 12)
@@ -60,9 +60,9 @@ class Params:
     stop_clear: float = 0.2       # gap between lid rear face and base slope at the stop
     spine_inner_clear: float = 0.4  # radial gap between the lid's round edge and P5
     spine_outer_r: float = 16.0   # P5 outer radius about the axis (closed depth = depth + this)
-    spine_foot_back: float = 28.0 # flat rear foot reaches this far behind the axis (Y)
+    spine_foot_back: float = 19.0 # flat rear foot reaches this far behind the axis (Y)
     rear_pad_t: float = 0.5       # silicone/felt strip under P5's foot (foot is raised by this)
-    spine_corner_r: float = 3.0   # rounding of the foot's rear bottom corner
+    spine_corner_r: float = 6.0   # rounding of the foot's rear bottom corner
     knuckle_r: float = 5.0        # end-knuckle radius around the pin
     knuckle_clear: float = 0.4    # radial / axial clearance around knuckles
     base_knuckle_len: float = 12.0  # P5 end knuckles, from the cover edge inward
@@ -76,6 +76,7 @@ class Params:
     cap_peg_d: float = 3.3        # cap peg: ~0.15 interference in the 3.15 pin hole (+ a drop of CA)
     cap_peg_l: float = 2.0
     wire_bore_d: float = 7.0      # hollow middle of the hinge (MX1.25 plug ~5 x 3.5 passes)
+    ribbon_w: float = 10.0        # grosgrain bookmark ribbon, glued in P5's slot, covers the wire gap
     wire_slot_w: float = 7.0      # radial exits into lid and base
     wire_x: tuple | None = None   # X range of the hollow wire passage (default: centre +-13)
 
@@ -103,25 +104,20 @@ class Params:
 
     # ---- bezel P6 ----
     bezel_t: float = 1.2          # = window lip depth (spec: <= 1.2)
-    # bezel extents around the board: sides / top edge / hinge side (room for corners, snaps, label, screws)
+    # bezel extents around the board: sides / top edge / hinge side (room for the ledge, label, screws)
     bezel_ext: tuple = (38.4, 27.1, 38.5)
     bezel_ledge: float = 1.5      # P3 ledge the bezel rests on
-    bezel_screw_x: tuple = (-24.0, 24.0)  # two M2 screws on the hinge-side edge (from centre)
+    bezel_screw_x: tuple = (-22.0, 22.0)  # two M2 screws on the hinge-side edge (from centre)
     bezel_rule_off: float = 2.0   # engraved rule around the window
     bezel_rule_w: float = 0.9          # >= 0.8 so it survives slicing
     engrave: float = 0.4
-    bezel_title: str = ""               # dropped to keep the page tight around the screen
-    bezel_title_size: float = 7.0       # Plex Mono Bold strokes >= 0.8 mm need >= 6.5 mm
     bezel_caption: str = "Drawn from life, one quiet hour at a time"  # printed label, not modelled
-    snap_w: float = 8.0
-    snap_h: float = 6.0           # arm length; strain ~1.5*t*bump/h^2 = 1 %
-    snap_t: float = 0.8
-    snap_bump: float = 0.3
 
     # ---- base contents ----
-    ballast: tuple = (62.0, 24.0, 9.0)    # steel, 8 mm thick: two 12 x 8 flat bars side by side, cut to 86 (~130 g)
-    under_plate: tuple = (70.0, 40.0, 3.0)  # steel plate under the battery and speaker (~70 g); insulate with Kapton tape
-    ballast_y0: float = 4.0
+    ballast: tuple = (76.0, 25.0, 10.0)    # steel, 8 mm thick: two 12 x 8 flat bars side by side, cut to 86 (~130 g)
+    under_plate: tuple = (76.0, 40.0, 3.0)  # steel plate under the battery and speaker (~72 g); insulate with Kapton tape
+    speaker_shim: float = 2.0             # extra steel under the speaker only (fills the space below it)
+    ballast_y0: float = 4.75
     battery: tuple = (50.0, 40.0, 6.0)    # LP604050 LiPo, ~1500 mAh, 6.0 x 40 x 50 mm, MX1.25 lead
     battery_pos: tuple | None = None      # min corner (X, Y)
     speaker: tuple = (20.0, 30.0, 4.5)    # 2030 speaker, turned 90 deg to sit beside the battery
@@ -131,10 +127,12 @@ class Params:
     speaker_slot: tuple = (12.0, 1.5)     # side page-edge slots (Y length x Z height)
     inlay_rect: tuple | None = None       # x0, x1, y0, y1 of the contents plate on top of P1 (inside the bezel outline)
     inlay_t: float = 0.6          # P7 is tipped on top of P1; the lid's bezel sits this much deeper
-    caption_label: tuple = (50.0, 6.0, 0.4)  # recess in P6 for a printed paper caption label
+    caption_label: tuple = (50.0, 10.0, 0.4)  # recess in P6 for a printed paper caption label
 
     # ---- magnets and sensor ----
-    magnet: tuple = (4.0, 2.0)            # disc d x t
+    magnet: tuple = (4.0, 3.0)            # lid closing discs d x t; they pull on the steel ballast bar
+    magnet_skin: float = 0.6              # blind pockets: skin left on the visible face (try a test coupon)
+    sensor_magnet: tuple = (4.0, 1.0)     # target disc for the hall switch, in P1's top wall
     magnet_clear: float = 0.15
     magnet_xy: list | None = None         # front corners
     sensor_xy: tuple | None = None        # hall sensor in lid / target magnet in base
@@ -143,7 +141,7 @@ class Params:
     insert_depth: float = 4.0
     m2_clear: float = 2.4
     m2_head: float = 4.2
-    boss_d: float = 8.0
+    boss_d: float = 7.0
     spine_screws_x: list | None = None    # P1->P5, P3->P8
 
     # ---- feet ----
@@ -179,12 +177,14 @@ class Params:
         c = 4.5   # corner boss / magnet inset from the page edge
         x0, x1, y0 = self.overhang, W - self.overhang, self.overhang
         if self.magnet_xy is None:
-            # 4 mm discs in the lid's front strip (above the screen), 0.8 mm skin to the page edge
+            # in the lid's front strip (above the screen), over the steel bar in the base
             my = y0 + 0.8 + self.magnet[0] / 2 + self.magnet_clear
-            self.magnet_xy = [(W / 2 - 28.0, my), (W / 2 + 28.0, my)]
+            self.magnet_xy = [(W / 2 - 15.0, my), (W / 2 + 15.0, my)]
         if self.screws_p2 is None:
-            ry = self.joint_y - 4.0
-            self.screws_p2 = [(x0 + c, y0 + c), (x1 - c, y0 + c), (x0 + c, ry), (x1 - c, ry)]
+            # rear only: P2's front edge hooks under lips in P1 (p2_front_hooks), which frees the
+            # front for a full-width steel bar
+            ry = self.joint_y - 2.6      # boss runs into the rear wall, clipped at the joint
+            self.screws_p2 = [(x0 + c, ry), (x1 - c, ry)]
         if self.spine_screws_x is None:
             self.spine_screws_x = [22.0, W - 22.0]
         if self.foot_xy is None:
@@ -193,7 +193,8 @@ class Params:
         if self.inlay_rect is None:
             self.inlay_rect = (bx0 + 0.6, bx1 - 0.6, by0 + 0.6, by1 - 0.6)
         if self.sensor_xy is None:
-            self.sensor_xy = (W / 2 + 12.0, y0 + 0.8 + self.magnet[0] / 2 + self.magnet_clear)
+            # front-left corner, clear of the bar's end and >= 20 mm from the closing magnets
+            self.sensor_xy = (x0 + 1.2 + 2.0, y0 + 1.2 + 1.75)
         if self.battery_pos is None:
             self.battery_pos = (x0 + self.wall + 0.6, self.ballast_y0 + self.ballast[1] + 0.3)
         if self.speaker_pos is None:
@@ -210,7 +211,7 @@ class Params:
     @property
     def half_t(self) -> float:
         """Both halves share one thickness so the hinge geometry stays symmetric."""
-        return max(self.min_half_t, round(self.lid_needed + 0.05, 1))
+        return max(self.min_half_t, math.ceil(self.lid_needed * 10 - 1e-6) / 10)
 
     @property
     def seam(self) -> float:
@@ -433,7 +434,8 @@ def p5_lower_spine(p: Params) -> cq.Workplane:
     for x in p.spine_screws_x:
         body = body.cut(cyl_y(x, p.cover_t + 4.0, p.insert_hole / 2, p.joint_y - 0.1, p.joint_y + p.insert_depth + 0.5))
     # ribbon slot (bookmark glued in here, peeks out at the front when closed)
-    body = body.cut(box(p.width / 2 - 3.5, p.width / 2 + 3.5, p.joint_y - 0.1, p.joint_y + 1.2, az - 1.4, az + 0.1))
+    rw = p.ribbon_w / 2 + 0.25   # wide enough to lie over the wire gap in the gutter
+    body = body.cut(box(p.width / 2 - rw, p.width / 2 + rw, p.joint_y - 0.1, p.joint_y + 1.2, az - 1.4, az + 0.1))
     return body
 
 
@@ -478,17 +480,19 @@ def p1_base(p: Params) -> cq.Workplane:
     body = body.cut(cav)
     # bosses: P2 screws (insert from below) + magnet pockets from the top
     for (x, y) in p.screws_p2:
-        body = body.union(cyl_z(x, y, p.boss_d / 2, z0, z1))
+        body = body.union(cyl_z(x, y, p.boss_d / 2, z0, z1).intersect(box(p.x0, p.x1, p.y0, p.joint_y, z0, z1)))
         body = body.cut(cyl_z(x, y, p.insert_hole / 2, z0 - 0.1, z0 + p.insert_depth + 0.5))
-    md, mt = p.magnet
-    for (x, y) in list(p.magnet_xy) + [p.sensor_xy]:
-        if (x, y) not in p.screws_p2:   # short boss, stays clear of the ballast below
-            ballast_top = p.cover_t - 0.6 + p.ballast[2]
-            boss = cyl_z(x, y, md / 2 + 1.6, max(z1 - mt - 0.6, ballast_top + 0.3), z1)
-            body = body.union(boss.intersect(box(p.x0, p.x1, p.y0, p.joint_y, z0, z1)))
-    # magnet pockets (the sensor's magnet ends up under P7)
-    for (x, y) in list(p.magnet_xy) + [p.sensor_xy]:
-        body = body.cut(cyl_z(x, y, md / 2 + p.magnet_clear, z1 - mt - 0.1, z1 + 1))
+    # hall-switch target disc: pocket from below in the top wall, skin on the visible face
+    # (no closing magnets in the base: the lid's magnets pull on the steel bar)
+    smd, smt = p.sensor_magnet
+    sx_, sy_ = p.sensor_xy
+    ztop = z1 - p.magnet_skin
+    body = body.union(cyl_z(sx_, sy_, smd / 2 + 1.2, min(ztop - smt - 0.2, z1 - w), z1)
+                      .intersect(box(p.x0, p.x1, p.y0, p.joint_y, z0, z1)))
+    body = body.cut(cyl_z(sx_, sy_, smd / 2 + p.magnet_clear, ztop - smt - 0.2, ztop))
+    # slots for P2's front hooks
+    for h in p2_front_hooks(p, grow=0.2):
+        body = body.cut(h)
     # speaker: locating ribs + "dotted leader" sound holes + side slots
     sx, sy = p.speaker_pos
     sw, sh, st = p.speaker
@@ -518,6 +522,20 @@ def p1_base(p: Params) -> cq.Workplane:
     return body
 
 
+def p2_front_hooks(p: Params, grow: float = 0.0):
+    """P2's front edge: two corner hooks (post + nose) that catch in slots in P1's front wall.
+    Fit the noses first, swing P2 up, then the two rear screws. grow = clearance (P1 slots)."""
+    z0 = p.cover_t
+    y_in = p.y0 + p.wall          # inner face of P1's front wall
+    out = []
+    for xc in (p.width / 2 - 25.0, p.width / 2 + 25.0):
+        xa, xb = xc - 3.0, xc + 3.0
+        post = box(xa - grow, xb + grow, y_in + 0.05 - grow, y_in + 0.85 + grow, z0 - 0.01, z0 + 2.4 + grow)
+        nose = box(xa - grow, xb + grow, y_in - 0.9 - grow, y_in + 0.85 + grow, z0 + 1.2 - grow, z0 + 2.4 + grow)
+        out.append(post.union(nose))
+    return out
+
+
 def p2_back_cover(p: Params) -> cq.Workplane:
     body = box(0, p.width, 0, p.joint_y, 0, p.cover_t)
     for (x, y) in p.screws_p2:
@@ -529,6 +547,8 @@ def p2_back_cover(p: Params) -> cq.Workplane:
     bx, by, bz = p.ballast
     x0 = (p.width - bx) / 2
     body = body.cut(box(x0 - 0.3, x0 + bx + 0.3, p.ballast_y0 - 0.3, p.ballast_y0 + by + 0.3, p.cover_t - 0.6, p.cover_t + 1))
+    for h in p2_front_hooks(p):
+        body = body.union(h)
     # foot locating dimples
     for (x, y) in p.foot_xy:
         body = body.cut(cyl_z(x, y, p.foot[0] / 2 + 0.2, -1, 0.3))
@@ -542,10 +562,7 @@ def p3_lid_frame(p: Params) -> cq.Workplane:
     body = box(p.x0, p.x1, p.y0, p.joint_y, z0, zc)
     bx0, bx1, by0, by1 = p.bezel_rect
     cx0, cx1, cy0, cy1 = p.lid_cavity
-    pocket = box(bx0, bx1, by0, by1, z0 - 1, zb)
-    for n in _bezel_notches(p):
-        pocket = pocket.cut(n)
-    body = body.cut(pocket)                                                  # bezel pocket (+ recess for P7)
+    body = body.cut(box(bx0, bx1, by0, by1, z0 - 1, zb))                                                  # bezel pocket (+ recess for P7)
     for h in _front_hooks(p, grow=0.15, zgrow=0.25):   # room for the tongue to sag a little
         body = body.cut(h)                                                   # lips for P6's front hooks
     body = body.cut(box(cx0, cx1, cy0, cy1, z0 - 1, zc + 1))                # open frame (P4 is the back)
@@ -553,27 +570,17 @@ def p3_lid_frame(p: Params) -> cq.Workplane:
     # bezel screw bosses on the hinge side (inserts)
     cx = p.width / 2
     for dx in p.bezel_screw_x:
-        x, y = cx + dx, by1 - 3.0
-        body = body.union(cyl_z(x, y, 3.0, zb, zc).intersect(box(x - 4, x + 4, y - 4, cy1 + 0.0 + 4, z0, zc)))
+        x, y = cx + dx, bezel_screw_y(p)
+        body = body.union(cyl_z(x, y, 3.5, zb, zc).intersect(box(x - 4, x + 4, y - 4, cy1 + 0.0 + 4, z0, zc)))
         body = body.cut(cyl_z(x, y, p.insert_hole / 2, z0, zb + p.insert_depth + 0.5))
-    # snap windows for the bezel tabs (front, left, right)
-    zw0, zw1 = zb + p.snap_h - 1.6, zb + p.snap_h + 0.3
-    for (x, y, nx, ny) in _snap_sites(p):
-        g = 0.6
-        if nx:
-            xs = cx0 if nx < 0 else cx1
-            body = body.cut(box(xs - g if nx < 0 else xs, xs if nx < 0 else xs + g,
-                                y - p.snap_w / 2 - 0.3, y + p.snap_w / 2 + 0.3, zw0, zw1))
-        else:
-            body = body.cut(box(x - p.snap_w / 2 - 0.3, x + p.snap_w / 2 + 0.3, cy0 - g, cy0, zw0, zw1))
-    # closing magnets in the seam face
+    # closing magnets: blind pockets from the cover side, a thin skin hides them on the page
     md, mt = p.magnet
     for (x, y) in p.magnet_xy:
-        body = body.cut(cyl_z(x, y, md / 2 + p.magnet_clear, z0 - 1, z0 + mt + 0.1))
+        body = body.cut(cyl_z(x, y, md / 2 + p.magnet_clear, z0 + p.magnet_skin, zc + 1))
     # lid sensor: hall switch on a small board, in a blind pocket in the front strip
     # (0.8 mm skin on the seam face), open to the cavity for its wires
     sx_, sy_ = p.sensor_xy
-    body = body.cut(box(sx_ - 2.75, sx_ + 2.75, sy_ - 1.75, cy0 + 0.5, z0 + 0.8, zc + 1))   # >= 1.2 mm to the page edge
+    body = body.cut(box(sx_ - 2.0, sx_ + 2.0, sy_ - 1.75, cy0 + 0.5, z0 + 0.8, zc + 1))   # >= 1.2 mm to both page edges
     # USB-C: female socket of a short FPC extension, in the side page edge
     body = body.cut(usb_socket_cut(p))
     bx0_, bx1_, by0_, by1_ = p.board_rect
@@ -592,6 +599,16 @@ def p3_lid_frame(p: Params) -> cq.Workplane:
         if y < p.joint_y:
             body = body.cut(cyl_z(x, y, (p.locate_pin_d + p.locate_pin_clear) / 2, zc - 2.5, zc + 0.1))
     return body
+
+
+def bezel_screw_y(p: Params) -> float:
+    """The two bezel screws sit on the hinge-side wall, under the printed caption label."""
+    return p.lid_cavity[3] - 2.9
+
+
+def caption_label_y(p: Params) -> float:
+    """Label centre: low enough that its paper covers the two countersunk screw heads."""
+    return bezel_screw_y(p) + p.m2_head / 2 + 0.3 - p.caption_label[1] / 2
 
 
 def usb_socket_geom(p: Params):
@@ -620,16 +637,6 @@ def usb_socket_cut(p: Params) -> cq.Workplane:
         mouth = (cq.Workplane("YZ", origin=(p.x0 - 1.1, 0, 0)).center(y, z)
                  .slot2D(ow, oh).extrude(p.wall + 1.2))
     return pocket.union(mouth)
-
-
-def _bezel_notches(p: Params, grow: float = 0.0):
-    """Front corners of the bezel pocket left solid in P3 so the 4 mm magnet pockets keep a
-    printable wall; P6 is notched to match (grow = clearance)."""
-    bx0, bx1, by0, by1 = p.bezel_rect
-    w, h = 1.3 + grow, 6.5 + grow
-    if True:   # magnets now live in the front strip, so the corners no longer need to stay solid
-        return []
-    return [box(bx0 - 1, bx0 + w, by0 - 1, by0 + h, -100, 100), box(bx1 - w, bx1 + 1, by0 - 1, by0 + h, -100, 100)]
 
 
 def socket_backstop(p: Params) -> cq.Workplane:
@@ -666,14 +673,6 @@ def _front_hooks(p: Params, grow: float = 0.0, zgrow: float | None = None):
     return out
 
 
-def _snap_sites(p: Params):
-    cx0, cx1, cy0, cy1 = p.lid_cavity
-    cy = (cy0 + cy1) / 2
-    # none: snap arms would widen the frame. P6 is held by two front hooks under a lip in P3
-    # (_front_hooks) and two M2 screws on its hinge edge
-    return []
-
-
 def _p4_pins(p: Params):
     zc_y = (p.joint_y + p.cover_end_y) / 2
     return [(10.0, 10.0), (p.width - 10.0, 10.0), (12.0, zc_y), (p.width - 12.0, zc_y)]
@@ -684,8 +683,6 @@ def p6_bezel(p: Params, with_text: bool = True) -> cq.Workplane:
     c = 0.2
     bx0, bx1, by0, by1 = p.bezel_rect
     body = box(bx0 + c, bx1 - c, by0 + c, by1 - c, z0, z0 + p.bezel_t)
-    for n in _bezel_notches(p, grow=0.2):
-        body = body.cut(n)
     for h in _front_hooks(p):
         body = body.union(h)
     scx, scy = p.screen_centre
@@ -704,22 +701,9 @@ def p6_bezel(p: Params, with_text: bool = True) -> cq.Workplane:
         part = L.union(L2).intersect(keep)   # where the cavity wall is this close, it locates the board itself
         if part.solids().size():
             body = body.union(part)
-    # snap tabs (front, left, right)
-    for (x, y, nx, ny) in _snap_sites(p):
-        zt0, zt1 = z0 + p.bezel_t, z0 + p.bezel_t + p.snap_h
-        t, bump = p.snap_t, p.snap_bump
-        if nx:
-            xs = (x + 0.15) if nx < 0 else (x - 0.15)
-            arm = box(min(xs, xs - nx * t), max(xs, xs - nx * t), y - p.snap_w / 2, y + p.snap_w / 2, zt0, zt1)
-            nub = box(min(xs, xs + nx * bump), max(xs, xs + nx * bump), y - p.snap_w / 2, y + p.snap_w / 2, zt1 - 1.4, zt1)
-        else:
-            ys = y + 0.15
-            arm = box(x - p.snap_w / 2, x + p.snap_w / 2, ys, ys + t, zt0, zt1)
-            nub = box(x - p.snap_w / 2, x + p.snap_w / 2, ys - bump, ys, zt1 - 1.4, zt1)
-        body = body.union(arm).union(nub)
     # screw holes (countersunk on the visible face)
     for dx in p.bezel_screw_x:
-        x, y = p.width / 2 + dx, by1 - 3.0
+        x, y = p.width / 2 + dx, bezel_screw_y(p)
         body = body.cut(cyl_z(x, y, p.m2_clear / 2, z0 - 1, z0 + 5))
         body = body.cut(cq.Workplane("XY", origin=(0, 0, z0 - 0.01)).center(x, y).circle(p.m2_head / 2)
                         .workplane(offset=1.0).circle(p.m2_clear / 2).loft())
@@ -733,15 +717,9 @@ def p6_bezel(p: Params, with_text: bool = True) -> cq.Workplane:
         body = body.cut(rule)
         top_gap = (scy - wh / 2) - (by0 + c)
         bot_gap = (by1 - c) - (scy + wh / 2)
-        # title: 5 mm bold caps (strokes ~0.8 mm, same rule as the cover relief)
-        t1 = None if not p.bezel_title else (cq.Workplane(face).center(scx, -(scy - wh / 2 - top_gap / 2 - 0.3))
-              .text(p.bezel_title, p.bezel_title_size, -p.engrave, font=p.mono_font, fontPath=p.mono_font_path, kind="bold",
-                    halign="center", valign="center", combine=False))
-        if t1 is not None:
-            body = body.cut(t1)
         # caption: too fine to print, so it goes on a printed paper label set into this recess
         lw_, lh_, ld_ = p.caption_label
-        ly = scy + wh / 2 + bot_gap / 2 - 1.0
+        ly = caption_label_y(p)
         body = body.cut(box(scx - lw_ / 2, scx + lw_ / 2, ly - lh_ / 2, ly + lh_ / 2, z0 - 1, z0 + ld_))
     return body
 
@@ -751,8 +729,6 @@ def p7_inlay(p: Params) -> cq.Workplane:
     c = 0.2
     z1 = p.seam + p.inlay_t
     body = box(ix0 + c, ix1 - c, iy0 + c, iy1 - c, z1 - p.inlay_t, z1)
-    for n in _bezel_notches(p, grow=0.2):
-        body = body.cut(n)
     sx, sy = p.speaker_pos
     sw, sh, _ = p.speaker
     rows, cols = int((sh - 5) // 3.2) + 1, int((sw - 6) // 3.0) + 1
@@ -859,6 +835,13 @@ def under_plate_dummy(p: Params) -> cq.Workplane:
     ux, uy, uz = p.under_plate
     x0, y0 = p.battery_pos
     return box(x0, x0 + ux, y0, y0 + uy, p.cover_t, p.cover_t + uz)
+
+
+def speaker_shim_dummy(p: Params) -> cq.Workplane:
+    sx, sy = p.speaker_pos
+    sw, sh, _ = p.speaker
+    z0 = p.cover_t + p.under_plate[2]
+    return box(sx, sx + sw, sy, sy + sh, z0, z0 + p.speaker_shim)
 
 
 def battery_dummy(p: Params) -> cq.Workplane:
