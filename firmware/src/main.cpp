@@ -59,6 +59,7 @@ class DevicePlatform : public app::Platform {
   void saveHistory(const core::History& h, int deh) override { storage.saveHistory(h, deh); }
   void eraseHistory() override { storage.eraseHistory(); }
   bool clockValid() override { return services::clockValid(); }
+  bool saveFailed() override { return storage.failed(); }
   void setLocalTime(core::LocalTime t) override {
     // Local wall time -> UTC through the saved zone (UTC when none is set).
     const core::DayNum d = static_cast<core::DayNum>(core::floorDiv(t, 86400));
@@ -85,13 +86,15 @@ struct Forward : ui::Actions {
   void onStart() override { theApp->onStart(); }
   void onPause() override { theApp->onPause(); }
   void onResume() override { theApp->onResume(); }
-  void onEndHeld() override { theApp->onEndHeld(); }
-  void onSkipAsked() override { theApp->onSkipAsked(); }
-  void onPressNow() override { theApp->onPressNow(); }
-  void onKeepDrawing() override { theApp->onKeepDrawing(); }
+  void onStopAsked() override { theApp->onStopAsked(); }
+  void onStopNow() override { theApp->onStopNow(); }
+  void onFinishAsked() override { theApp->onFinishAsked(); }
+  void onFinishNow() override { theApp->onFinishNow(); }
+  void onKeepGoing() override { theApp->onKeepGoing(); }
   void onSkipBreak() override { theApp->onSkipBreak(); }
-  void onAddToHerbarium() override { theApp->onAddToHerbarium(); }
-  void onOpenWrapups() override { theApp->onOpenWrapups(); }
+  void onAddToCollection() override { theApp->onAddToCollection(); }
+  void onOpenHistory() override { theApp->onOpenHistory(); }
+  void onOpenPlants() override { theApp->onOpenPlants(); }
   void onOpenSettings() override { theApp->onOpenSettings(); }
   void onBackToReady() override { theApp->onBackToReady(); }
   void onSwipe(int d) override { theApp->onSwipe(d); }

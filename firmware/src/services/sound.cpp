@@ -16,8 +16,13 @@ QueueHandle_t queue = nullptr;
 
 struct Request {
   const herb_sound_t* snd;
+  const herb_sound_t* over;  // mixed in from sample overAt (bell + thunk), or null
+  uint32_t overAt;
   uint8_t gainPct;
 };
+
+// Focus end: the press thunk lands with the stamp, 0.4 s into the bell (build-notes "Sound").
+constexpr uint32_t kThunkAt = HERB_SOUND_RATE * 4 / 10;
 
 // Starting gains; tune on the real speaker (build-notes.md "Sound").
 constexpr uint8_t kSoftGain = 35;
@@ -64,10 +69,17 @@ void task(void*) {
       memset(chunk, 0, sizeof(chunk));
       for (int k = 0; k < 3; ++k) i2s.write(reinterpret_cast<uint8_t*>(chunk), sizeof(chunk));
     }
-    for (uint32_t i = 0; i < r.snd->n; i += 256) {
-      const uint32_t n = (r.snd->n - i) < 256 ? (r.snd->n - i) : 256;
-      for (uint32_t k = 0; k < n; ++k)
-        chunk[k] = static_cast<int16_t>((static_cast<int32_t>(r.snd->pcm[i + k]) * r.gainPct) / 100);
+    uint32_t total = r.snd->n;
+    if (r.over && r.overAt + r.over->n > total) total = r.overAt + r.over->n;
+    for (uint32_t i = 0; i < total; i += 256) {
+      const uint32_t n = (total - i) < 256 ? (total - i) : 256;
+      for (uint32_t k = 0; k < n; ++k) {
+        const uint32_t at = i + k;
+        int32_t v = at < r.snd->n ? r.snd->pcm[at] : 0;
+        if (r.over && at >= r.overAt && at - r.overAt < r.over->n) v += r.over->pcm[at - r.overAt];
+        v = v * r.gainPct / 100;
+        chunk[k] = static_cast<int16_t>(v > 32767 ? 32767 : (v < -32768 ? -32768 : v));
+      }
       i2s.write(reinterpret_cast<uint8_t*>(chunk), n * sizeof(int16_t));
     }
     // A little silence so the DAC does not click at the end.
@@ -88,9 +100,14 @@ bool soundBegin() {
 
 void soundPlay(app::Sound s, core::Chime chime, bool lidClosed) {
   if (!queue || chime == core::Chime::Off) return;
-  Request r;
+  Request r{};
   switch (s) {
     case app::Sound::Press: r.snd = &herb_snd_press; break;
+    case app::Sound::BellAndPress:
+      r.snd = &herb_snd_bell;
+      r.over = &herb_snd_press;
+      r.overAt = kThunkAt;
+      break;
     case app::Sound::NewSpecies: r.snd = &herb_snd_chime_new; break;
     case app::Sound::Bell: r.snd = &herb_snd_bell; break;
     case app::Sound::Page:

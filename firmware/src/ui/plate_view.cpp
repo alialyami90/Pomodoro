@@ -49,12 +49,6 @@ PlateView::PlateView(lv_obj_t* parent, int x, int y) {
   lv_obj_remove_flag(frame_, LV_OBJ_FLAG_CLICKABLE);
 }
 
-PlateView::~PlateView() {
-  // frame_ and its lines belong to the screen and are deleted with it, maybe
-  // later (lv_obj_delete_async). The point buffers go with the frame, in
-  // freeLinePoints(), so nothing is freed here (F21).
-}
-
 void PlateView::clearLines() {
   for (int i = 0; i < lineCount_; ++i) {
     if (lines_[i]) lv_obj_delete(lines_[i]);
@@ -71,9 +65,7 @@ void PlateView::setSpecies(uint8_t species) {
   clearLines();
   if (fill_) lv_obj_delete(fill_);
   if (line_) lv_obj_delete(line_);
-  if (todo_) lv_obj_delete(todo_);
   fill_ = line_ = nullptr;
-  todo_ = maskImage(frame_, herb_plate_images[species].l_todo, blue(), kTodoOpa);
   drawnLen10_ = 0;
 }
 
@@ -129,7 +121,7 @@ void PlateView::buildStroke(uint8_t index, uint32_t inkLen10, bool animate) {
     lv_obj_set_user_data(l, pts);
     lv_obj_set_style_line_width(l, 3, 0);
     lv_obj_set_style_line_rounded(l, true, 0);
-    lv_obj_set_style_line_color(l, blue(), 0);
+    lv_obj_set_style_line_color(l, lv_color_mix(blue(), paper(), lineOpa_), 0);
     lv_obj_set_pos(l, 0, 0);
     if (animate && !existed) {
       lv_obj_set_style_opa(l, LV_OPA_TRANSP, 0);
@@ -160,32 +152,44 @@ void PlateView::setProgress(uint16_t permille, bool animate) {
   drawnLen10_ = target;
 }
 
-void PlateView::setPressed(lv_color_t ink, bool animateFill) {
+static void slideFill(lv_obj_t* fill, const herb_mask_t& m, uint32_t delayMs) {
+  // From (-3, -2) to the mask's own off-register place (build-notes "Motion").
+  lv_anim_t a;
+  lv_anim_init(&a);
+  lv_anim_set_var(&a, fill);  // deleted with the image, so never outlives it
+  lv_anim_set_values(&a, m.x - 3, m.x);
+  lv_anim_set_duration(&a, 300);
+  lv_anim_set_delay(&a, delayMs);
+  lv_anim_set_path_cb(&a, lv_anim_path_ease_out);
+  lv_anim_set_early_apply(&a, true);
+  lv_anim_set_exec_cb(&a, [](void* o, int32_t v) { lv_obj_set_x(static_cast<lv_obj_t*>(o), v); });
+  lv_anim_set_start_cb(&a, [](lv_anim_t* an) {
+    lv_obj_remove_flag(static_cast<lv_obj_t*>(an->var), LV_OBJ_FLAG_HIDDEN);
+  });
+  lv_anim_start(&a);
+  lv_anim_t b = a;
+  lv_anim_set_values(&b, m.y - 2, m.y);
+  lv_anim_set_exec_cb(&b, [](void* o, int32_t v) { lv_obj_set_y(static_cast<lv_obj_t*>(o), v); });
+  lv_anim_start(&b);
+}
+
+void PlateView::setPressed(lv_color_t line, lv_color_t fill, bool animateFill) {
   clearLines();
-  if (todo_) {
-    lv_obj_delete(todo_);
-    todo_ = nullptr;
-  }
   if (fill_) lv_obj_delete(fill_);
   if (line_) lv_obj_delete(line_);
   const herb_plate_images_t& im = herb_plate_images[species_];
-  fill_ = maskImage(frame_, im.l_fill, orange());
-  line_ = maskImage(frame_, im.l_line, ink);
-  if (animateFill) {
-    // Slide the fill out from under the line to its off-register position.
-    lv_anim_t a;
-    lv_anim_init(&a);
-    lv_anim_set_var(&a, fill_);
-    lv_anim_set_values(&a, im.l_fill.x - 4, im.l_fill.x);
-    lv_anim_set_duration(&a, 300);
-    lv_anim_set_exec_cb(&a, [](void* o, int32_t v) { lv_obj_set_x(static_cast<lv_obj_t*>(o), v); });
-    lv_anim_start(&a);
-    lv_anim_t b = a;
-    lv_anim_set_values(&b, im.l_fill.y - 3, im.l_fill.y);
-    lv_anim_set_exec_cb(&b, [](void* o, int32_t v) { lv_obj_set_y(static_cast<lv_obj_t*>(o), v); });
-    lv_anim_start(&b);
-  }
+  fill_ = maskImage(frame_, im.l_fill, fill);
+  line_ = maskImage(frame_, im.l_line, line);
+  lv_obj_move_background(fill_);
+  if (animateFill) slideFill(fill_, im.l_fill, 0);
   drawnLen10_ = herb_species[species_].len10;
+}
+
+void PlateView::replayPress(uint32_t delayMs) {
+  if (!fill_) return;
+  lv_anim_delete(fill_, nullptr);
+  lv_obj_add_flag(fill_, LV_OBJ_FLAG_HIDDEN);
+  slideFill(fill_, herb_plate_images[species_].l_fill, delayMs);
 }
 
 void PlateView::growIn(int32_t from, uint32_t ms) {
@@ -214,10 +218,45 @@ void PlateView::growIn(int32_t from, uint32_t ms) {
   }
 }
 
-void PlateView::setFaded(bool faded) { lv_obj_set_style_opa(frame_, faded ? 115 : LV_OPA_COVER, 0); }
+// Paused and the questions fade the drawing. An opacity on the frame would
+// blend each line piece on its own, and the overlapping round joins would
+// come out darker; a layer for the whole plate is too big (F31). So the
+// lines are recoloured to blue mixed into paper, which looks the same.
+static void inkLines(lv_obj_t* frame, lv_opa_t opa) {
+  const lv_color_t c = lv_color_mix(blue(), paper(), opa);
+  const uint32_t n = lv_obj_get_child_count(frame);
+  for (uint32_t i = 0; i < n; ++i) {
+    lv_obj_t* ch = lv_obj_get_child(frame, static_cast<int32_t>(i));
+    if (lv_obj_check_type(ch, &lv_line_class)) lv_obj_set_style_line_color(ch, c, 0);
+  }
+}
+
+PlateView::~PlateView() {
+  // frame_ and its lines belong to the screen and are deleted with it, maybe
+  // later (lv_obj_delete_async). The point buffers go with the frame, in
+  // freeLinePoints(), so nothing is freed here (F21).
+}
+
+void PlateView::fadeTo(lv_opa_t opa, uint32_t ms) {
+  lv_anim_delete(frame_, nullptr);
+  const lv_opa_t from = lineOpa_;
+  lineOpa_ = opa;
+  if (ms == 0 || from == opa) {
+    inkLines(frame_, opa);
+    return;
+  }
+  lv_anim_t a;
+  lv_anim_init(&a);
+  lv_anim_set_var(&a, frame_);  // the anim goes with the frame
+  lv_anim_set_values(&a, from, opa);
+  lv_anim_set_duration(&a, ms);
+  lv_anim_set_path_cb(&a, lv_anim_path_ease_in_out);
+  lv_anim_set_exec_cb(&a, [](void* o, int32_t v) { inkLines(static_cast<lv_obj_t*>(o), static_cast<lv_opa_t>(v)); });
+  lv_anim_start(&a);
+}
 
 lv_obj_t* plateThumb(lv_obj_t* parent, uint8_t species, ThumbSize size, int x, int y, lv_color_t ink,
-                     bool finished) {
+                     bool finished, lv_color_t fillInk) {
   if (species >= HERB_SPECIES_COUNT) species = 0;
   const herb_plate_images_t& im = herb_plate_images[species];
   int w, h;
@@ -233,7 +272,7 @@ lv_obj_t* plateThumb(lv_obj_t* parent, uint8_t species, ThumbSize size, int x, i
   lv_obj_set_size(f, w, h);
   lv_obj_remove_flag(f, LV_OBJ_FLAG_CLICKABLE);
   if (finished) {
-    maskImage(f, *fill, orange());
+    maskImage(f, *fill, fillInk);
     maskImage(f, *line, ink);
   } else if (todo) {
     maskImage(f, *todo, ink, kTodoOpa);

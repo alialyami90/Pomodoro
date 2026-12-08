@@ -66,68 +66,110 @@ void App::onSetupClosed() {
 
 // ------------------------------------------------------------------ screens
 
+void App::formatClock(char* out, size_t cap, core::LocalTime t, bool suffix) const {
+  int h = core::hourOf(t);
+  const int mi = static_cast<int>((core::floorDiv(t, 60) % 60 + 60) % 60);
+  if (settings_.clock24h) {
+    snprintf(out, cap, "%02d:%02d", h, mi);
+    return;
+  }
+  const bool pm = h >= 12;
+  h %= 12;
+  if (h == 0) h = 12;
+  if (suffix) snprintf(out, cap, "%d:%02d %s", h, mi, pm ? "PM" : "AM");
+  else snprintf(out, cap, "%d:%02d", h, mi);
+}
+
 void App::showReady() {
   ui::ReadyModel m{};
-  formatDate(m.date, sizeof(m.date), p_.localNow());
-  m.newWrapup = core::dueWrapups(p_.localNow(), settings_, history_, marks_) != 0;
+  const core::LocalTime now = p_.localNow();
+  formatDate(m.date, sizeof(m.date), now);
   m.clockUnset = !p_.clockValid();
-  m.plateNo = plateNoToday();
+  if (m.clockUnset) snprintf(m.time, sizeof(m.time), "--:--");
+  else formatClock(m.time, sizeof(m.time), now, true);
+  lastMinute_ = static_cast<int32_t>(core::floorDiv(now, 60));
+  m.newSummary = core::dueWrapups(now, settings_, history_, marks_) != 0;
+  m.saveFailed = p_.saveFailed();
+  m.sessionNo = plateNoToday();
   m.focusMin = settings_.focusMin;
   m.shortMin = settings_.shortMin;
   m.goal = settings_.dailyGoal;
   m.done = history_.finishedOn(today());
+  for (uint8_t i = 0; i < core::kSpeciesCount; ++i) m.found += (history_.foundMask() >> i) & 1u;
+  const uint32_t left = core::sessionsToNextMilestone(history_.finishedTotal(), history_.foundMask());
+  m.toMilestone = static_cast<uint8_t>(left <= 5 ? left : 0);
   screens_.showReady(m);
 }
 
-void App::showFocus() {
+void App::showFocus(bool fadeIn) {
   ui::FocusModel m{};
   m.species = species_;
-  m.plateNo = plateNo_;
-  formatDate(m.date, sizeof(m.date), p_.localNow());
+  m.sessionNo = plateNo_;
+  const core::LocalTime now = p_.localNow();
+  formatDate(m.date, sizeof(m.date), now);
+  if (p_.clockValid()) {
+    char t[12];
+    formatClock(t, sizeof(t), now + static_cast<core::LocalTime>(timer_.remainingSec(p_.millis())), false);
+    snprintf(m.ends, sizeof(m.ends), "ENDS %s", t);
+  }
   m.focusMin = static_cast<uint8_t>(timer_.durationMs() / 60000u);
-  screens_.showFocus(m);
+  screens_.showFocus(m, fadeIn);
   lastSecond_ = 0xFFFFFFFF;
+}
+
+void App::showPaused(bool fade) {
+  const uint32_t ago = (p_.millis() - pausedAtMs_) / 60000u;
+  const uint32_t maxMin = core::Timer::kMaxPauseMs / 60000u;
+  screens_.showPaused(static_cast<uint8_t>(ago >= maxMin ? 0 : maxMin - ago), fade);
+  shownPausedAgo_ = ago;
 }
 
 void App::showBreak(bool animate) {
   ui::BreakModel m{};
   m.isLong = timer_.mode() == Mode::LongBreak;
   m.species = species_;
-  m.plateNo = plateNo_;
+  m.misprint = plateMarks_.misprint;
+  m.paw = plateMarks_.paw;
+  m.sessionNo = plateNo_;
   const core::LocalTime end = p_.localNow();
-  int h = core::hourOf(end);
-  const int mi = static_cast<int>(core::floorDiv(end, 60) % 60 + 60) % 60;
-  if (!settings_.clock24h) {
-    h %= 12;
-    if (h == 0) h = 12;
-  }
-  snprintf(m.stampTime, sizeof(m.stampTime), "%d:%02d", h, mi);
+  formatClock(m.stampTime, sizeof(m.stampTime), end, false);
   const core::Date c = core::civilFromDays(static_cast<core::DayNum>(core::floorDiv(end, 86400)));
   snprintf(m.stampDate, sizeof(m.stampDate), "%d %s", c.day, kMonths[c.month - 1]);
   m.minutes = static_cast<uint8_t>(timer_.durationMs() / 60000u);
+  m.sessionsDone = settings_.longEvery;
   m.animatePress = animate;
   if (m.isLong) {
-    // The last finished plates of today, oldest first, up to 4.
-    core::Plate today_[64];
-    const size_t n = history_.platesOn(today(), settings_.dayEndHour, today_, 64);
+    // The last finished sessions of the plate's day, oldest first, up to 4.
+    static core::Plate day[64];
+    const core::DayNum d = core::logicalDay(plateStart_, settings_.dayEndHour);
+    const size_t n = history_.platesOn(d, settings_.dayEndHour, day, 64);
     uint8_t no = 0, count = 0;
-    uint8_t sp[64], nos[64];
+    uint8_t idx[64], nos[64];
     for (size_t i = 0; i < n; ++i) {
       ++no;
-      if (!today_[i].finished) continue;
-      sp[count] = today_[i].species;
+      if (!day[i].finished) continue;
+      idx[count] = static_cast<uint8_t>(i);
       nos[count] = no;
       ++count;
     }
     const uint8_t start = count > 4 ? count - 4 : 0;
     for (uint8_t i = start; i < count; ++i) {
-      m.folio[m.folioCount] = sp[i];
+      const core::Plate& p = day[idx[i]];
+      m.folio[m.folioCount] = p.species;
       m.folioNo[m.folioCount] = nos[i];
+      m.folioMisprint[m.folioCount] = p.flags & core::kPlateMisprint;
       ++m.folioCount;
     }
   }
   screens_.showBreak(m);
   lastSecond_ = 0xFFFFFFFF;
+}
+
+void App::playLater(Sound s, uint32_t delayMs) {
+  if (settings_.chime == core::Chime::Off) return;
+  soundLater_ = s;
+  soundAtMs_ = p_.millis() + delayMs;
+  soundDue_ = true;
 }
 
 // ----------------------------------------------------------------- actions
@@ -152,28 +194,41 @@ void App::onStart() {
 
 void App::onPause() { handle(timer_.pause(p_.millis())); }
 void App::onResume() { handle(timer_.resume(p_.millis())); }
-void App::onEndHeld() { handle(timer_.endEarly(p_.millis())); }
 
-void App::onSkipAsked() {
+void App::onStopAsked() {
+  if (timer_.mode() != Mode::Paused) return;
+  screens_.showStopQuestion(static_cast<uint8_t>(timer_.elapsedMs(p_.millis()) / 60000u));
+}
+
+void App::onStopNow() { handle(timer_.endEarly(p_.millis())); }
+
+void App::onFinishAsked() {
   const uint32_t now = p_.millis();
   if (!timer_.canPressEarly(now)) return;
   const uint32_t left = (timer_.remainingMs(now) + 59999u) / 60000u;
-  screens_.showPressEarly(static_cast<uint8_t>(left));
+  screens_.showFinishEarly(static_cast<uint8_t>(left));
 }
 
-void App::onPressNow() { handle(timer_.pressEarly(p_.millis())); }
+void App::onFinishNow() { handle(timer_.pressEarly(p_.millis())); }
 
-void App::onKeepDrawing() {
+void App::onKeepGoing() {
+  // From Finish early? back to Focus; from Stop this session? back to Paused.
   if (timer_.mode() == Mode::Focus) showFocus();
+  else if (timer_.mode() == Mode::Paused) showPaused(false);
 }
 
 void App::onSkipBreak() { handle(timer_.skipBreak(p_.millis())); }
 
-void App::onAddToHerbarium() {
-  if (!waitingNewSpecies_) return;
-  waitingNewSpecies_ = false;
-  newSpeciesHeld_ = false;
-  handle(timer_.beginBreak(p_.millis(), history_.finishedOn(core::logicalDay(plateStart_, settings_.dayEndHour))));
+void App::onAddToCollection() {
+  if (!newPlant_) return;
+  newPlant_ = false;
+  if (timer_.isBreak()) {
+    // Now the press: fill, stamp and thunk, as at the end of any focus.
+    showBreak(true);
+    playLater(Sound::Press, kThunkDelayMs);
+  } else {
+    showReady();  // the break ran out under New plant
+  }
 }
 
 // ------------------------------------------------------------------ events
@@ -193,21 +248,21 @@ void App::finishPlate() {
   const core::AddResult r = history_.add(p, settings_.dailyGoal, settings_.dayEndHour);
   p_.savePlate(history_, p, settings_.dayEndHour);
   p_.clearPending();
-  if (settings_.chime != core::Chime::Off) p_.play(Sound::Press);
-  if (r.newSpecies) {
-    waitingNewSpecies_ = true;
-    // Held only when nobody can see it: book closed or screen off. A dimmed
-    // screen is still visible, and the break must start after 10 s (spec).
-    newSpeciesHeld_ = lidClosed_ || backlight_ == 0;
-    newSpeciesAtMs_ = p_.millis();
-    ui::NewSpeciesModel m{};
-    m.species = species_;
-    for (uint8_t i = 0; i < core::kSpeciesCount; ++i) m.found += (history_.foundMask() >> i) & 1u;
-    screens_.showNewSpecies(m);
-    if (settings_.chime != core::Chime::Off) p_.play(Sound::NewSpecies);
-  } else {
-    handle(timer_.beginBreak(p_.millis(), history_.finishedOn(plateDay)));
+  // Nobody saw the press (screen dimmed or off, book closed): replay it on wake.
+  pressUnseen_ = lidClosed_ || backlight_ < settings_.brightness;
+  newPlant_ = r.newSpecies;
+  if (newPlant_) {
+    // New plant stays until tapped while the break runs under it (critique).
+    newPlantModel_ = ui::NewPlantModel{};
+    newPlantModel_.species = species_;
+    newPlantModel_.misprint = plateMarks_.misprint;
+    for (uint8_t i = 0; i < core::kSpeciesCount; ++i) newPlantModel_.found += (history_.foundMask() >> i) & 1u;
+    if (settings_.chime != core::Chime::Off) p_.play(Sound::Bell);
+    playLater(Sound::NewSpecies, kThunkDelayMs);
+  } else if (settings_.chime != core::Chime::Off) {
+    p_.play(Sound::BellAndPress);  // the bell at zero, the thunk with the stamp
   }
+  handle(timer_.beginBreak(p_.millis(), history_.finishedOn(plateDay)));
 }
 
 void App::abandonPlate() {
@@ -243,13 +298,16 @@ void App::handle(Event e) {
       pend.minutesDone = static_cast<uint8_t>(timer_.elapsedMs(p_.millis()) / 60000u);
       pend.flags = plateDated_ ? 0 : core::kPlateUndated;
       p_.savePending(pend);
-      screens_.showPaused(0);
+      showPaused(true);
       break;
     }
-    case Event::Resumed: showFocus(); break;
+    case Event::Resumed: showFocus(true); break;
     case Event::FocusFinished: finishPlate(); break;
     case Event::FocusAbandoned: abandonPlate(); break;
-    case Event::BreakStarted: showBreak(true); break;
+    case Event::BreakStarted:
+      if (newPlant_) screens_.showNewPlant(newPlantModel_, timer_.remainingSec(p_.millis()));
+      else showBreak(true);
+      break;
     case Event::BreakSkipped:
       history_.breakSkipped();  // the no-skip run starts again (sweet pea)
       [[fallthrough]];
@@ -257,6 +315,13 @@ void App::handle(Event e) {
       // The bell is for a break that ran out with nobody there, not for a tap on skip.
       if (e == Event::BreakEnded && settings_.chime != core::Chime::Off) p_.play(Sound::Bell);
       lastTouchMs_ = p_.millis();  // "Left alone" counts from here
+      pressUnseen_ = false;
+      if (newPlant_ && e == Event::BreakEnded && screens_.kind() == ui::Screens::Kind::NewPlant) {
+        // New plant stays: header "BREAK OVER", its button goes to Ready.
+        screens_.newPlantBreakOver();
+        break;
+      }
+      newPlant_ = false;
       showReady();
       break;
     case Event::None: break;
@@ -267,7 +332,10 @@ void App::update() {
   const uint32_t now = p_.millis();
   handle(timer_.tick(now));
 
-  if (waitingNewSpecies_ && !newSpeciesHeld_ && now - newSpeciesAtMs_ >= kNewSpeciesWaitMs) onAddToHerbarium();
+  if (soundDue_ && static_cast<int32_t>(now - soundAtMs_) >= 0) {
+    soundDue_ = false;
+    if (settings_.chime != core::Chime::Off) p_.play(soundLater_);
+  }
 
   const Mode m = timer_.mode();
   const uint32_t sec = now / 1000u;
@@ -300,11 +368,22 @@ void App::update() {
       const uint32_t ago = (now - pausedAtMs_) / 60000u;
       if (ago != shownPausedAgo_) {
         shownPausedAgo_ = ago;
-        screens_.showPaused(static_cast<uint8_t>(ago > 99 ? 99 : ago));
+        const uint32_t maxMin = core::Timer::kMaxPauseMs / 60000u;
+        screens_.pausedTick(static_cast<uint8_t>(ago >= maxMin ? 0 : maxMin - ago));
       }
     } else if (timer_.isBreak()) {
       screens_.breakTick(timer_.remainingSec(now));
     } else if (m == Mode::Ready) {
+      if (screens_.kind() == ui::Screens::Kind::Ready && p_.clockValid()) {
+        const core::LocalTime t = p_.localNow();
+        const int32_t minute = static_cast<int32_t>(core::floorDiv(t, 60));
+        if (minute != lastMinute_) {
+          lastMinute_ = minute;
+          char clock[12];
+          formatClock(clock, sizeof(clock), t, true);
+          screens_.setReadyTime(clock);
+        }
+      }
       maybeAutoWrapup();
     }
   }
@@ -318,10 +397,10 @@ uint32_t App::msUntilDue() const {
   uint32_t due = UINT32_MAX;
   const Mode m = timer_.mode();
   if (m == Mode::Focus || timer_.isBreak()) due = timer_.remainingMs(now);
-  if (waitingNewSpecies_ && !newSpeciesHeld_) {
-    const uint32_t gone = now - newSpeciesAtMs_;
-    const uint32_t left = gone >= kNewSpeciesWaitMs ? 0 : kNewSpeciesWaitMs - gone;
-    if (left < due) due = left;
+  if (soundDue_) {
+    const int32_t left = static_cast<int32_t>(soundAtMs_ - now);
+    const uint32_t l = left > 0 ? static_cast<uint32_t>(left) : 0;
+    if (l < due) due = l;
   }
   return due;
 }
@@ -336,6 +415,10 @@ void App::updateScreenPower() {
     else if (idle >= kReadyDimMs) want = dimLevel();
   } else if (m == Mode::Focus) {
     if (idle >= kFocusDimMs) want = dimLevel();
+  } else if (timer_.isBreak() && pressUnseen_ && backlight_ < want) {
+    // Focus ended on a dimmed screen: it stays dim (the bell calls) until a
+    // touch wakes it and the press replays (build-notes "Motion").
+    want = backlight_;
   }
   if (want != backlight_) {
     if (want == 0 && screens_.kind() == ui::Screens::Kind::Settings) leaveSettings();
@@ -352,10 +435,14 @@ uint8_t App::dimLevel() const {
   return d ? d : 1;
 }
 
-void App::revealHeldSpecies() {
-  if (!newSpeciesHeld_) return;
-  newSpeciesHeld_ = false;
-  newSpeciesAtMs_ = p_.millis();  // the 10 s start now that someone can see it
+void App::replayIfUnseen() {
+  // The press happened on a dark screen or in the closed book: show it once
+  // now that someone can see it (build-notes "Motion", once per break).
+  if (!pressUnseen_) return;
+  if (!timer_.isBreak() || screens_.kind() != ui::Screens::Kind::Break) return;
+  pressUnseen_ = false;
+  screens_.replayPress();
+  playLater(Sound::Press, 600);
 }
 
 bool App::onTouch() {
@@ -365,7 +452,7 @@ bool App::onTouch() {
     asleep_ = false;
     backlight_ = settings_.brightness;
     p_.setBacklight(backlight_);
-    revealHeldSpecies();
+    replayIfUnseen();
     // Woken from sleep: Ready may show an old day (review F5).
     if (wasOff && screens_.kind() == ui::Screens::Kind::Ready) showReady();
     return true;  // first tap only wakes the screen
@@ -389,7 +476,7 @@ void App::onLid(bool closed) {
     backlight_ = settings_.brightness;
     asleep_ = false;
     p_.setBacklight(backlight_);
-    revealHeldSpecies();
+    replayIfUnseen();
     if (screens_.kind() == ui::Screens::Kind::Ready) showReady();  // F5: may show an old day
   }
 }

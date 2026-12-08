@@ -14,18 +14,20 @@ class PlateView;
 class Actions {
  public:
   virtual ~Actions() = default;
-  virtual void onStart() = 0;
+  virtual void onStart() = 0;          // "Start timer" on Ready
   virtual void onPause() = 0;
   virtual void onResume() = 0;
-  virtual void onEndHeld() = 0;        // "end" held 1 s on Paused
-  virtual void onSkipAsked() = 0;      // "skip" on Focus (last 5 min only)
-  virtual void onPressNow() = 0;       // "press it now" on Press it early?
-  virtual void onKeepDrawing() = 0;    // "keep drawing"
+  virtual void onStopAsked() = 0;      // "stop" on Paused: Stop this session?
+  virtual void onStopNow() = 0;        // "stop" on Stop this session?
+  virtual void onFinishAsked() = 0;    // "finish" on Focus (last 5 min only): Finish early?
+  virtual void onFinishNow() = 0;      // "finish now" on Finish early?
+  virtual void onKeepGoing() = 0;      // "keep going" on either question
   virtual void onSkipBreak() = 0;
-  virtual void onAddToHerbarium() = 0;
-  virtual void onOpenWrapups() = 0;    // date in Ready's header
-  virtual void onOpenSettings() = 0;   // "SETTINGS ›" in Ready's header
-  // Wrap-ups and settings
+  virtual void onAddToCollection() = 0;  // New plant
+  virtual void onOpenHistory() = 0;    // Ready's button row
+  virtual void onOpenPlants() = 0;
+  virtual void onOpenSettings() = 0;
+  // History and settings
   virtual void onBackToReady() = 0;    // "‹ READY"
   virtual void onSwipe(int dir) = 0;   // -1 = swipe right (previous page), +1 = swipe left (next)
   virtual void onStep(uint8_t field, int dir) = 0;  // settings stepper, see SettingField
@@ -117,36 +119,45 @@ struct WrapupModel {
 
 struct ReadyModel {
   char date[20];        // "TUE 8 DEC"
-  bool newWrapup;       // orange dot after the date
-  bool clockUnset;      // no real time yet: plates are not saved, say so
-  uint8_t plateNo;      // next plate number today
+  char time[12];        // "10:42 AM", or "--:--" on the unset clock
+  bool newSummary;      // orange dot on "history": a History summary is waiting
+  bool clockUnset;      // header "CLOCK NOT SET" + dot, "set clock to save ›"
+  bool saveFailed;      // orange dot on "settings" (UI PR 21)
+  uint8_t sessionNo;    // next session number today
   uint8_t focusMin, shortMin;
   uint8_t goal, done;
+  uint8_t found;        // plants found, of HERB_SPECIES_COUNT
+  uint8_t toMilestone;  // "3 sessions to something new." when 1..5, else 0
 };
 
 struct FocusModel {
   uint8_t species;
-  uint8_t plateNo;
-  char date[20];
-  uint8_t focusMin;     // one scale tick per minute
+  uint8_t sessionNo;
+  char date[20];        // Paused header
+  char ends[20];        // "ENDS 11:07" ("" on the unset clock)
+  uint8_t focusMin;     // one scale tick per minute (or per 2, 3... for long settings)
 };
 
 struct BreakModel {
   bool isLong;
-  uint8_t species;      // the plate just pressed
-  uint8_t plateNo;
+  uint8_t species;      // the plant just grown
+  bool misprint, paw;   // its marks
+  uint8_t sessionNo;
   char stampTime[8];    // "11:35"
   char stampDate[8];    // "8 DEC"
   uint8_t minutes;      // break length
-  uint8_t folioCount;   // long break: last plates today (up to 4)
+  uint8_t sessionsDone; // long break: "Four sessions done."
+  uint8_t folioCount;   // long break: last finished sessions today (up to 4)
   uint8_t folio[4];     // species, oldest first
-  uint8_t folioNo[4];   // plate numbers
+  uint8_t folioNo[4];   // session numbers
+  bool folioMisprint[4];
   bool animatePress;
 };
 
-struct NewSpeciesModel {
+struct NewPlantModel {
   uint8_t species;
-  uint8_t found;        // collection count including this one
+  bool misprint;
+  uint8_t found;        // plants found including this one
 };
 
 // A settings value drawn centred between its - and + buttons.
@@ -162,14 +173,23 @@ class Screens {
   ~Screens();
 
   void showReady(const ReadyModel& m);
-  void showFocus(const FocusModel& m);
-  // Called about once a second during focus (and while paused, frozen values).
-  void focusTick(uint32_t remainingSec, uint16_t progressPermille, uint8_t minutesDone, bool canSkip);
-  void showPaused(uint8_t minutesAgo);
-  void showPressEarly(uint8_t minutesLeft);
+  void setReadyTime(const char* time);  // header clock, each minute
+  void showFocus(const FocusModel& m, bool fadeIn);  // fadeIn: from Paused (300 ms)
+  // Called about once a second during focus.
+  void focusTick(uint32_t remainingSec, uint16_t progressPermille, uint8_t minutesDone, bool canFinish);
+  // fade: from Focus, plate and digits go to 45% over 300 ms.
+  void showPaused(uint8_t stopsInMin, bool fade);
+  void pausedTick(uint8_t stopsInMin);
+  void showStopQuestion(uint8_t minutesIn);
+  void showFinishEarly(uint8_t minutesLeft);
   void showBreak(const BreakModel& m);
+  // The break screen's press again (it began while nobody could see it).
+  void replayPress();
+  // Each second of a break, also under New plant (its header countdown).
   void breakTick(uint32_t remainingSec);
-  void showNewSpecies(const NewSpeciesModel& m);
+  void showNewPlant(const NewPlantModel& m, uint32_t breakLeftSec);
+  // The break ran out under New plant: header "BREAK OVER".
+  void newPlantBreakOver();
   void showWrapup(uint8_t page, const WrapupModel& m);
   void showSettings(uint8_t page, const SettingsModel& m);
   // Update the stepper values in place (a held stepper keeps repeating).
@@ -179,7 +199,9 @@ class Screens {
   void showSetTime(const SetTimeModel& m);
   void refreshSetTime(const SetTimeModel& m);
 
-  enum class Kind : uint8_t { None, Ready, Focus, Paused, PressEarly, Break, NewSpecies, Wrapup, Settings, Welcome, SetTime };
+  enum class Kind : uint8_t {
+    None, Ready, Focus, Paused, StopQuestion, FinishEarly, Break, NewPlant, Wrapup, Settings, Welcome, SetTime
+  };
   Kind kind() const { return kind_; }
 
  private:
@@ -191,8 +213,11 @@ class Screens {
   void buildMonth(lv_obj_t* s, const WrapupModel& m);
   void buildYear(lv_obj_t* s, const WrapupModel& m);
   void buildSpecies(lv_obj_t* s, const WrapupModel& m);
-  void buildFocusBody(lv_obj_t* scr, const FocusModel& m, bool paused, bool confirm, uint8_t minutesLeft);
+  // The plate column of Focus and the screens over it (Paused, the questions).
+  void buildPlate(lv_obj_t* s, lv_opa_t opa);
+  void buildScale(lv_obj_t* s, int bottom);
   void setTicks(uint8_t minutesDone);  // ticks done = minutesDone / minutesPerTick_
+  void dropStamp(lv_obj_t* stamp, uint32_t delayMs);
 
   Actions& actions_;
   Kind kind_ = Kind::None;
@@ -205,14 +230,21 @@ class Screens {
   uint8_t tickCount_ = 0;
   uint8_t minutesPerTick_ = 1;
   uint8_t ticksDone_ = 0xFF;
-  lv_obj_t* skip_ = nullptr;
+  lv_obj_t* finish_ = nullptr;
+  lv_obj_t* readyTime_ = nullptr;
+  lv_obj_t* pausedNote_ = nullptr;
+  lv_obj_t* breakHeader_ = nullptr;  // New plant: "BREAK 04:12"
+  lv_obj_t* stamp_ = nullptr;
+  lv_obj_t* cards_[4] = {};
+  uint8_t cardCount_ = 0;
+  bool breakOver_ = false;
   // Settings values, by SettingField (brightness uses the boxes).
   ValueRef values_[kFieldCount];
   lv_obj_t* brightBoxes_[7] = {};
   uint16_t lastProgress_ = 0;
   uint32_t lastRemaining_ = 0;
   uint8_t lastMinutesDone_ = 0;
-  bool lastCanSkip_ = false;
+  bool lastCanFinish_ = false;
 };
 
 }  // namespace ui

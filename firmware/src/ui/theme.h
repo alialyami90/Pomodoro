@@ -11,6 +11,7 @@ inline lv_color_t blue() { return lv_color_hex(0x2F52A0); }
 inline lv_color_t orange() { return lv_color_hex(0xFF6A2B); }
 inline lv_color_t overprint() { return lv_color_hex(0x1E2F5C); }
 inline lv_color_t faint() { return lv_color_hex(0xC9C2B2); }
+inline lv_color_t tint() { return lv_color_hex(0x758AB9); }  // 65% blue: scale ticks still to come
 
 // ---- type ----
 struct Fonts {
@@ -21,7 +22,7 @@ struct Fonts {
   const lv_font_t* italic24;   // Fraunces Italic 24, "What will grow next?"
   const lv_font_t* title22;    // Fraunces SemiBold Italic 22, new species name
   const lv_font_t* italic18;   // Fraunces Italic 18, latin name on Focus
-  const lv_font_t* button20;   // Fraunces SemiBold 20, Start drawing
+  const lv_font_t* button20;   // Fraunces SemiBold 20, Start timer
   const lv_font_t* value22;    // Fraunces SemiBold 22, stepper values
   const lv_font_t* body14;     // Fraunces Regular 14, messages
   const lv_font_t* body13;     // Fraunces Regular 13
@@ -68,6 +69,15 @@ Digits digits(lv_obj_t* parent, const lv_font_t* f, int px, lv_color_t top, lv_c
               float cssY, int letterSpace);
 void setDigits(const Digits& d, const char* text);
 void setDigitsOpa(const Digits& d, lv_opa_t opa);
+// A Fraunces text block from a mockup table: cssY is the top of the CSS line
+// box, px the font size and lh the CSS line-height (1.35 for body text). Wraps
+// at w when w > 0, with the mockup's line pitch.
+lv_obj_t* frText(lv_obj_t* parent, const lv_font_t* f, int px, float lh, lv_color_t c, int x, float cssY, int w,
+                 const char* text);
+// Keep a one-line label inside w px: tighten the letters by 1 px, then cut
+// with dots as a last resort. The longest plant name, "Noon sunflower", needs
+// the first step on the 154 px break column.
+void fitLine(lv_obj_t* l, int w);
 // LVGL y for a Fraunces label so its baseline matches a CSS line-height:1 box at cssY.
 int frauncesY(const lv_font_t* f, int px, float cssY);
 // Instant "ink press" feedback: pressed controls darken to overprint for 120 ms.

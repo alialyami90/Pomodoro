@@ -13,7 +13,8 @@
 
 namespace app {
 
-enum class Sound : uint8_t { Press, NewSpecies, Bell, Page };
+// BellAndPress: focus over, the bell with the press thunk 0.4 s in (the stamp landing).
+enum class Sound : uint8_t { Press, NewSpecies, Bell, Page, BellAndPress };
 
 // What the app needs from the device (or the PC simulator).
 class Platform {
@@ -37,6 +38,8 @@ class Platform {
   // False until the RTC holds a real time (first boot, or the backup cell ran out).
   // Sessions on the unset clock are saved marked undated and re-dated once it is set.
   virtual bool clockValid() = 0;
+  // A flash save failed this boot and none has worked since (Ready's settings dot).
+  virtual bool saveFailed() { return false; }
   // Set by hand (Set the time screen): local wall time, converted with the saved zone.
   virtual void setLocalTime(core::LocalTime t) = 0;
   // Wi-Fi setup (access point + portal). The portal also sends the phone's time zone.
@@ -71,8 +74,8 @@ class App : public ui::Actions {
   void onPowerOff();
 
   // For the device's power saving (review F2): the screen is dark (lid closed
-  // or asleep), and how long until the app next needs to run (a timer or the
-  // New species wait ends). UINT32_MAX when nothing is scheduled.
+  // or asleep), and how long until the app next needs to run (a timer ends or
+  // a sound is due). UINT32_MAX when nothing is scheduled.
   bool screenOff() const { return backlight_ == 0; }
   uint32_t msUntilDue() const;
 
@@ -80,13 +83,15 @@ class App : public ui::Actions {
   void onStart() override;
   void onPause() override;
   void onResume() override;
-  void onEndHeld() override;
-  void onSkipAsked() override;
-  void onPressNow() override;
-  void onKeepDrawing() override;
+  void onStopAsked() override;
+  void onStopNow() override;
+  void onFinishAsked() override;
+  void onFinishNow() override;
+  void onKeepGoing() override;
   void onSkipBreak() override;
-  void onAddToHerbarium() override;
-  void onOpenWrapups() override;
+  void onAddToCollection() override;
+  void onOpenHistory() override;
+  void onOpenPlants() override;
   void onOpenSettings() override;
   void onBackToReady() override;
   void onSwipe(int dir) override;
@@ -109,19 +114,22 @@ class App : public ui::Actions {
   static constexpr uint32_t kReadyDimMs = 2u * 60u * 1000u;
   static constexpr uint32_t kReadySleepMs = 10u * 60u * 1000u;
   static constexpr uint32_t kFocusDimMs = 60u * 1000u;
-  static constexpr uint32_t kNewSpeciesWaitMs = 10u * 1000u;
+  static constexpr uint32_t kThunkDelayMs = 400;  // the stamp lands about 0.4 s after the cut to the break
   static constexpr uint8_t kDimPercent = 30;  // dim level, capped at half the brightness setting (F13)
 
  private:
   void showReady();
-  void showFocus();
+  void showFocus(bool fadeIn = false);
+  void showPaused(bool fade);
   void showBreak(bool animate);
+  void playLater(Sound s, uint32_t delayMs);
+  void replayIfUnseen();
+  void formatClock(char* out, size_t cap, core::LocalTime t, bool suffix) const;
   void handle(core::Event e);
   void finishPlate();
   void abandonPlate();
   void updateScreenPower();
   uint8_t dimLevel() const;
-  void revealHeldSpecies();
   core::DayNum today() const;
   uint8_t plateNoToday() const;
   void formatDate(char* out, size_t cap, core::LocalTime t) const;
@@ -152,14 +160,16 @@ class App : public ui::Actions {
   uint32_t unsetAtMs_ = 0;
   bool unsetSeen_ = false;
   uint8_t plateNo_ = 1;
+  bool newPlant_ = false;       // New plant is up; it stays until tapped, the break runs under it
+  ui::NewPlantModel newPlantModel_{};
+  bool pressUnseen_ = false;    // focus ended on a dark or closed screen: replay the press on wake
+  bool soundDue_ = false;       // a sound waiting for soundAtMs_
+  Sound soundLater_ = Sound::Press;
+  uint32_t soundAtMs_ = 0;
+  int32_t lastMinute_ = -1;     // Ready's header clock
   uint32_t lastSecond_ = 0xFFFFFFFF;
   uint32_t pausedAtMs_ = 0;
   uint32_t shownPausedAgo_ = 0;
-  uint32_t newSpeciesAtMs_ = 0;
-  bool waitingNewSpecies_ = false;
-  // New species found while nobody can see it (lid closed or screen asleep):
-  // the 10 s wait starts only when the lid opens or the screen is touched (F10).
-  bool newSpeciesHeld_ = false;
   bool welcomeOffered_ = false;  // the portal was opened after a failed sync (once per boot)
   uint32_t lastTouchMs_ = 0;
   uint8_t backlight_ = 100;

@@ -145,4 +145,8 @@ struct Marks {
 };
 Marks rollMarks(Rng& rng);
 
+// Ready's "3 sessions to something new.": finished sessions still needed for
+// the nearest milestone plant not found yet (0 when none is left).
+uint32_t sessionsToNextMilestone(uint32_t finishedTotal, uint32_t foundMask);
+
 }  // namespace core

@@ -1,7 +1,8 @@
 // A botanical plate on screen (docs/ui/assets.md "Drawing a plate during focus").
-//  - Drawing: dotted "todo" outline at 55%, finished strokes as blue lv_lines that
-//    grow by ink length with focus progress; each new piece fades in over 600 ms.
-//  - Pressed: line mask in `ink` with the orange fill mask under it.
+//  - Drawing: only the strokes drawn so far, as blue lv_lines that grow by ink
+//    length with focus progress; each new piece fades in over 600 ms. Nothing
+//    marks the strokes still to come (critique: no dotted outline).
+//  - Pressed: line mask over the fill mask, in the screen's inks.
 #pragma once
 #include <stdint.h>
 
@@ -21,11 +22,13 @@ class PlateView {
   void setSpecies(uint8_t species);
   // 0..1000 of the drawing done. Only the strokes that changed are rebuilt.
   void setProgress(uint16_t permille, bool animate);
-  // Finished plate: line mask in `ink`, orange fill under it. animateFill slides
-  // the fill in from the line position (300 ms) like the press in the spec.
-  void setPressed(lv_color_t ink, bool animateFill);
-  // Paused: whole drawing at 45%.
-  void setFaded(bool faded);
+  // Finished plate: line mask in `line`, fill mask in `fill` under it.
+  // animateFill slides the fill from (-3, -2) to its place, 300 ms ease out.
+  void setPressed(lv_color_t line, lv_color_t fill, bool animateFill);
+  // The press again, for a break that began unseen: fill hidden, then the same slide.
+  void replayPress(uint32_t delayMs);
+  // The drawn lines to `opa` (Paused: 45%) over ms (0 = at once), as ink mixed into paper.
+  void fadeTo(lv_opa_t opa, uint32_t ms);
   lv_obj_t* frame() const { return frame_; }
   int lineCount() const { return lineCount_; }
   // Pressed plate only: grow both mask images from `from` to 256 (100%)
@@ -38,11 +41,11 @@ class PlateView {
   void buildStroke(uint8_t index, uint32_t inkLen10, bool animate);
 
   lv_obj_t* frame_;
-  lv_obj_t* todo_ = nullptr;
   lv_obj_t* fill_ = nullptr;
   lv_obj_t* line_ = nullptr;
   uint8_t species_ = 0;
   uint32_t drawnLen10_ = 0;
+  lv_opa_t lineOpa_ = LV_OPA_COVER;
   // One line per sub-path; the asset generator reports the largest plate (F32).
   static constexpr int kMaxLines = HERB_MAX_SUBPATHS;
   lv_obj_t* lines_[kMaxLines] = {};
@@ -55,6 +58,6 @@ class PlateView {
 // Small finished plate as masks only (folio cards, day cells, collection).
 enum class ThumbSize : uint8_t { Folio, Day, Species };
 lv_obj_t* plateThumb(lv_obj_t* parent, uint8_t species, ThumbSize size, int x, int y, lv_color_t ink,
-                     bool finished);
+                     bool finished, lv_color_t fill = lv_color_hex(0xFF6A2B));
 
 }  // namespace ui
