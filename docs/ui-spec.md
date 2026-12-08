@@ -4,7 +4,7 @@
 
 > **Try it:** a [clickable prototype](https://claude.ai/artifact/FicAh4p8SZPzV8A3tE3rWR) of every screen and flow, ported from the firmware on `main`, runs in the browser with a speed-up control.
 
-> **Build reference (2026-12-07).** The screens as they will be built, with the UI review's fixes, are in [`docs/ui/`](ui/): [`screens.md`](ui/screens.md) (exact boxes, fonts and inks of all 22 screens, with pictures), [`build-notes.md`](ui/build-notes.md) (LVGL recipes, motion, sound, and the list of changes from the canvas) and [`assets.md`](ui/assets.md) (generated plates, fonts, sounds). This file is updated to match them.
+> **Build reference (2026-12-07).** The screens as they will be built, with the UI review's fixes, are in [`docs/ui/`](ui/): [`screens.md`](ui/screens.md) (exact boxes, fonts and inks of all 25 screens, with pictures), [`build-notes.md`](ui/build-notes.md) (LVGL recipes, motion, sound, and the list of changes from the canvas) and [`assets.md`](ui/assets.md) (generated plates, fonts, sounds). This file is updated to match them.
 
 > **Critique changes (2026-12-08).** After Ali's design critique: plain words on every control, no dotted outline (the plant is named only at the break), 32 plants in five tiers with a Plants page, every tappable thing drawn as a button with Ready's history / plants / settings row, the bell at the end of focus, and sessions saved while the clock is unset. Mockups and spec only; the firmware follows in its own PR.
 
@@ -86,7 +86,7 @@ Every screen is in [`docs/ui/screens.md`](ui/screens.md) with a picture and exac
 | Settings | Paper | Tap "settings" on Ready | Timings: focus, short break, long break, long break every Nth, daily goal, sound. Device (page 2): Wi-Fi, time zone, clock format, brightness, erase all history. |
 | Unfinished session | Paper | A session stopped early | A Today cell in a dotted frame with only the strokes it got. Shows but never counts. |
 
-Supporting screens: Session detail (a session full size, from Today), Plant card (from Plants), Today page two (+N more), Welcome and Wi-Fi setup, Set the time (by hand), and Ready while the clock has never been set ("CLOCK NOT SET" in the header, a "set clock to save ›" button in place of the timings line).
+Supporting screens: Phone setup and Phone setup timed out (from Settings), Session detail (a session full size, from Today), Plant card (from Plants), Today page two (+N more), Welcome and Wi-Fi setup, Set the time (by hand), and Ready while the clock has never been set ("CLOCK NOT SET" in the header, a "set clock to save ›" button in place of the timings line).
 
 Default timings: 25 min focus, 5 min short break, 15 min long break after every 4th session, daily goal 8 sessions. Breaks start by themselves; focus never does. The next focus always waits on Ready for a tap.
 
@@ -149,7 +149,8 @@ Ready → Start timer → Focus → (bell) → New plant, only the first time a 
   - Tap **‹ timer** → **Ready**
 - **Settings** (Timings ⇄ Device)
   - Tap − or + to change a value, saved straight away; sound cycles soft → loud → off on its "change" button
-  - Device: "change" for Wi-Fi or time zone opens the phone setup; hold **hold 3 s** to erase all history
+  - Device: "change" for Wi-Fi or time zone opens **Phone setup** (the setup network with a "‹ settings" button and a "CLOSES IN 9 MIN" countdown; on success "Saved" for 2 s, then back to Settings); hold **hold 3 s** to erase all history
+  - Setup network closes after 10 minutes with no phone → **Phone setup timed out**: "No phone joined." with try again / back to settings (from Welcome: try again / set time by hand)
   - Tap **‹ timer** → **Ready**
 
 ### When summaries appear on their own

@@ -3,7 +3,7 @@
 How to turn the herbarium design into LVGL 9 screens. Read with:
 
 - `docs/ui-spec.md`: what the screens are and how they behave (flow, gestures, edge cases, data).
-- `docs/ui/screens.md`: the exact box, font and ink of every element on all 22 screens, with a 2x picture of each.
+- `docs/ui/screens.md`: the exact box, font and ink of every element on all 25 screens, with a 2x picture of each.
 - `docs/ui/assets.md`: the generated plates, fonts and sounds, and how to use them.
 
 The mockups in `docs/ui/mockups/` are the source of the pictures and tables. They started as the design canvas boards and carry the fixes listed at the end of this file.
@@ -145,3 +145,4 @@ From Ali's critique (`/mnt/project-files/ui-review/critique-2026-12-08.md`, issu
 8. Sessions done before the clock is set are saved and re-dated, not dropped.
 9. Ready's goal boxes moved under the seed sheet with "3 OF 8 TODAY"; Year lists months from the first session; Month drops "24 OF 30".
 10. Review of PR 14: page arrows 32 wide, 12 apart; Plant card added (from Plants, "‹ plants"); Week and Month days are not tappable; Device rows start 4 px lower; Welcome tightened to fit.
+11. Added for firmware finding F7: Phone setup (from Settings, "‹ settings", no hello line, countdown) and Phone setup timed out, replacing the reuse of Welcome.

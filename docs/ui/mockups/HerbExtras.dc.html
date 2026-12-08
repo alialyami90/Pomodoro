@@ -15,7 +15,7 @@ body{margin:0}
 a{color:#2F52A0}a:hover{color:#FF6A2B}
 </style>
 </helmet>
-<div style="width: 3584px; height: 470px; box-sizing: border-box; padding: 28px 40px; background: #E9E2D2; font-family: 'IBM Plex Mono', monospace; color: #2F52A0; display: flex; flex-direction: column; gap: 16px">
+<div style="width: 4288px; height: 470px; box-sizing: border-box; padding: 28px 40px; background: #E9E2D2; font-family: 'IBM Plex Mono', monospace; color: #2F52A0; display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; flex-direction: column; gap: 6px">
 <h1 style="margin: 0; font-family: Fraunces, serif; font-style: italic; font-weight: 600; font-size: 34px; line-height: 1">Herbarium · supporting screens</h1>
 <p style="margin: 0; font-family: Fraunces, serif; font-size: 15px; max-width: 1200px; color: #2A3F73">The smaller screens: an unfinished session, session detail, the overflow day page, the finish and stop questions, first-time setup, device settings, setting the clock by hand, and Ready before the clock is set.</p>
@@ -146,6 +146,37 @@ a{color:#2F52A0}a:hover{color:#FF6A2B}
 </div>
 <div style="font-size: 13px; font-weight: 600">Welcome and Wi-Fi setup</div>
 <div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">First power-on only. The phone joins the device's own Wi-Fi and a page opens to pick the home network and time zone. Then this screen says "Clock set" and opens Ready by itself, or "Couldn't join home-net. Try again on your phone." No Wi-Fi? Set it by hand.</div>
+<div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
+<div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #F6F1E6; color: #2F52A0; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
+<div style="display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><button data-hit="44x36" style="height: 24px; padding: 0 10px; border-radius: 12px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap; flex: none">‹ settings</button><span style="flex: 1; text-align: right; padding-right: 2px">PHONE SETUP</span></div>
+<div style="display: flex; gap: 12px; margin-top: 6px; height: 180px">
+<div style="width: 112px; display: flex; align-items: center; justify-content: center"><svg width="104" height="135" viewBox="0 0 100 130" aria-hidden="true"><g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{nepetaDone.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g><g fill="none" stroke="#2F52A0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{nepetaDone.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g></svg></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px; padding-top: 4px">
+<div style="font-family: Fraunces, serif; font-style: italic; font-weight: 600; font-size: 22px; line-height: 1">Change Wi-Fi or time zone</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.3">Join this Wi-Fi on your phone; a page opens:</div>
+<div style="border: 1.5px solid #2F52A0; padding: 3px 8px; font-size: 12px; font-weight: 600">herbarium-setup</div>
+<div style="font-size: 10px; font-weight: 600; margin-top: auto">CLOSES IN 9 MIN</div>
+</div>
+</div>
+</div>
+<div style="font-size: 13px; font-weight: 600">Phone setup (from Settings)</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">Opened by "change" on Wi-Fi or Time zone. Same setup network as Welcome, but with "‹ settings" to leave, no hello line and no set-time button. On success it says "Saved" for 2 s and returns to Settings; "‹ settings" stops the setup network.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
+<div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #F6F1E6; color: #2F52A0; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
+<div style="display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><button data-hit="44x36" style="height: 24px; padding: 0 10px; border-radius: 12px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap; flex: none">‹ settings</button><span style="flex: 1; text-align: right; padding-right: 2px">PHONE SETUP</span></div>
+<div style="display: flex; gap: 12px; margin-top: 6px; height: 180px">
+<div style="width: 112px; display: flex; align-items: center; justify-content: center; opacity: .45"><svg width="104" height="135" viewBox="0 0 100 130" aria-hidden="true"><g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{nepetaDone.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g><g fill="none" stroke="#2F52A0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{nepetaDone.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g></svg></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px; padding-top: 4px">
+<div style="font-family: Fraunces, serif; font-style: italic; font-weight: 600; font-size: 22px; line-height: 1">No phone joined.</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.3">The setup Wi-Fi closed after 10 minutes. Nothing was changed.</div>
+<div style="display: flex; flex-direction: column; gap: 6px; margin-top: auto"><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #2F52A0; background: #2F52A0; color: #F6F1E6; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap">try again</button><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap">back to settings</button></div>
+</div>
+</div>
+</div>
+<div style="font-size: 13px; font-weight: 600">Phone setup timed out</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">After 10 minutes with no phone. Try again reopens the setup network for another 10 minutes. From Welcome (first power-on) the same message shows with "try again" and "set time by hand" instead.</div>
+</div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
 <div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #F6F1E6; color: #2F52A0; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
@@ -196,7 +227,7 @@ a{color:#2F52A0}a:hover{color:#FF6A2B}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":3584,"height":470}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":4288,"height":470}}'>
 class Component extends DCLogic {
 renderVals() {
 const C = (x, y, r) => 'M' + (x - r) + ' ' + y + ' a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0 a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0';

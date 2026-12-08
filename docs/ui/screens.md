@@ -749,6 +749,40 @@ First power-on. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
 | herbarium-setup | 144 | 158.8 | 164 | 23 | mono_sb_12 | blue | 1px solid blue |  |
 | set time by hand | 144 | 192 | 145.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
 
+## Phone setup (from Settings)
+
+Tap "change" on Wi-Fi or Time zone in Settings: Device. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
+
+![Phone setup (from Settings)](reference/phone-setup-from-settings@2x.png)
+
+| Element | x | y | w | h | Font | Ink | Fill / border | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
+| ‹ settings | 12 | 10 | 94 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| PHONE SETUP | 112 | 15.5 | 196 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| (plate frame) | 16 | 67.5 | 104 | 135 |  |  |  |  |
+| Change Wi-Fi or time zone | 136 | 49 | 172 | 44 | fr_sbi_22 | blue |  |  |
+| Join this Wi-Fi on your phone; a page opens: | 136 | 97 | 172 | 33.8 | fr_r_13 | blue |  |  |
+| herbarium-setup | 136 | 134.8 | 172 | 23 | mono_sb_12 | blue | 1px solid blue |  |
+| CLOSES IN 9 MIN | 136 | 212 | 172 | 13 | mono_sb_10 | blue |  |  |
+
+## Phone setup timed out
+
+The setup network closed after 10 minutes with no phone. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
+
+![Phone setup timed out](reference/phone-setup-timed-out@2x.png)
+
+| Element | x | y | w | h | Font | Ink | Fill / border | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
+| ‹ settings | 12 | 10 | 94 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| PHONE SETUP | 112 | 15.5 | 196 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| (plate frame) | 16 | 67.5 | 104 | 135 |  |  |  | opacity 45% |
+| No phone joined. | 136 | 49 | 172 | 22 | fr_sbi_22 | blue |  |  |
+| The setup Wi-Fi closed after 10 minutes. Nothing was changed. | 136 | 75 | 172 | 50.7 | fr_r_13 | blue |  |  |
+| try again | 136 | 147 | 172 | 36 | mono_sb_12 | paper | blue, 1px solid blue | radius 18px; button |
+| back to settings | 136 | 189 | 172 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+
 ## Set the time
 
 By-hand clock: from "set time by hand" on Welcome or "set clock to save" on Ready. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.

@@ -36,6 +36,8 @@ ORDER = [
     ('settings', 'Settings page 1 of 2: Timings, from "settings" on Ready.'),
     ('settings-device', 'Settings page 2 of 2: Device.'),
     ('welcome-and-wi-fi-setup', 'First power-on.'),
+    ('phone-setup-from-settings', 'Tap "change" on Wi-Fi or Time zone in Settings: Device.'),
+    ('phone-setup-timed-out', 'The setup network closed after 10 minutes with no phone.'),
     ('set-the-time', 'By-hand clock: from "set time by hand" on Welcome or "set clock to save" on Ready.'),
     ('ready-clock-not-set', 'Ready while the clock has never been set.'),
 ]
