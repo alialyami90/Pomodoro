@@ -18,7 +18,8 @@ The Pomodoro timer's case is a small cloth-bound field album, **Flora of Focus, 
 
 The CAD in `enclosure/` proved the hinge and tip-over numbers and changed a few things. Where this list and the rest of the spec disagree, this list wins.
 
-- **Size:** 130 × 118 × 29.4 mm closed, including feet and the cover relief; ≈ 440 g.
+- **Size:** 130 × 118 × 31.4 mm closed, including feet and the cover relief; ≈ 450 g. Each half is 14 mm thick, sized for an estimated 9 mm board stack (to be measured).
+- **Battery:** LP606050 LiPo (6 × 50 × 60 mm, ≈ 2000 mAh).
 - **Hinge split:** the hinge zone is two blue parts printed on end: **P5 lower spine** (base side: sloped stop face, two end knuckles, flat rear foot) and a new **P8 upper spine** (lid side: the rounded rear edge and two knuckles). P1 and P3 stop at the joint and carry no knuckles. This makes every part print without supports and makes the whole spine blue cloth.
 - **Lid:** P3 is an open frame; P4 is its back (glued on 1.75 mm filament dowels) and P6 its serviceable front. The board is clamped between P6's locating corners and a foam pad, so mounting holes are optional.
 - **Pins:** two 3 × 30 mm pins, slip fit, held in by two new orange press-in caps (**P9**) at the spine ends. Pry a cap off to pull a pin.

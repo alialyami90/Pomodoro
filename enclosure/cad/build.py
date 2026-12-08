@@ -22,8 +22,8 @@ OUT = HERE.parent
 G = 9.81e-3  # N per gram
 
 # ---- masses of bought parts (grams) ----
-BOARD_G = 35.0      # MEASURE: Waveshare 2.8" board incl. glass
-BATTERY_G = 38.0    # ~2000 mAh pouch
+BOARD_G = 38.0      # MEASURE. Estimate for the Waveshare 2.8" board incl. glass and touch panel
+BATTERY_G = 38.0    # LP606050, ~2000 mAh
 SPEAKER_G = 4.0
 STEEL_DENSITY = 7.85e-3   # g / mm^3
 PLA_DENSITY = 1.24e-3
@@ -88,6 +88,9 @@ class Report:
 
 
 def run_checks(p: fb.Params, parts: dict, R: Report):
+    R("Estimated (not measured) inputs: board_stack %.1f, usb_z %.1f, usb_side %+d, button_holes %s, "
+      "screen_offset %s, board weight %.0f g, usb_socket %s" % (p.board_stack, p.usb_z, p.usb_side, p.button_holes,
+                                                              p.screen_offset, BOARD_G, p.usb_socket))
     R(f"Half thickness {p.half_t:.1f} mm (needed for lid: {p.lid_needed:.1f}); "
       f"closed size {p.width:.0f} x {p.depth + p.spine_foot_back:.0f} x {p.top + p.relief * 3 - p.desk:.1f} mm "
       f"(incl. feet and cover relief)")
@@ -249,6 +252,8 @@ def export(p: fb.Params, parts: dict, R: Report):
     for k, tag in (("P5_lower_spine", "P5"), ("P8_upper_spine", "P8")):
         cq.exporters.export(parts[k].union(fb.print_fin(p, tag)), str(stl / f"{k}_with_fin.stl"),
                             tolerance=0.02, angularTolerance=0.1)
+    # 2D template for the printed contents card (outline + speaker dots), 1:1 in mm
+    cq.exporters.export(cq.Workplane("XY").add(fb.p7_inlay(p).faces(">Z").val()), str(stl / "P7_contents_card_template.dxf"))
     # hinge test piece: the first 40 mm of both spine halves (end knuckles + stop face)
     cut = fb.box(-1, 40, -50, 200, -50, 100)
     for k, tag in (("P5_lower_spine", "T1_hinge_test_lower"), ("P8_upper_spine", "T2_hinge_test_upper")):

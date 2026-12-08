@@ -1,6 +1,6 @@
 # Enclosure: Flora of Focus book
 
-Design spec: [docs/enclosure-spec.md](../docs/enclosure-spec.md). This folder is the parametric CAD for it, revision 2 (not yet test-printed).
+Design spec: [docs/enclosure-spec.md](../docs/enclosure-spec.md). This folder is the parametric CAD for it, revision 3: complete and printable, built on estimated board values until the hardware arrives (not yet test-printed).
 
 ![Closed](renders/closed.png)
 ![Open at the stop](renders/open.png)
@@ -9,7 +9,8 @@ Design spec: [docs/enclosure-spec.md](../docs/enclosure-spec.md). This folder is
 | --- | --- |
 | `cad/` | `flora_book.py` (every dimension is a field of `Params`) and `build.py` (checks, exports, renders). |
 | `step/` | `flora_of_focus_closed.step` and `flora_of_focus_open.step` assemblies, coloured, with reference board, ballast and battery. |
-| `stl/` | One STL per printed part, the cover's four ink layers, and a two-piece hinge test. |
+| `stl/` | One STL per printed part, the cover's four ink layers, a two-piece hinge test, fin variants of P5/P8, and `P7_contents_card_template.dxf` (1:1 outline and speaker dots for the printed contents card). |
+| `cad/fonts/` | Fraunces SemiBold Italic and IBM Plex Mono Bold (SIL Open Font License), used for the cover and bezel lettering. |
 | `renders/` | Preview images, a hinge cross-section and `report.txt` (output of the checks). |
 
 Exports are generated; change `Params` and rebuild rather than editing them by hand.
@@ -30,7 +31,7 @@ python build.py --checks      # checks only
 - tip-over: the push into the screen that lifts the front of the book, at screen centre, top row and lid top edge (spec target: 2 N at the lid top edge);
 - board stack vs. lid depth, USB-C plug room, and that every part fits a 140 × 125 mm bed.
 
-Current report (defaults): closed 130 × 118 × 29.4 mm including feet and cover relief, about 440 g. The book tips at 3.9 N on the screen centre, 2.9 N on the top row and 2.3 N at the lid's top edge (board weight still a guess). Full numbers in [renders/report.txt](renders/report.txt).
+Current report (defaults): closed 130 × 118 × 31.4 mm including feet and cover relief, about 450 g. The book tips at 3.8 N on the screen centre, 2.9 N on the top row and 2.3 N at the lid's top edge. Every STL is a closed, manifold mesh. Full numbers in [renders/report.txt](renders/report.txt).
 
 ## Parts
 
@@ -66,7 +67,7 @@ Print settings: PLA (matte for blue parts), 0.4 mm nozzle, 0.2 mm layers, 4 wall
 | Neodymium discs 6 × 2 mm | 5 | Two pairs at the front corners, plus one in the base under the lid sensor. |
 | Hall-effect switch, 3.3 V (or reed switch) | 1 | Glued behind P6 at the front centre, over the fifth magnet. To a spare GPIO. |
 | M2 heat-set inserts + M2 screws | 12 | 4 in P1 (for P2), 2 in P3 (bezel), 2 in P5, 2 in P8; screws 5–6 mm, 8 mm for P8. |
-| LiPo, ≤ 60 × 50 × 6.5 mm, MX1.25 plug | 1 | Sits behind the ballast. |
+| LiPo LP606050 (3.7 V, ≈ 2000 mAh, 6 × 50 × 60 mm) with an MX1.25 plug | 1 | Sits behind the ballast. Check the plug polarity against the board before connecting. |
 | Speaker 2030 (comes with the board) | 1 | Under the grille dots, held by corner ribs. |
 | Foam tape, 1 mm | — | Between the board's back and P4. |
 | Silicone wire 26–28 AWG, grosgrain ribbon 6 mm | — | Ribbon is glued into the slot at the spine's inner edge. |
@@ -82,25 +83,27 @@ Print settings: PLA (matte for blue parts), 0.4 mm nozzle, 0.2 mm layers, 4 wall
 7. Plug everything into the board, snap P6 into the lid and fit its two screws.
 8. Screw P2 on from below, stick on the feet and the rear strip, glue P7 on top of P1, glue in the ribbon and the caption label.
 
-## Measurements still needed (defaults are guesses)
+## Estimated values to refine when the board arrives
 
-All of these are `Params` fields; change them and rebuild.
+Waveshare publishes only the 73.06 × 50.54 mm outline for the ESP32-S3-Touch-LCD-2.8 (v2, CST3530 touch). Everything below is an estimate, and each is a single named value. When the board arrives, measure it, change the values, run `python build.py`, and check the report. The top line of `renders/report.txt` lists the estimates in use.
 
-| Param | Default | What to measure |
-| --- | --- | --- |
-| `board_stack` | 8.0 mm | Front of the glass to the tallest part on the back. Up to 8.7 mm fits the 13 mm halves; more makes both halves thicker automatically. |
-| `screen_offset` | (0, 0) | Where the visible screen sits relative to the board outline. |
-| `usb_side`, `usb_y`, `usb_z` | +X edge, centred, 7.7 mm behind the glass | Which edge the USB-C port is on and its position. |
-| `button_holes` | 2 holes ±12 mm from the port | BOOT / RESET / power button positions. |
-| `board_mount_holes` | none (board is clamped by P6 + foam) | Only needed if you'd rather screw the board down. |
-| `battery` | 60 × 50 × 6.5 | The cell you buy. |
-| `BOARD_G` in `build.py` | 35 g | Board weight, for the tip-over check. |
+| Param (file) | Estimate | Why | What to measure |
+| --- | --- | --- | --- |
+| `board_stack` (flora_book.py) | 9.0 mm | LCD + touch glass ≈ 4.0, PCB 1.6, tallest back parts (MX1.25 headers, USB-C) ≈ 3.4 | Front of the glass to the tallest part on the back. If it changes, the halves resize themselves (now 14.0 mm each). |
+| `usb_side`, `usb_y`, `usb_z` | +X edge, centred, 7.2 mm behind the glass | USB-C on a short edge, mounted on the PCB's back | Which short edge, the offset along it, and the depth behind the glass. |
+| `button_holes` | 2 pinholes ±12 mm from the port, 7 mm deep | Next to the port | BOOT / RESET / power button positions (y, z). |
+| `screen_offset` | (0, 0) | Visible area centred on the outline | Visible-area centre vs board centre. |
+| `board_mount_holes` | none | The board is clamped by P6 + foam, so holes aren't needed | Only if you'd rather screw it down. |
+| `BOARD_G` (build.py) | 38 g | Typical 2.8" touch module + PCB | Weigh it: it sets the tip-over margin. |
+| `usb_socket` | 14 × 12 × 5.2 mm | Typical FPC USB-C female board | The socket board you buy. |
+| `battery` | LP606050, 6 × 50 × 60 mm, ≈ 2000 mAh | Largest common cell under the 6.5 mm limit | Only if you buy a different one. |
 
-## Known issues in revision 2
+Surface finish: the cloth look comes from print settings rather than modelled texture. Print P2 face-down on a textured PEI plate, and use the slicer's fuzzy skin (0.2 mm thickness) on the outer walls of P5 and P8. Leave the cover's relief smooth so the ink layers stay crisp.
 
-- **USB-C plug at the board.** The extension's male plug needs about 1.4 mm of room each side of the port; at the guessed port height there is only 0.9 mm toward the cover. `build.py` warns until `usb_z` is measured; if it's real, the lid grows a little (raise `min_half_t`).
+## Known limits in revision 3
+
+- **Estimated board values** (table above). The checks pass with them; re-run when the board is measured.
 - **Wires show at the hinge.** When open, the 7 mm wire passage is visible as a short gap in the gutter between the halves.
 - **Bezel screw bosses** in P3 start over the bezel pocket, a 4.5 mm overhang when printing seam-face down. Most printers manage it; add a small support if yours sags.
 - **Ballast is heavier than the spec's 125 g** (196 g, total ≈ 440 g), because the lid's centre of mass sits 19 mm behind the hinge at the stop. Re-run the check with the real board weight.
-- **Fonts.** Cover and bezel use DejaVu because Fraunces / IBM Plex Mono couldn't be downloaded here. Set `font_path` to a local Fraunces Italic .ttf before the final export.
-- The cloth crosshatch texture on P5 and P4 is not modelled yet; P2 relies on a textured build plate.
+- **Cover art is a placeholder** in the spec's style. The final artwork can be swapped into `p4_cover_layers` within the relief rules (lines ≥ 0.8 mm, capitals ≥ 5 mm).

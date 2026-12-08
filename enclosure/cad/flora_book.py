@@ -30,6 +30,9 @@ import math
 from dataclasses import dataclass, field
 
 import cadquery as cq
+from pathlib import Path
+
+FONTS = Path(__file__).resolve().parent / "fonts"
 
 
 # --------------------------------------------------------------------------- #
@@ -75,7 +78,7 @@ class Params:
     # ---- board (Waveshare ESP32-S3-Touch-LCD-2.8, landscape) ----
     board_w: float = 73.06        # outline, Waveshare wiki
     board_h: float = 50.54
-    board_stack: float = 8.0      # MEASURE: front of glass to tallest part on the back
+    board_stack: float = 9.0      # MEASURE. Estimate: LCD+touch ~4.0, PCB 1.6, MX1.25/USB-C parts on the back ~3.4
     board_clear: float = 0.3      # gap around board outline
     board_foam: float = 0.5       # minimum foam pad between board back and P4
     screen_active: tuple = (57.6, 43.2)
@@ -87,7 +90,7 @@ class Params:
     # ---- ports on the board edge (MEASURE) ----
     usb_side: int = +1            # +1 = port on the +X edge, -1 = -X edge
     usb_y: float = 0.0            # port centre along the edge, from board centre (lid Y)
-    usb_z: float = 7.7            # port centre above the front of the glass
+    usb_z: float = 7.2            # MEASURE. Estimate: port on the PCB back, centre 1.6 above it (4.0 + 1.6 + 1.6)
     usb_opening: tuple = (9.4, 3.6)  # USB-C receptacle mouth in the page edge (W x H, rounded)
     usb_socket: tuple = (14.0, 12.0, 5.2)  # MEASURE on arrival: FPC extension's female socket board, Y x X x Z
     usb_plug: tuple = (8.6, 2.8)    # FPC extension's male plug body at the board end (W x H)
@@ -104,7 +107,6 @@ class Params:
     engrave: float = 0.4
     bezel_title: str = "FLORA OF FOCUS"
     bezel_title_size: float = 5.0
-    title_font: str = "DejaVu Sans"
     bezel_caption: str = "Drawn from life, one quiet hour at a time"  # printed label, not modelled
     snap_w: float = 8.0
     snap_h: float = 6.0           # arm length; strain ~1.5*t*bump/h^2 = 1 %
@@ -114,7 +116,7 @@ class Params:
     # ---- base contents ----
     ballast: tuple = (104.0, 30.0, 8.0)   # steel flat bar 30 x 8, cut to 104 (~196 g); fits between the corner bosses
     ballast_y0: float = 5.0
-    battery: tuple = (60.0, 50.0, 6.5)    # MEASURE: LiPo, X x Y x Z (max 6.5 thick)
+    battery: tuple = (60.0, 50.0, 6.0)    # LP606050 LiPo, ~2000 mAh, 6.0 x 50 x 60 mm, MX1.25 lead (max 6.5 thick)
     battery_pos: tuple = (14.0, 35.5)     # min corner (X, Y)
     speaker: tuple = (30.0, 20.0, 4.5)    # 2030 speaker
     speaker_pos: tuple = (82.0, 45.0)
@@ -146,9 +148,10 @@ class Params:
     relief: float = 0.4                   # per ink layer
     title: str = "Flora of Focus"
     volume: str = "VOL. I"
-    font: str = "DejaVu Serif"
-    font_path: str | None = None          # e.g. a Fraunces Italic .ttf
-    mono_font: str = "DejaVu Sans Mono"
+    font: str = "Fraunces"
+    font_path: str | None = str(FONTS / "Fraunces-SemiBoldItalic.ttf")   # OFL, bundled
+    mono_font: str = "IBM Plex Mono"
+    mono_font_path: str | None = str(FONTS / "IBMPlexMono-Bold.ttf")    # OFL, bundled
     locate_pin_d: float = 1.75          # dowels: offcuts of 1.75 mm filament
     locate_pin_h: float = 2.0
     locate_pin_clear: float = 0.25
@@ -622,7 +625,7 @@ def p6_bezel(p: Params, with_text: bool = True) -> cq.Workplane:
         bot_gap = (by1 - c) - (scy + wh / 2)
         # title: 5 mm bold caps (strokes ~0.8 mm, same rule as the cover relief)
         t1 = (cq.Workplane(face).center(scx, -(scy - wh / 2 - top_gap / 2 - 0.3))
-              .text(p.bezel_title, p.bezel_title_size, -p.engrave, font=p.title_font, kind="bold",
+              .text(p.bezel_title, p.bezel_title_size, -p.engrave, font=p.mono_font, fontPath=p.mono_font_path, kind="bold",
                     halign="center", valign="center", combine=False))
         body = body.cut(t1)
         # caption: too fine to print, so it goes on a printed paper label set into this recess
@@ -669,7 +672,7 @@ def p4_cover_layers(p: Params, art: bool = True) -> dict:
     title = (cq.Workplane("XY", origin=(0, 0, zt)).center(W / 2, 17.5)
              .text(p.title, 8.0, r, font=p.font, fontPath=p.font_path, kind="italic", halign="center", valign="center", combine=False))
     vol = (cq.Workplane("XY", origin=(0, 0, zt)).center(W / 2, 8.5)
-           .text(p.volume, 5.0, r, font=p.mono_font, halign="center", valign="center", combine=False))
+           .text(p.volume, 5.0, r, font=p.mono_font, fontPath=p.mono_font_path, halign="center", valign="center", combine=False))
     frame = box(10, W - 10, 3.5, 26, zt, zt + r).cut(box(10.9, W - 10.9, 4.4, 25.1, zt - 1, zt + 2))
     cream = panel.union(title).union(vol).union(frame)
     # orange flower heads + fern leaflets (inside the panel)
@@ -699,9 +702,11 @@ def p4_cover_layers(p: Params, art: bool = True) -> dict:
             L = math.dist(a, b)
             ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
             seg = (cq.Workplane("XY", origin=(0, 0, zt)).center((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-                   .rect(L + lw, lw).extrude(3 * r)
+                   .rect(L, lw).extrude(3 * r)
                    .rotate(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0), ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 1), ang))
             s = seg if s is None else s.union(seg)
+        for q in pts:   # round joints and ends, so segment corners never just touch
+            s = s.union(cyl_z(q[0], q[1], lw * 0.62, zt, zt + 3 * r))
         return s
 
     stems = [
