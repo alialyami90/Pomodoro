@@ -1,0 +1,5691 @@
+{
+ "ready": {
+  "name": "Ready",
+  "source": "HerbFlow.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 72.6,
+    "h": 13,
+    "text": "TUE 8 DEC ›",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "span",
+    "x": 88.6,
+    "y": 14,
+    "w": 5,
+    "h": 5,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 242,
+    "y": 10,
+    "w": 66,
+    "h": 13,
+    "text": "SETTINGS ›",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 36,
+    "w": 118,
+    "h": 170,
+    "border": "1px dashed #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 26,
+    "y": 54,
+    "w": 90,
+    "h": 117
+   },
+   {
+    "tag": "span",
+    "x": 47,
+    "y": 175,
+    "w": 48,
+    "h": 13,
+    "text": "PLATE 04",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 142,
+    "y": 42,
+    "w": 166,
+    "h": 50.4,
+    "text": "What will grow next?",
+    "font": "Fraunces 400 italic 24px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 142,
+    "y": 100.4,
+    "w": 166,
+    "h": 14,
+    "text": "25 min focus, then 5 off.",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "button",
+    "x": 142,
+    "y": 122.4,
+    "w": 166,
+    "h": 48,
+    "text": "Start drawing",
+    "font": "Fraunces 600 20px",
+    "color": "#1E2F5C",
+    "bg": "#FF6A2B",
+    "radius": "24px"
+   },
+   {
+    "tag": "span",
+    "x": 142,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "bg": "#FF6A2B",
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 160,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "bg": "#FF6A2B",
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 178,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "bg": "#FF6A2B",
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 196,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 214,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 232,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 250,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 268,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "border": "1px solid #2F52A0"
+   }
+  ]
+ },
+ "focus": {
+  "name": "Focus",
+  "source": "HerbFlow.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 118.8,
+    "h": 13,
+    "text": "PLATE 04 · DRAWING",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "span",
+    "x": 248.6,
+    "y": 10,
+    "w": 59.4,
+    "h": 13,
+    "text": "TUE 8 DEC",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "svg",
+    "x": 13,
+    "y": 43.5,
+    "w": 124,
+    "h": 161
+   },
+   {
+    "tag": "div",
+    "x": 148,
+    "y": 38,
+    "w": 160,
+    "h": 18.9,
+    "text": "Filix patientia",
+    "font": "Fraunces 400 italic 18px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 148,
+    "y": 59.9,
+    "w": 160,
+    "h": 13,
+    "text": "PATIENCE FERN · NO. 4",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0",
+    "letter": "0.2px"
+   },
+   {
+    "tag": "span",
+    "x": 151,
+    "y": 81.9,
+    "w": 137.8,
+    "h": 60,
+    "text": "07:18",
+    "font": "Fraunces 600 60px",
+    "color": "#FF6A2B",
+    "letter": "-1.8px"
+   },
+   {
+    "tag": "span",
+    "x": 148,
+    "y": 79.9,
+    "w": 160,
+    "h": 60,
+    "text": "07:18",
+    "font": "Fraunces 600 60px",
+    "color": "#2F52A0",
+    "letter": "-1.8px"
+   },
+   {
+    "tag": "span",
+    "x": 148,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 152,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 156,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 160,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 164,
+    "y": 142.9,
+    "w": 2,
+    "h": 10,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 168,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 172,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 176,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 180,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 184,
+    "y": 142.9,
+    "w": 2,
+    "h": 10,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 188,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 192,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 196,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 200,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 204,
+    "y": 142.9,
+    "w": 2,
+    "h": 10,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 208,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 212,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 216,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 220,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 224,
+    "y": 142.9,
+    "w": 2,
+    "h": 10,
+    "bg": "#C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 228,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 232,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 236,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 240,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 244,
+    "y": 142.9,
+    "w": 2,
+    "h": 10,
+    "bg": "#C9C2B2"
+   },
+   {
+    "tag": "button",
+    "x": 148,
+    "y": 178,
+    "w": 70,
+    "h": 36,
+    "text": "pause",
+    "font": "IBM Plex Mono 600 12px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "18px"
+   }
+  ]
+ },
+ "paused": {
+  "name": "Paused",
+  "source": "HerbFlow.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 112.2,
+    "h": 13,
+    "text": "PLATE 04 · PAUSED",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "span",
+    "x": 248.6,
+    "y": 10,
+    "w": 59.4,
+    "h": 13,
+    "text": "TUE 8 DEC",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "svg",
+    "x": 13,
+    "y": 43.5,
+    "w": 124,
+    "h": 161,
+    "opacity": 0.45
+   },
+   {
+    "tag": "div",
+    "x": 148,
+    "y": 38,
+    "w": 160,
+    "h": 18.9,
+    "text": "Ink drying…",
+    "font": "Fraunces 400 italic 18px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 148,
+    "y": 59.9,
+    "w": 160,
+    "h": 13,
+    "text": "PAUSED 2 MIN AGO",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0",
+    "letter": "0.2px"
+   },
+   {
+    "tag": "span",
+    "x": 151,
+    "y": 81.9,
+    "w": 137.8,
+    "h": 60,
+    "text": "07:18",
+    "font": "Fraunces 600 60px",
+    "color": "#FF6A2B",
+    "letter": "-1.8px",
+    "opacity": 0.45
+   },
+   {
+    "tag": "span",
+    "x": 148,
+    "y": 79.9,
+    "w": 160,
+    "h": 60,
+    "text": "07:18",
+    "font": "Fraunces 600 60px",
+    "color": "#2F52A0",
+    "letter": "-1.8px",
+    "opacity": 0.45
+   },
+   {
+    "tag": "span",
+    "x": 148,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 152,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 156,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 160,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 164,
+    "y": 142.9,
+    "w": 2,
+    "h": 10,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 168,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 172,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 176,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 180,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 184,
+    "y": 142.9,
+    "w": 2,
+    "h": 10,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 188,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 192,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 196,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 200,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 204,
+    "y": 142.9,
+    "w": 2,
+    "h": 10,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 208,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 212,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 216,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 220,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 224,
+    "y": 142.9,
+    "w": 2,
+    "h": 10,
+    "bg": "#C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 228,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 232,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 236,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 240,
+    "y": 146.9,
+    "w": 2,
+    "h": 6,
+    "bg": "#C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 244,
+    "y": 142.9,
+    "w": 2,
+    "h": 10,
+    "bg": "#C9C2B2"
+   },
+   {
+    "tag": "button",
+    "x": 148,
+    "y": 178,
+    "w": 77.2,
+    "h": 36,
+    "text": "resume",
+    "font": "IBM Plex Mono 600 12px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "18px"
+   },
+   {
+    "tag": "button",
+    "x": 231.2,
+    "y": 178,
+    "w": 55.6,
+    "h": 36,
+    "text": "end",
+    "font": "IBM Plex Mono 600 12px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "18px"
+   }
+  ]
+ },
+ "pressed-short-break": {
+  "name": "Pressed + short break",
+  "source": "HerbFlow.dc.html",
+  "bg": "#2F52A0",
+  "items": [
+   {
+    "tag": "svg",
+    "x": 16,
+    "y": 39.5,
+    "w": 124,
+    "h": 161
+   },
+   {
+    "tag": "div",
+    "x": 86,
+    "y": 156,
+    "w": 64,
+    "h": 64,
+    "text": "NO. 4 / 11:35 / 8 DEC",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#FF6A2B",
+    "border": "2px solid #FF6A2B",
+    "radius": "50%",
+    "transform": "matrix(0.970296, -0.241922, 0.241922, 0.970296, 0, 0)"
+   },
+   {
+    "tag": "div",
+    "x": 154,
+    "y": 18,
+    "w": 154,
+    "h": 34,
+    "text": "Pressed.",
+    "font": "Fraunces 600 italic 34px",
+    "color": "#F6F1E6"
+   },
+   {
+    "tag": "div",
+    "x": 154,
+    "y": 58,
+    "w": 154,
+    "h": 56.7,
+    "text": "Five minutes off the page. Look out a window.",
+    "font": "Fraunces 400 14px",
+    "color": "#F6F1E6"
+   },
+   {
+    "tag": "span",
+    "x": 157,
+    "y": 124.7,
+    "w": 98.5,
+    "h": 40,
+    "text": "04:12",
+    "font": "Fraunces 600 40px",
+    "color": "#FF6A2B",
+    "letter": "-1.2px"
+   },
+   {
+    "tag": "span",
+    "x": 154,
+    "y": 122.7,
+    "w": 154,
+    "h": 40,
+    "text": "04:12",
+    "font": "Fraunces 600 40px",
+    "color": "#F6F1E6",
+    "letter": "-1.2px"
+   },
+   {
+    "tag": "button",
+    "x": 154,
+    "y": 194,
+    "w": 120.4,
+    "h": 36,
+    "text": "skip break →",
+    "font": "IBM Plex Mono 600 12px",
+    "color": "#F6F1E6",
+    "border": "1px solid #F6F1E6",
+    "radius": "18px"
+   }
+  ]
+ },
+ "long-break": {
+  "name": "Long break",
+  "source": "HerbFlow.dc.html",
+  "bg": "#FF6A2B",
+  "items": [
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 182.7,
+    "h": 34,
+    "text": "Long break.",
+    "font": "Fraunces 600 italic 34px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 230.5,
+    "y": 12,
+    "w": 80.5,
+    "h": 34,
+    "text": "14:32",
+    "font": "Fraunces 600 34px",
+    "color": "#F6F1E6",
+    "letter": "-1.02px"
+   },
+   {
+    "tag": "span",
+    "x": 227.5,
+    "y": 10,
+    "w": 80.5,
+    "h": 34,
+    "text": "14:32",
+    "font": "Fraunces 600 34px",
+    "color": "#1E2F5C",
+    "letter": "-1.02px"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 52,
+    "w": 296,
+    "h": 18,
+    "text": "Four plates bound into a folio. Go for a walk.",
+    "font": "Fraunces 400 14px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 82,
+    "w": 66,
+    "h": 96,
+    "bg": "#F6F1E6"
+   },
+   {
+    "tag": "svg",
+    "x": 19,
+    "y": 93,
+    "w": 52,
+    "h": 68
+   },
+   {
+    "tag": "span",
+    "x": 30,
+    "y": 161,
+    "w": 30,
+    "h": 13,
+    "text": "NO. 1",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 86,
+    "y": 82,
+    "w": 66,
+    "h": 96,
+    "bg": "#F6F1E6"
+   },
+   {
+    "tag": "svg",
+    "x": 93,
+    "y": 93,
+    "w": 52,
+    "h": 68
+   },
+   {
+    "tag": "span",
+    "x": 104,
+    "y": 161,
+    "w": 30,
+    "h": 13,
+    "text": "NO. 2",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 160,
+    "y": 82,
+    "w": 66,
+    "h": 96,
+    "bg": "#F6F1E6"
+   },
+   {
+    "tag": "svg",
+    "x": 167,
+    "y": 93,
+    "w": 52,
+    "h": 68
+   },
+   {
+    "tag": "span",
+    "x": 178,
+    "y": 161,
+    "w": 30,
+    "h": 13,
+    "text": "NO. 3",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 234,
+    "y": 82,
+    "w": 66,
+    "h": 96,
+    "bg": "#F6F1E6"
+   },
+   {
+    "tag": "svg",
+    "x": 241,
+    "y": 93,
+    "w": 52,
+    "h": 68
+   },
+   {
+    "tag": "span",
+    "x": 252,
+    "y": 161,
+    "w": 30,
+    "h": 13,
+    "text": "NO. 4",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "button",
+    "x": 12,
+    "y": 194,
+    "w": 120.4,
+    "h": 36,
+    "text": "skip break →",
+    "font": "IBM Plex Mono 600 12px",
+    "color": "#1E2F5C",
+    "border": "1px solid #1E2F5C",
+    "radius": "18px"
+   }
+  ]
+ },
+ "new-species": {
+  "name": "New species",
+  "source": "HerbFlow.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 79.2,
+    "h": 13,
+    "text": "NEW SPECIMEN",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "span",
+    "x": 202.4,
+    "y": 10,
+    "w": 105.6,
+    "h": 13,
+    "text": "COLLECTION 9 / 9",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "div",
+    "x": 27,
+    "y": 54,
+    "w": 104,
+    "h": 104,
+    "border": "2px solid #FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "svg",
+    "x": 13,
+    "y": 43.5,
+    "w": 124,
+    "h": 161
+   },
+   {
+    "tag": "div",
+    "x": 148,
+    "y": 38,
+    "w": 160,
+    "h": 23.1,
+    "text": "Nepeta cataria",
+    "font": "Fraunces 600 italic 22px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 148,
+    "y": 65.1,
+    "w": 160,
+    "h": 13,
+    "text": "CATNIP · THE RARE ONE",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0",
+    "letter": "0.2px"
+   },
+   {
+    "tag": "div",
+    "x": 148,
+    "y": 86.1,
+    "w": 160,
+    "h": 52.6,
+    "text": "Found on a 7-day streak. Every cat you know will approve.",
+    "font": "Fraunces 400 13px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "button",
+    "x": 148,
+    "y": 174,
+    "w": 160,
+    "h": 40,
+    "text": "add to herbarium",
+    "font": "IBM Plex Mono 600 12px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "radius": "20px"
+   }
+  ]
+ },
+ "end-of-day": {
+  "name": "End of day",
+  "source": "HerbWraps.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 46.2,
+    "h": 13,
+    "text": "‹ READY",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "span",
+    "x": 169.4,
+    "y": 10,
+    "w": 138.6,
+    "h": 13,
+    "text": "HERBARIUM · TUE 8 DEC",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 36,
+    "w": 46,
+    "h": 88,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 15,
+    "y": 55,
+    "w": 40,
+    "h": 52
+   },
+   {
+    "tag": "span",
+    "x": 20,
+    "y": 107,
+    "w": 30,
+    "h": 13,
+    "text": "09:02",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 62,
+    "y": 36,
+    "w": 46,
+    "h": 88,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 65,
+    "y": 55,
+    "w": 40,
+    "h": 52
+   },
+   {
+    "tag": "span",
+    "x": 70,
+    "y": 107,
+    "w": 30,
+    "h": 13,
+    "text": "09:32",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 112,
+    "y": 36,
+    "w": 46,
+    "h": 88,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 115,
+    "y": 55,
+    "w": 40,
+    "h": 52
+   },
+   {
+    "tag": "span",
+    "x": 120,
+    "y": 107,
+    "w": 30,
+    "h": 13,
+    "text": "10:40",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 162,
+    "y": 36,
+    "w": 46,
+    "h": 88,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 165,
+    "y": 55,
+    "w": 40,
+    "h": 52
+   },
+   {
+    "tag": "span",
+    "x": 170,
+    "y": 107,
+    "w": 30,
+    "h": 13,
+    "text": "11:10",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 128,
+    "w": 46,
+    "h": 88,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 15,
+    "y": 147,
+    "w": 40,
+    "h": 52
+   },
+   {
+    "tag": "span",
+    "x": 20,
+    "y": 199,
+    "w": 30,
+    "h": 13,
+    "text": "14:05",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 62,
+    "y": 128,
+    "w": 46,
+    "h": 88,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 65,
+    "y": 147,
+    "w": 40,
+    "h": 52
+   },
+   {
+    "tag": "span",
+    "x": 70,
+    "y": 199,
+    "w": 30,
+    "h": 13,
+    "text": "15:30",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 112,
+    "y": 128,
+    "w": 46,
+    "h": 88,
+    "border": "1px dashed #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 132,
+    "y": 199,
+    "w": 6,
+    "h": 13,
+    "text": "—",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 162,
+    "y": 128,
+    "w": 46,
+    "h": 88,
+    "border": "1px dashed #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 182,
+    "y": 199,
+    "w": 6,
+    "h": 13,
+    "text": "—",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 218,
+    "y": 36,
+    "w": 90,
+    "h": 46.8,
+    "text": "6",
+    "font": "Fraunces 600 52px",
+    "color": "#FF6A2B"
+   },
+   {
+    "tag": "span",
+    "x": 249.6,
+    "y": 55,
+    "w": 26.4,
+    "h": 29,
+    "text": "/8",
+    "font": "Fraunces 600 24px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 218,
+    "y": 86.8,
+    "w": 90,
+    "h": 15,
+    "text": "PLATES DRAWN",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 218,
+    "y": 105.8,
+    "w": 90,
+    "h": 53,
+    "text": "2H 30M FOCUSED / STREAK 12 DAYS / 4 SPECIES",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 137.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "bg": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 147.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 157.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 167.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 177.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   }
+  ]
+ },
+ "week-wrap-up": {
+  "name": "Week wrap-up",
+  "source": "HerbWraps.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 46.2,
+    "h": 13,
+    "text": "‹ READY",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "span",
+    "x": 162.8,
+    "y": 10,
+    "w": 145.2,
+    "h": 13,
+    "text": "FOLIO · NOV 29 – DEC 5",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 36,
+    "w": 296,
+    "h": 151,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 18,
+    "y": 172,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 18,
+    "y": 157,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 18,
+    "y": 142,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 18,
+    "y": 127,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 18,
+    "y": 112,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "span",
+    "x": 27.2,
+    "y": 95,
+    "w": 7.6,
+    "h": 16,
+    "text": "5",
+    "font": "Fraunces 600 13px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 61,
+    "y": 172,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 61,
+    "y": 157,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 61,
+    "y": 142,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 61,
+    "y": 127,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 61,
+    "y": 112,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 61,
+    "y": 97,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "span",
+    "x": 70,
+    "y": 80,
+    "w": 8.1,
+    "h": 16,
+    "text": "6",
+    "font": "Fraunces 600 13px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 104,
+    "y": 172,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 104,
+    "y": 157,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 104,
+    "y": 142,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 104,
+    "y": 127,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 104,
+    "y": 112,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 104,
+    "y": 97,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 104,
+    "y": 82,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "span",
+    "x": 113.6,
+    "y": 65,
+    "w": 6.9,
+    "h": 16,
+    "text": "7",
+    "font": "Fraunces 600 13px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 147,
+    "y": 172,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 147,
+    "y": 157,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 147,
+    "y": 142,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 147,
+    "y": 127,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 147,
+    "y": 112,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 147,
+    "y": 97,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 147,
+    "y": 82,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 147,
+    "y": 67,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "span",
+    "x": 153.9,
+    "y": 50,
+    "w": 12.2,
+    "h": 16,
+    "text": "11",
+    "font": "Fraunces 600 13px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 190,
+    "y": 172,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 190,
+    "y": 157,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 190,
+    "y": 142,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 190,
+    "y": 127,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 190,
+    "y": 112,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 190,
+    "y": 97,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 190,
+    "y": 82,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 190,
+    "y": 67,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "span",
+    "x": 199,
+    "y": 50,
+    "w": 8,
+    "h": 16,
+    "text": "8",
+    "font": "Fraunces 600 13px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 233,
+    "y": 172,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 233,
+    "y": 157,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 233,
+    "y": 142,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "span",
+    "x": 242.3,
+    "y": 125,
+    "w": 7.4,
+    "h": 16,
+    "text": "3",
+    "font": "Fraunces 600 13px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 276,
+    "y": 172,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 276,
+    "y": 157,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 276,
+    "y": 142,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 276,
+    "y": 127,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "svg",
+    "x": 276,
+    "y": 112,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "tag": "span",
+    "x": 285.2,
+    "y": 95,
+    "w": 7.6,
+    "h": 16,
+    "text": "5",
+    "font": "Fraunces 600 13px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 26,
+    "y": 190,
+    "w": 6,
+    "h": 13,
+    "text": "S",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 69.7,
+    "y": 190,
+    "w": 6,
+    "h": 13,
+    "text": "M",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 113.3,
+    "y": 190,
+    "w": 6,
+    "h": 13,
+    "text": "T",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 157,
+    "y": 190,
+    "w": 6,
+    "h": 13,
+    "text": "W",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 200.7,
+    "y": 190,
+    "w": 6,
+    "h": 13,
+    "text": "T",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 244.3,
+    "y": 190,
+    "w": 6,
+    "h": 13,
+    "text": "F",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 288,
+    "y": 190,
+    "w": 6,
+    "h": 13,
+    "text": "S",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 211,
+    "w": 108,
+    "h": 13,
+    "text": "41 PLATES · 17H 5M",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 218,
+    "y": 211,
+    "w": 90,
+    "h": 13,
+    "text": "BEST: WEDNESDAY",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 137.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 147.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "bg": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 157.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 167.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 177.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   }
+  ]
+ },
+ "month-wrap-up": {
+  "name": "Month wrap-up",
+  "source": "HerbWraps.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 46.2,
+    "h": 13,
+    "text": "‹ READY",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "span",
+    "x": 129.8,
+    "y": 10,
+    "w": 178.2,
+    "h": 13,
+    "text": "FLORA · NOVEMBER · 24 OF 30",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 34,
+    "w": 31.4,
+    "h": 13,
+    "text": "S",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 43.4,
+    "y": 34,
+    "w": 31.4,
+    "h": 13,
+    "text": "M",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 74.8,
+    "y": 34,
+    "w": 31.4,
+    "h": 13,
+    "text": "T",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 106.3,
+    "y": 34,
+    "w": 31.4,
+    "h": 13,
+    "text": "W",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 137.7,
+    "y": 34,
+    "w": 31.4,
+    "h": 13,
+    "text": "T",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 169.1,
+    "y": 34,
+    "w": 31.4,
+    "h": 13,
+    "text": "F",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 200.6,
+    "y": 34,
+    "w": 31.4,
+    "h": 13,
+    "text": "S",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 13,
+    "y": 47,
+    "w": 6,
+    "h": 13,
+    "text": "1",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 31,
+    "y": 68,
+    "w": 0,
+    "h": 0,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 33,
+    "y": 66.5,
+    "w": 2,
+    "h": 2,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 44.7,
+    "y": 47,
+    "w": 6,
+    "h": 13,
+    "text": "2",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 55.2,
+    "y": 60.5,
+    "w": 15,
+    "h": 15,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 57.2,
+    "y": 59,
+    "w": 15,
+    "h": 15,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 76.4,
+    "y": 47,
+    "w": 6,
+    "h": 13,
+    "text": "3",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 85.4,
+    "y": 59,
+    "w": 18,
+    "h": 18,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 87.4,
+    "y": 57.5,
+    "w": 18,
+    "h": 18,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 108.1,
+    "y": 47,
+    "w": 6,
+    "h": 13,
+    "text": "4",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 120.1,
+    "y": 62,
+    "w": 12,
+    "h": 12,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 122.1,
+    "y": 60.5,
+    "w": 12,
+    "h": 12,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 139.8,
+    "y": 47,
+    "w": 6,
+    "h": 13,
+    "text": "5",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 157.8,
+    "y": 68,
+    "w": 0,
+    "h": 0,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 159.8,
+    "y": 66.5,
+    "w": 2,
+    "h": 2,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 171.6,
+    "y": 47,
+    "w": 6,
+    "h": 13,
+    "text": "6",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 185.1,
+    "y": 63.5,
+    "w": 9,
+    "h": 9,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 187.1,
+    "y": 62,
+    "w": 9,
+    "h": 9,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 203.3,
+    "y": 47,
+    "w": 6,
+    "h": 13,
+    "text": "7",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 213.8,
+    "y": 60.5,
+    "w": 15,
+    "h": 15,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 215.8,
+    "y": 59,
+    "w": 15,
+    "h": 15,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 13,
+    "y": 81,
+    "w": 6,
+    "h": 13,
+    "text": "8",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 22,
+    "y": 93,
+    "w": 18,
+    "h": 18,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 24,
+    "y": 91.5,
+    "w": 18,
+    "h": 18,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 44.7,
+    "y": 81,
+    "w": 6,
+    "h": 13,
+    "text": "9",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 55.2,
+    "y": 94.5,
+    "w": 15,
+    "h": 15,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 57.2,
+    "y": 93,
+    "w": 15,
+    "h": 15,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 76.4,
+    "y": 81,
+    "w": 12,
+    "h": 13,
+    "text": "10",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 94.4,
+    "y": 102,
+    "w": 0,
+    "h": 0,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 96.4,
+    "y": 100.5,
+    "w": 2,
+    "h": 2,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 108.1,
+    "y": 81,
+    "w": 12,
+    "h": 13,
+    "text": "11",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 120.1,
+    "y": 96,
+    "w": 12,
+    "h": 12,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 122.1,
+    "y": 94.5,
+    "w": 12,
+    "h": 12,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 139.8,
+    "y": 81,
+    "w": 12,
+    "h": 13,
+    "text": "12",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 148.8,
+    "y": 93,
+    "w": 18,
+    "h": 18,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 150.8,
+    "y": 91.5,
+    "w": 18,
+    "h": 18,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 171.6,
+    "y": 81,
+    "w": 12,
+    "h": 13,
+    "text": "13",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 182.1,
+    "y": 94.5,
+    "w": 15,
+    "h": 15,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 184.1,
+    "y": 93,
+    "w": 15,
+    "h": 15,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 203.3,
+    "y": 81,
+    "w": 12,
+    "h": 13,
+    "text": "14",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 216.8,
+    "y": 97.5,
+    "w": 9,
+    "h": 9,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 218.8,
+    "y": 96,
+    "w": 9,
+    "h": 9,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 13,
+    "y": 115,
+    "w": 12,
+    "h": 13,
+    "text": "15",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 31,
+    "y": 136,
+    "w": 0,
+    "h": 0,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 33,
+    "y": 134.5,
+    "w": 2,
+    "h": 2,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 44.7,
+    "y": 115,
+    "w": 12,
+    "h": 13,
+    "text": "16",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 56.7,
+    "y": 130,
+    "w": 12,
+    "h": 12,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 58.7,
+    "y": 128.5,
+    "w": 12,
+    "h": 12,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 76.4,
+    "y": 115,
+    "w": 12,
+    "h": 13,
+    "text": "17",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 86.9,
+    "y": 128.5,
+    "w": 15,
+    "h": 15,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 88.9,
+    "y": 127,
+    "w": 15,
+    "h": 15,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 108.1,
+    "y": 115,
+    "w": 12,
+    "h": 13,
+    "text": "18",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 117.1,
+    "y": 127,
+    "w": 18,
+    "h": 18,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 119.1,
+    "y": 125.5,
+    "w": 18,
+    "h": 18,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 139.8,
+    "y": 115,
+    "w": 12,
+    "h": 13,
+    "text": "19",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 148.8,
+    "y": 127,
+    "w": 18,
+    "h": 18,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 150.8,
+    "y": 125.5,
+    "w": 18,
+    "h": 18,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 171.6,
+    "y": 115,
+    "w": 12,
+    "h": 13,
+    "text": "20",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 183.6,
+    "y": 130,
+    "w": 12,
+    "h": 12,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 185.6,
+    "y": 128.5,
+    "w": 12,
+    "h": 12,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 203.3,
+    "y": 115,
+    "w": 12,
+    "h": 13,
+    "text": "21",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 221.3,
+    "y": 136,
+    "w": 0,
+    "h": 0,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 223.3,
+    "y": 134.5,
+    "w": 2,
+    "h": 2,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 13,
+    "y": 149,
+    "w": 12,
+    "h": 13,
+    "text": "22",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 26.5,
+    "y": 165.5,
+    "w": 9,
+    "h": 9,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 28.5,
+    "y": 164,
+    "w": 9,
+    "h": 9,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 44.7,
+    "y": 149,
+    "w": 12,
+    "h": 13,
+    "text": "23",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 55.2,
+    "y": 162.5,
+    "w": 15,
+    "h": 15,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 57.2,
+    "y": 161,
+    "w": 15,
+    "h": 15,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 76.4,
+    "y": 149,
+    "w": 12,
+    "h": 13,
+    "text": "24",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 88.4,
+    "y": 164,
+    "w": 12,
+    "h": 12,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 90.4,
+    "y": 162.5,
+    "w": 12,
+    "h": 12,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 108.1,
+    "y": 149,
+    "w": 12,
+    "h": 13,
+    "text": "25",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 118.6,
+    "y": 162.5,
+    "w": 15,
+    "h": 15,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 120.6,
+    "y": 161,
+    "w": 15,
+    "h": 15,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 139.8,
+    "y": 149,
+    "w": 12,
+    "h": 13,
+    "text": "26",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 148.8,
+    "y": 161,
+    "w": 18,
+    "h": 18,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 150.8,
+    "y": 159.5,
+    "w": 18,
+    "h": 18,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 171.6,
+    "y": 149,
+    "w": 12,
+    "h": 13,
+    "text": "27",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 189.6,
+    "y": 170,
+    "w": 0,
+    "h": 0,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 191.6,
+    "y": 168.5,
+    "w": 2,
+    "h": 2,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 203.3,
+    "y": 149,
+    "w": 12,
+    "h": 13,
+    "text": "28",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 215.3,
+    "y": 164,
+    "w": 12,
+    "h": 12,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 217.3,
+    "y": 162.5,
+    "w": 12,
+    "h": 12,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 13,
+    "y": 183,
+    "w": 12,
+    "h": 13,
+    "text": "29",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 23.5,
+    "y": 196.5,
+    "w": 15,
+    "h": 15,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 25.5,
+    "y": 195,
+    "w": 15,
+    "h": 15,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 44.7,
+    "y": 183,
+    "w": 12,
+    "h": 13,
+    "text": "30",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 53.7,
+    "y": 195,
+    "w": 18,
+    "h": 18,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 55.7,
+    "y": 193.5,
+    "w": 18,
+    "h": 18,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "div",
+    "x": 242,
+    "y": 44,
+    "w": 66,
+    "h": 32.4,
+    "text": "142",
+    "font": "Fraunces 600 36px",
+    "color": "#FF6A2B"
+   },
+   {
+    "tag": "div",
+    "x": 242,
+    "y": 80.4,
+    "w": 66,
+    "h": 30,
+    "text": "PLATES / 59 HOURS",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 242,
+    "y": 114.4,
+    "w": 66,
+    "h": 50,
+    "text": "+18% VS OCT / NEW: 2 / SPECIES",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 137.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 147.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 157.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "bg": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 167.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 177.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   }
+  ]
+ },
+ "year-wrap-up": {
+  "name": "Year wrap-up",
+  "source": "HerbWraps.dc.html",
+  "bg": "#FF6A2B",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 46.2,
+    "h": 13,
+    "text": "‹ READY",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#1E2F5C",
+    "letter": "0.6px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "span",
+    "x": 228.8,
+    "y": 10,
+    "w": 79.2,
+    "h": 13,
+    "text": "INDEX · 2026",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#1E2F5C",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 34,
+    "w": 150,
+    "h": 22,
+    "text": "Flora of 2026",
+    "font": "Fraunces 600 italic 22px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 15,
+    "y": 66,
+    "w": 127.7,
+    "h": 60,
+    "text": "1,312",
+    "font": "Fraunces 600 60px",
+    "color": "#F6F1E6",
+    "letter": "-1.8px"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 64,
+    "w": 150,
+    "h": 60,
+    "text": "1,312",
+    "font": "Fraunces 600 60px",
+    "color": "#1E2F5C",
+    "letter": "-1.8px"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 128,
+    "w": 150,
+    "h": 28,
+    "text": "PLATES PRESSED / 547 HOURS",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 167.4,
+    "w": 150,
+    "h": 56.6,
+    "text": "MOST DRAWN / / LONGEST STREAK 31 DAYS",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#1E2F5C",
+    "border": "1px solid #1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 186.4,
+    "w": 113.8,
+    "h": 23,
+    "text": "Filix patientia",
+    "font": "Fraunces 400 italic 18px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 174,
+    "y": 39.5,
+    "w": 42,
+    "h": 14,
+    "text": "January",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 220,
+    "y": 45.5,
+    "w": 72,
+    "h": 1,
+    "border": "bottom 1px dotted #1E2F5C",
+    "transform": "matrix(1, 0, 0, 1, 0, -3)"
+   },
+   {
+    "tag": "span",
+    "x": 296,
+    "y": 39.5,
+    "w": 12,
+    "h": 14,
+    "text": "72",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 174,
+    "y": 54.5,
+    "w": 48,
+    "h": 14,
+    "text": "February",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 226,
+    "y": 60.5,
+    "w": 66,
+    "h": 1,
+    "border": "bottom 1px dotted #1E2F5C",
+    "transform": "matrix(1, 0, 0, 1, 0, -3)"
+   },
+   {
+    "tag": "span",
+    "x": 296,
+    "y": 54.5,
+    "w": 12,
+    "h": 14,
+    "text": "88",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 174,
+    "y": 69.5,
+    "w": 30,
+    "h": 14,
+    "text": "March",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 208,
+    "y": 75.5,
+    "w": 78,
+    "h": 1,
+    "border": "bottom 1px dotted #1E2F5C",
+    "transform": "matrix(1, 0, 0, 1, 0, -3)"
+   },
+   {
+    "tag": "span",
+    "x": 290,
+    "y": 69.5,
+    "w": 18,
+    "h": 14,
+    "text": "101",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 174,
+    "y": 84.5,
+    "w": 30,
+    "h": 14,
+    "text": "April",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 208,
+    "y": 90.5,
+    "w": 84,
+    "h": 1,
+    "border": "bottom 1px dotted #1E2F5C",
+    "transform": "matrix(1, 0, 0, 1, 0, -3)"
+   },
+   {
+    "tag": "span",
+    "x": 296,
+    "y": 84.5,
+    "w": 12,
+    "h": 14,
+    "text": "95",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 174,
+    "y": 99.5,
+    "w": 18,
+    "h": 14,
+    "text": "May",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 196,
+    "y": 105.5,
+    "w": 90,
+    "h": 1,
+    "border": "bottom 1px dotted #1E2F5C",
+    "transform": "matrix(1, 0, 0, 1, 0, -3)"
+   },
+   {
+    "tag": "span",
+    "x": 290,
+    "y": 99.5,
+    "w": 18,
+    "h": 14,
+    "text": "110",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 174,
+    "y": 114.5,
+    "w": 24,
+    "h": 14,
+    "text": "June",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 202,
+    "y": 120.5,
+    "w": 90,
+    "h": 1,
+    "border": "bottom 1px dotted #1E2F5C",
+    "transform": "matrix(1, 0, 0, 1, 0, -3)"
+   },
+   {
+    "tag": "span",
+    "x": 296,
+    "y": 114.5,
+    "w": 12,
+    "h": 14,
+    "text": "84",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 174,
+    "y": 129.5,
+    "w": 24,
+    "h": 14,
+    "text": "July",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 202,
+    "y": 135.5,
+    "w": 90,
+    "h": 1,
+    "border": "bottom 1px dotted #1E2F5C",
+    "transform": "matrix(1, 0, 0, 1, 0, -3)"
+   },
+   {
+    "tag": "span",
+    "x": 296,
+    "y": 129.5,
+    "w": 12,
+    "h": 14,
+    "text": "79",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 174,
+    "y": 144.5,
+    "w": 36,
+    "h": 14,
+    "text": "August",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 214,
+    "y": 150.5,
+    "w": 72,
+    "h": 1,
+    "border": "bottom 1px dotted #1E2F5C",
+    "transform": "matrix(1, 0, 0, 1, 0, -3)"
+   },
+   {
+    "tag": "span",
+    "x": 290,
+    "y": 144.5,
+    "w": 18,
+    "h": 14,
+    "text": "102",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 174,
+    "y": 159.5,
+    "w": 54,
+    "h": 14,
+    "text": "September",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 232,
+    "y": 165.5,
+    "w": 54,
+    "h": 1,
+    "border": "bottom 1px dotted #1E2F5C",
+    "transform": "matrix(1, 0, 0, 1, 0, -3)"
+   },
+   {
+    "tag": "span",
+    "x": 290,
+    "y": 159.5,
+    "w": 18,
+    "h": 14,
+    "text": "131",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 174,
+    "y": 174.5,
+    "w": 42,
+    "h": 14,
+    "text": "October",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 220,
+    "y": 180.5,
+    "w": 66,
+    "h": 1,
+    "border": "bottom 1px dotted #1E2F5C",
+    "transform": "matrix(1, 0, 0, 1, 0, -3)"
+   },
+   {
+    "tag": "span",
+    "x": 290,
+    "y": 174.5,
+    "w": 18,
+    "h": 14,
+    "text": "148",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 174,
+    "y": 189.5,
+    "w": 48,
+    "h": 14,
+    "text": "November",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 226,
+    "y": 195.5,
+    "w": 60,
+    "h": 1,
+    "border": "bottom 1px dotted #1E2F5C",
+    "transform": "matrix(1, 0, 0, 1, 0, -3)"
+   },
+   {
+    "tag": "span",
+    "x": 290,
+    "y": 189.5,
+    "w": 18,
+    "h": 14,
+    "text": "142",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 174,
+    "y": 204.5,
+    "w": 48,
+    "h": 14,
+    "text": "December",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 226,
+    "y": 210.5,
+    "w": 60,
+    "h": 1,
+    "border": "bottom 1px dotted #1E2F5C",
+    "transform": "matrix(1, 0, 0, 1, 0, -3)"
+   },
+   {
+    "tag": "span",
+    "x": 290,
+    "y": 204.5,
+    "w": 18,
+    "h": 14,
+    "text": "120",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 137.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #1E2F5C",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 147.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #1E2F5C",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 157.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #1E2F5C",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 167.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "bg": "#1E2F5C",
+    "border": "1px solid #1E2F5C",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 177.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #1E2F5C",
+    "radius": "50%"
+   }
+  ]
+ },
+ "species-collection": {
+  "name": "Species collection",
+  "source": "HerbWraps.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 46.2,
+    "h": 13,
+    "text": "‹ READY",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "span",
+    "x": 162.8,
+    "y": 10,
+    "w": 145.2,
+    "h": 13,
+    "text": "SPECIES · 8 OF 9 FOUND",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 34,
+    "w": 56,
+    "h": 93,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 22,
+    "y": 54,
+    "w": 36,
+    "h": 47
+   },
+   {
+    "tag": "span",
+    "x": 14.5,
+    "y": 101,
+    "w": 51.1,
+    "h": 22,
+    "text": "Pomodorus focalis",
+    "font": "Fraunces 400 italic 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 72,
+    "y": 34,
+    "w": 56,
+    "h": 93,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 82,
+    "y": 54,
+    "w": 36,
+    "h": 47
+   },
+   {
+    "tag": "span",
+    "x": 77,
+    "y": 101,
+    "w": 46,
+    "h": 22,
+    "text": "Filix patientia",
+    "font": "Fraunces 400 italic 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 132,
+    "y": 34,
+    "w": 56,
+    "h": 93,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 142,
+    "y": 54,
+    "w": 36,
+    "h": 47
+   },
+   {
+    "tag": "span",
+    "x": 137,
+    "y": 101,
+    "w": 46,
+    "h": 22,
+    "text": "Tulipa matutina",
+    "font": "Fraunces 400 italic 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 192,
+    "y": 34,
+    "w": 56,
+    "h": 93,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 202,
+    "y": 54,
+    "w": 36,
+    "h": 47
+   },
+   {
+    "tag": "span",
+    "x": 197,
+    "y": 101,
+    "w": 46,
+    "h": 22,
+    "text": "Monstera studiosa",
+    "font": "Fraunces 400 italic 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 252,
+    "y": 34,
+    "w": 56,
+    "h": 93,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 262,
+    "y": 54,
+    "w": 36,
+    "h": 47
+   },
+   {
+    "tag": "span",
+    "x": 257,
+    "y": 101,
+    "w": 46,
+    "h": 22,
+    "text": "Bellis brevis",
+    "font": "Fraunces 400 italic 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 131,
+    "w": 56,
+    "h": 93,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 22,
+    "y": 151,
+    "w": 36,
+    "h": 47
+   },
+   {
+    "tag": "span",
+    "x": 16.4,
+    "y": 198,
+    "w": 47.2,
+    "h": 22,
+    "text": "Lavandula quieta",
+    "font": "Fraunces 400 italic 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 72,
+    "y": 131,
+    "w": 56,
+    "h": 93,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 82,
+    "y": 151,
+    "w": 36,
+    "h": 47
+   },
+   {
+    "tag": "span",
+    "x": 77,
+    "y": 198,
+    "w": 46,
+    "h": 22,
+    "text": "Ginkgo memoria",
+    "font": "Fraunces 400 italic 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 132,
+    "y": 131,
+    "w": 56,
+    "h": 93,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 142,
+    "y": 151,
+    "w": 36,
+    "h": 47
+   },
+   {
+    "tag": "span",
+    "x": 137,
+    "y": 198,
+    "w": 46,
+    "h": 22,
+    "text": "Typha felina",
+    "font": "Fraunces 400 italic 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 192,
+    "y": 131,
+    "w": 56,
+    "h": 93,
+    "border": "1px dashed #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 212.6,
+    "y": 156,
+    "w": 14.8,
+    "h": 42,
+    "text": "?",
+    "font": "Fraunces 400 30px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 197,
+    "y": 198,
+    "w": 46,
+    "h": 22,
+    "text": "7-day streak",
+    "font": "Fraunces 400 italic 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 137.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 147.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 157.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 167.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 177.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "bg": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   }
+  ]
+ },
+ "unfinished-sketch": {
+  "name": "Unfinished sketch",
+  "source": "HerbExtras.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 46.2,
+    "h": 13,
+    "text": "‹ READY",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "span",
+    "x": 169.4,
+    "y": 10,
+    "w": 138.6,
+    "h": 13,
+    "text": "HERBARIUM · TUE 8 DEC",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 36,
+    "w": 46,
+    "h": 88,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 15,
+    "y": 55,
+    "w": 40,
+    "h": 52
+   },
+   {
+    "tag": "span",
+    "x": 20,
+    "y": 107,
+    "w": 30,
+    "h": 13,
+    "text": "09:02",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 62,
+    "y": 36,
+    "w": 46,
+    "h": 88,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 65,
+    "y": 55,
+    "w": 40,
+    "h": 52
+   },
+   {
+    "tag": "span",
+    "x": 70,
+    "y": 107,
+    "w": 30,
+    "h": 13,
+    "text": "09:32",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 112,
+    "y": 36,
+    "w": 46,
+    "h": 88,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 115,
+    "y": 55,
+    "w": 40,
+    "h": 52
+   },
+   {
+    "tag": "span",
+    "x": 120,
+    "y": 107,
+    "w": 30,
+    "h": 13,
+    "text": "11:10",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 162,
+    "y": 36,
+    "w": 46,
+    "h": 88,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 165,
+    "y": 55,
+    "w": 40,
+    "h": 52
+   },
+   {
+    "tag": "span",
+    "x": 170,
+    "y": 107,
+    "w": 30,
+    "h": 13,
+    "text": "14:05",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 128,
+    "w": 46,
+    "h": 88,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 15,
+    "y": 147,
+    "w": 40,
+    "h": 52
+   },
+   {
+    "tag": "span",
+    "x": 20,
+    "y": 199,
+    "w": 30,
+    "h": 13,
+    "text": "15:30",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 62,
+    "y": 128,
+    "w": 46,
+    "h": 88,
+    "border": "1px dashed #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 82,
+    "y": 199,
+    "w": 6,
+    "h": 13,
+    "text": "—",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 112,
+    "y": 128,
+    "w": 46,
+    "h": 88,
+    "border": "1px dashed #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 132,
+    "y": 199,
+    "w": 6,
+    "h": 13,
+    "text": "—",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 162,
+    "y": 128,
+    "w": 46,
+    "h": 88,
+    "border": "1px dotted #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 165,
+    "y": 147,
+    "w": 40,
+    "h": 52
+   },
+   {
+    "tag": "span",
+    "x": 170,
+    "y": 199,
+    "w": 30,
+    "h": 13,
+    "text": "10:40",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 218,
+    "y": 36,
+    "w": 90,
+    "h": 46.8,
+    "text": "5",
+    "font": "Fraunces 600 52px",
+    "color": "#FF6A2B"
+   },
+   {
+    "tag": "span",
+    "x": 247.9,
+    "y": 55,
+    "w": 26.4,
+    "h": 29,
+    "text": "/8",
+    "font": "Fraunces 600 24px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 218,
+    "y": 86.8,
+    "w": 90,
+    "h": 15,
+    "text": "PLATES DRAWN",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 218,
+    "y": 105.8,
+    "w": 90,
+    "h": 90.6,
+    "text": "+1 SKETCH",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 218,
+    "y": 128.8,
+    "w": 90,
+    "h": 67.6,
+    "text": "Sketches stay in the book but never count.",
+    "font": "Fraunces 400 13px",
+    "color": "#2F52A0"
+   }
+  ]
+ },
+ "plate-detail": {
+  "name": "Plate detail",
+  "source": "HerbExtras.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 33,
+    "h": 13,
+    "text": "‹ DAY",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "span",
+    "x": 228.8,
+    "y": 10,
+    "w": 79.2,
+    "h": 13,
+    "text": "PLATE 4 OF 6",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "svg",
+    "x": 16,
+    "y": 43.5,
+    "w": 124,
+    "h": 161
+   },
+   {
+    "tag": "div",
+    "x": 94,
+    "y": 152,
+    "w": 58,
+    "h": 58,
+    "text": "NO. 4 / 11:35 / 8 DEC",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#FF6A2B",
+    "bg": "#F6F1E6",
+    "border": "2px solid #FF6A2B",
+    "radius": "50%",
+    "transform": "matrix(0.970296, -0.241922, 0.241922, 0.970296, 0, 0)"
+   },
+   {
+    "tag": "div",
+    "x": 154,
+    "y": 38,
+    "w": 154,
+    "h": 23.1,
+    "text": "Filix patientia",
+    "font": "Fraunces 600 italic 22px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 154,
+    "y": 65.1,
+    "w": 154,
+    "h": 13,
+    "text": "PATIENCE FERN",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0",
+    "letter": "0.2px"
+   },
+   {
+    "tag": "div",
+    "x": 154,
+    "y": 86.1,
+    "w": 154,
+    "h": 57,
+    "text": "11:10 – 11:35 / 25 MIN FOCUS / 12TH FERN SO FAR",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "button",
+    "x": 154,
+    "y": 178,
+    "w": 73.2,
+    "h": 36,
+    "text": "‹ prev",
+    "font": "IBM Plex Mono 600 12px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "18px"
+   },
+   {
+    "tag": "button",
+    "x": 233.2,
+    "y": 178,
+    "w": 73.2,
+    "h": 36,
+    "text": "next ›",
+    "font": "IBM Plex Mono 600 12px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "18px"
+   }
+  ]
+ },
+ "day-page-two-n-more": {
+  "name": "Day page two (+N more)",
+  "source": "HerbExtras.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 72.6,
+    "h": 13,
+    "text": "‹ HERBARIUM",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "span",
+    "x": 235.4,
+    "y": 10,
+    "w": 72.6,
+    "h": 13,
+    "text": "PAGE 2 OF 2",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 36,
+    "w": 46,
+    "h": 88,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 15,
+    "y": 55,
+    "w": 40,
+    "h": 52
+   },
+   {
+    "tag": "span",
+    "x": 20,
+    "y": 107,
+    "w": 30,
+    "h": 13,
+    "text": "18:40",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 62,
+    "y": 36,
+    "w": 46,
+    "h": 88,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 65,
+    "y": 55,
+    "w": 40,
+    "h": 52
+   },
+   {
+    "tag": "span",
+    "x": 70,
+    "y": 107,
+    "w": 30,
+    "h": 13,
+    "text": "19:15",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 112,
+    "y": 36,
+    "w": 46,
+    "h": 88,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 115,
+    "y": 55,
+    "w": 40,
+    "h": 52
+   },
+   {
+    "tag": "span",
+    "x": 120,
+    "y": 107,
+    "w": 30,
+    "h": 13,
+    "text": "19:50",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 218,
+    "y": 36,
+    "w": 90,
+    "h": 46.8,
+    "text": "11",
+    "font": "Fraunces 600 52px",
+    "color": "#FF6A2B"
+   },
+   {
+    "tag": "div",
+    "x": 218,
+    "y": 86.8,
+    "w": 90,
+    "h": 15,
+    "text": "PLATES TODAY",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 218,
+    "y": 105.8,
+    "w": 90,
+    "h": 55.7,
+    "text": "Three past the goal. A very full page.",
+    "font": "Fraunces 400 13px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0"
+   }
+  ]
+ },
+ "press-it-early": {
+  "name": "Press it early?",
+  "source": "HerbExtras.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 118.8,
+    "h": 13,
+    "text": "PLATE 04 · DRAWING",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "span",
+    "x": 248.6,
+    "y": 10,
+    "w": 59.4,
+    "h": 13,
+    "text": "TUE 8 DEC",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "svg",
+    "x": 13,
+    "y": 43.5,
+    "w": 124,
+    "h": 161,
+    "opacity": 0.5
+   },
+   {
+    "tag": "div",
+    "x": 148,
+    "y": 40,
+    "w": 160,
+    "h": 23.1,
+    "text": "Press it early?",
+    "font": "Fraunces 600 italic 22px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 148,
+    "y": 69.1,
+    "w": 160,
+    "h": 37.8,
+    "text": "4 minutes left. It still counts.",
+    "font": "Fraunces 400 14px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "button",
+    "x": 148,
+    "y": 136,
+    "w": 160,
+    "h": 36,
+    "text": "keep drawing",
+    "font": "IBM Plex Mono 600 12px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "18px"
+   },
+   {
+    "tag": "button",
+    "x": 148,
+    "y": 178,
+    "w": 160,
+    "h": 36,
+    "text": "press it now",
+    "font": "IBM Plex Mono 600 12px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "18px"
+   }
+  ]
+ },
+ "welcome-and-wi-fi-setup": {
+  "name": "Welcome and Wi-Fi setup",
+  "source": "HerbExtras.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "svg",
+    "x": 16,
+    "y": 47,
+    "w": 112,
+    "h": 146
+   },
+   {
+    "tag": "div",
+    "x": 144,
+    "y": 16,
+    "w": 164,
+    "h": 13,
+    "text": "HELLO · STEP 1 OF 2",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "div",
+    "x": 144,
+    "y": 35,
+    "w": 164,
+    "h": 69.3,
+    "text": "A herbarium, one plate at a time.",
+    "font": "Fraunces 600 italic 22px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 144,
+    "y": 110.3,
+    "w": 164,
+    "h": 35.1,
+    "text": "To learn the time, join this Wi-Fi from your phone:",
+    "font": "Fraunces 400 13px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 144,
+    "y": 151.4,
+    "w": 164,
+    "h": 27,
+    "text": "herbarium-setup",
+    "font": "IBM Plex Mono 600 12px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "button",
+    "x": 144,
+    "y": 192,
+    "w": 145.2,
+    "h": 36,
+    "text": "set time by hand",
+    "font": "IBM Plex Mono 600 12px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "18px"
+   }
+  ]
+ },
+ "settings-page-two-device": {
+  "name": "Settings page two: Device",
+  "source": "HerbExtras.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 46.2,
+    "h": 13,
+    "text": "‹ READY",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "span",
+    "x": 209,
+    "y": 10,
+    "w": 99,
+    "h": 13,
+    "text": "DEVICE · 2 OF 2",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 28,
+    "w": 296,
+    "h": 39,
+    "border": "bottom 1px solid #C9C2B2",
+    "hit": "row"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 40.5,
+    "w": 32,
+    "h": 13,
+    "text": "WI-FI",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "span",
+    "x": 192.7,
+    "y": 38,
+    "w": 115.3,
+    "h": 18,
+    "text": "home-net",
+    "font": "Fraunces 400 14px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 260,
+    "y": 42,
+    "w": 48,
+    "h": 13,
+    "text": "CHANGE ›",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 67,
+    "w": 296,
+    "h": 39,
+    "border": "bottom 1px solid #C9C2B2",
+    "hit": "row"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 79.5,
+    "w": 57.6,
+    "h": 13,
+    "text": "TIME ZONE",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "span",
+    "x": 158.6,
+    "y": 77,
+    "w": 149.4,
+    "h": 18,
+    "text": "Riyadh, UTC+3",
+    "font": "Fraunces 400 14px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 260,
+    "y": 81,
+    "w": 48,
+    "h": 13,
+    "text": "CHANGE ›",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 106,
+    "w": 296,
+    "h": 39,
+    "border": "bottom 1px solid #C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 118.5,
+    "w": 32,
+    "h": 13,
+    "text": "CLOCK",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "span",
+    "x": 192.4,
+    "y": 107,
+    "w": 115.6,
+    "h": 36,
+    "border": "1px solid #2F52A0",
+    "radius": "18px"
+   },
+   {
+    "tag": "span",
+    "x": 193.4,
+    "y": 108,
+    "w": 56.8,
+    "h": 34,
+    "text": "12 H",
+    "font": "IBM Plex Mono 600 12px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 250.2,
+    "y": 108,
+    "w": 56.8,
+    "h": 34,
+    "text": "24 H",
+    "font": "IBM Plex Mono 600 12px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 145,
+    "w": 296,
+    "h": 39,
+    "border": "bottom 1px solid #C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 157.5,
+    "w": 64,
+    "h": 13,
+    "text": "BRIGHTNESS",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "button",
+    "x": 142,
+    "y": 145,
+    "w": 38,
+    "h": 38,
+    "text": "−",
+    "font": "Fraunces 400 22px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 188,
+    "y": 170,
+    "w": 8,
+    "h": 6,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 199,
+    "y": 167,
+    "w": 8,
+    "h": 9,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 210,
+    "y": 164,
+    "w": 8,
+    "h": 12,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 221,
+    "y": 161,
+    "w": 8,
+    "h": 15,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 232,
+    "y": 158,
+    "w": 8,
+    "h": 18,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 243,
+    "y": 155,
+    "w": 8,
+    "h": 21,
+    "bg": "#C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 254,
+    "y": 152,
+    "w": 8,
+    "h": 24,
+    "bg": "#C9C2B2"
+   },
+   {
+    "tag": "button",
+    "x": 270,
+    "y": 145,
+    "w": 38,
+    "h": 38,
+    "text": "+",
+    "font": "Fraunces 400 22px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 202,
+    "w": 110.2,
+    "h": 16,
+    "text": "Swipe for timings.",
+    "font": "Fraunces 400 13px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "button",
+    "x": 155.6,
+    "y": 192,
+    "w": 152.4,
+    "h": 36,
+    "text": "hold 3 s to reset",
+    "font": "IBM Plex Mono 600 12px",
+    "color": "#1E2F5C",
+    "border": "1px solid #1E2F5C",
+    "radius": "18px"
+   }
+  ]
+ },
+ "set-the-time": {
+  "name": "Set the time",
+  "source": "HerbExtras.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 46.2,
+    "h": 13,
+    "text": "‹ READY",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "span",
+    "x": 228.8,
+    "y": 10,
+    "w": 79.2,
+    "h": 13,
+    "text": "SET THE TIME",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 36,
+    "w": 142,
+    "h": 60,
+    "border": "bottom 1px solid #C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 36,
+    "w": 142,
+    "h": 13,
+    "text": "DAY",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "button",
+    "x": 12,
+    "y": 52,
+    "w": 38,
+    "h": 38,
+    "text": "−",
+    "font": "Fraunces 400 22px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 76.2,
+    "y": 57,
+    "w": 13.6,
+    "h": 28,
+    "text": "9",
+    "font": "Fraunces 600 22px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "button",
+    "x": 116,
+    "y": 52,
+    "w": 38,
+    "h": 38,
+    "text": "+",
+    "font": "Fraunces 400 22px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "div",
+    "x": 166,
+    "y": 36,
+    "w": 142,
+    "h": 60,
+    "border": "bottom 1px solid #C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 166,
+    "y": 36,
+    "w": 142,
+    "h": 13,
+    "text": "MONTH",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "button",
+    "x": 166,
+    "y": 52,
+    "w": 38,
+    "h": 38,
+    "text": "−",
+    "font": "Fraunces 400 22px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 216.7,
+    "y": 57,
+    "w": 40.6,
+    "h": 28,
+    "text": "Dec",
+    "font": "Fraunces 600 22px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "button",
+    "x": 270,
+    "y": 52,
+    "w": 38,
+    "h": 38,
+    "text": "+",
+    "font": "Fraunces 400 22px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 102,
+    "w": 142,
+    "h": 60,
+    "border": "bottom 1px solid #C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 102,
+    "w": 142,
+    "h": 13,
+    "text": "YEAR",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "button",
+    "x": 12,
+    "y": 118,
+    "w": 38,
+    "h": 38,
+    "text": "−",
+    "font": "Fraunces 400 22px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 55.3,
+    "y": 123,
+    "w": 55.4,
+    "h": 28,
+    "text": "2026",
+    "font": "Fraunces 600 22px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "button",
+    "x": 116,
+    "y": 118,
+    "w": 38,
+    "h": 38,
+    "text": "+",
+    "font": "Fraunces 400 22px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "div",
+    "x": 166,
+    "y": 102,
+    "w": 142,
+    "h": 60,
+    "border": "bottom 1px solid #C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 166,
+    "y": 102,
+    "w": 142,
+    "h": 13,
+    "text": "HOUR",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "button",
+    "x": 166,
+    "y": 118,
+    "w": 38,
+    "h": 38,
+    "text": "−",
+    "font": "Fraunces 400 22px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 221.2,
+    "y": 123,
+    "w": 31.6,
+    "h": 28,
+    "text": "9",
+    "font": "Fraunces 600 22px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 234.8,
+    "y": 135,
+    "w": 18,
+    "h": 13,
+    "text": "pm",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "button",
+    "x": 270,
+    "y": 118,
+    "w": 38,
+    "h": 38,
+    "text": "+",
+    "font": "Fraunces 400 22px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 168,
+    "w": 142,
+    "h": 60,
+    "border": "bottom 1px solid #C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 168,
+    "w": 142,
+    "h": 13,
+    "text": "MINUTE",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "button",
+    "x": 12,
+    "y": 184,
+    "w": 38,
+    "h": 38,
+    "text": "−",
+    "font": "Fraunces 400 22px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 69.2,
+    "y": 189,
+    "w": 27.7,
+    "h": 28,
+    "text": "05",
+    "font": "Fraunces 600 22px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "button",
+    "x": 116,
+    "y": 184,
+    "w": 38,
+    "h": 38,
+    "text": "+",
+    "font": "Fraunces 400 22px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 166,
+    "y": 168,
+    "w": 142,
+    "h": 16,
+    "text": "Wi-Fi can fix it later.",
+    "font": "Fraunces 400 13px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "button",
+    "x": 166,
+    "y": 190,
+    "w": 142,
+    "h": 36,
+    "text": "set clock",
+    "font": "IBM Plex Mono 600 12px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "18px"
+   }
+  ]
+ },
+ "ready-clock-not-set": {
+  "name": "Ready (clock not set)",
+  "source": "HerbExtras.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 72.6,
+    "h": 13,
+    "text": "TUE 8 DEC ›",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "span",
+    "x": 242,
+    "y": 10,
+    "w": 66,
+    "h": 13,
+    "text": "SETTINGS ›",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 36,
+    "w": 118,
+    "h": 170,
+    "border": "1px dashed #2F52A0"
+   },
+   {
+    "tag": "svg",
+    "x": 26,
+    "y": 54,
+    "w": 90,
+    "h": 117
+   },
+   {
+    "tag": "span",
+    "x": 47,
+    "y": 175,
+    "w": 48,
+    "h": 13,
+    "text": "PLATE 05",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 142,
+    "y": 42,
+    "w": 166,
+    "h": 50.4,
+    "text": "What will grow next?",
+    "font": "Fraunces 400 italic 24px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 142,
+    "y": 100.4,
+    "w": 96,
+    "h": 13,
+    "text": "CLOCK NOT SET ›",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "span",
+    "x": 242,
+    "y": 104.4,
+    "w": 5,
+    "h": 5,
+    "bg": "#FF6A2B",
+    "radius": "50%"
+   },
+   {
+    "tag": "button",
+    "x": 142,
+    "y": 122.4,
+    "w": 166,
+    "h": 48,
+    "text": "Start drawing",
+    "font": "Fraunces 600 20px",
+    "color": "#1E2F5C",
+    "bg": "#FF6A2B",
+    "radius": "24px"
+   },
+   {
+    "tag": "span",
+    "x": 142,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "bg": "#FF6A2B",
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 160,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "bg": "#FF6A2B",
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 178,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "bg": "#FF6A2B",
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 196,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "bg": "#FF6A2B",
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 214,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 232,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 250,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 268,
+    "y": 180.4,
+    "w": 14,
+    "h": 18,
+    "border": "1px solid #2F52A0"
+   }
+  ]
+ },
+ "settings": {
+  "name": "Settings",
+  "source": "HerbSystem.dc.html",
+  "bg": "#F6F1E6",
+  "items": [
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 10,
+    "w": 296,
+    "h": 18,
+    "border": "bottom 1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 10,
+    "w": 46.2,
+    "h": 13,
+    "text": "‹ READY",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px",
+    "hit": "44x36"
+   },
+   {
+    "tag": "span",
+    "x": 202.4,
+    "y": 10,
+    "w": 105.6,
+    "h": 13,
+    "text": "TIMINGS · 1 OF 2",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.6px"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 36,
+    "w": 142,
+    "h": 60,
+    "border": "bottom 1px solid #C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 36,
+    "w": 142,
+    "h": 13,
+    "text": "FOCUS",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "button",
+    "x": 12,
+    "y": 52,
+    "w": 38,
+    "h": 38,
+    "text": "−",
+    "font": "Fraunces 400 22px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 57.8,
+    "y": 57,
+    "w": 50.4,
+    "h": 28,
+    "text": "25",
+    "font": "Fraunces 600 22px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 84.2,
+    "y": 69,
+    "w": 24,
+    "h": 13,
+    "text": "min",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "button",
+    "x": 116,
+    "y": 52,
+    "w": 38,
+    "h": 38,
+    "text": "+",
+    "font": "Fraunces 400 22px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "div",
+    "x": 166,
+    "y": 36,
+    "w": 142,
+    "h": 60,
+    "border": "bottom 1px solid #C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 166,
+    "y": 36,
+    "w": 142,
+    "h": 13,
+    "text": "SHORT BREAK",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "button",
+    "x": 166,
+    "y": 52,
+    "w": 38,
+    "h": 38,
+    "text": "−",
+    "font": "Fraunces 400 22px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 218.6,
+    "y": 57,
+    "w": 36.9,
+    "h": 28,
+    "text": "5",
+    "font": "Fraunces 600 22px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 231.4,
+    "y": 69,
+    "w": 24,
+    "h": 13,
+    "text": "min",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "button",
+    "x": 270,
+    "y": 52,
+    "w": 38,
+    "h": 38,
+    "text": "+",
+    "font": "Fraunces 400 22px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 102,
+    "w": 142,
+    "h": 60,
+    "border": "bottom 1px solid #C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 102,
+    "w": 142,
+    "h": 13,
+    "text": "LONG BREAK",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "button",
+    "x": 12,
+    "y": 118,
+    "w": 38,
+    "h": 38,
+    "text": "−",
+    "font": "Fraunces 400 22px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 59.5,
+    "y": 123,
+    "w": 47.1,
+    "h": 28,
+    "text": "15",
+    "font": "Fraunces 600 22px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 82.5,
+    "y": 135,
+    "w": 24,
+    "h": 13,
+    "text": "min",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "button",
+    "x": 116,
+    "y": 118,
+    "w": 38,
+    "h": 38,
+    "text": "+",
+    "font": "Fraunces 400 22px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "div",
+    "x": 166,
+    "y": 102,
+    "w": 142,
+    "h": 60,
+    "border": "bottom 1px solid #C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 166,
+    "y": 102,
+    "w": 142,
+    "h": 13,
+    "text": "LONG BREAK EVERY",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "button",
+    "x": 166,
+    "y": 118,
+    "w": 38,
+    "h": 38,
+    "text": "−",
+    "font": "Fraunces 400 22px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 218.9,
+    "y": 123,
+    "w": 36.2,
+    "h": 28,
+    "text": "4th",
+    "font": "Fraunces 600 22px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "button",
+    "x": 270,
+    "y": 118,
+    "w": 38,
+    "h": 38,
+    "text": "+",
+    "font": "Fraunces 400 22px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "div",
+    "x": 12,
+    "y": 168,
+    "w": 142,
+    "h": 60,
+    "border": "bottom 1px solid #C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 12,
+    "y": 168,
+    "w": 142,
+    "h": 13,
+    "text": "DAILY GOAL",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "button",
+    "x": 12,
+    "y": 184,
+    "w": 38,
+    "h": 38,
+    "text": "−",
+    "font": "Fraunces 400 22px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "span",
+    "x": 55.3,
+    "y": 189,
+    "w": 55.5,
+    "h": 28,
+    "text": "8",
+    "font": "Fraunces 600 22px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "span",
+    "x": 68.8,
+    "y": 201,
+    "w": 42,
+    "h": 13,
+    "text": "plates",
+    "font": "IBM Plex Mono 400 10px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "button",
+    "x": 116,
+    "y": 184,
+    "w": 38,
+    "h": 38,
+    "text": "+",
+    "font": "Fraunces 400 22px",
+    "color": "#F6F1E6",
+    "bg": "#2F52A0",
+    "radius": "19px"
+   },
+   {
+    "tag": "div",
+    "x": 166,
+    "y": 168,
+    "w": 142,
+    "h": 60,
+    "border": "bottom 1px solid #C9C2B2"
+   },
+   {
+    "tag": "span",
+    "x": 166,
+    "y": 168,
+    "w": 142,
+    "h": 13,
+    "text": "CHIME",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0",
+    "letter": "0.4px"
+   },
+   {
+    "tag": "span",
+    "x": 166,
+    "y": 189,
+    "w": 40.7,
+    "h": 28,
+    "text": "soft",
+    "font": "Fraunces 600 22px",
+    "color": "#1E2F5C"
+   },
+   {
+    "tag": "button",
+    "x": 220.4,
+    "y": 185,
+    "w": 87.6,
+    "h": 36,
+    "text": "change ›",
+    "font": "IBM Plex Mono 600 12px",
+    "color": "#2F52A0",
+    "border": "1px solid #2F52A0",
+    "radius": "18px"
+   }
+  ]
+ }
+}

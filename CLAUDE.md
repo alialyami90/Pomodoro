@@ -32,6 +32,8 @@ Three layers: the app knows only about pomodoros/plates, services turn chip sign
 | `firmware/src/board/` | The single place for pins and chip drivers. Porting to another ESP32-S3 board should mean editing only this. **Pins must be verified against Waveshare's schematic/demo code, never guessed.** |
 | `firmware/src/core/` | Timer state machine, plate records, day summaries, streak, species picking. Plain C++17, no Arduino or hardware includes, so it runs in `pio test -e native`. |
 | `firmware/src/ui/` | LVGL screens per `docs/ui-spec.md` (Ready is home). |
+| `firmware/src/ui/assets/` | Generated plates, fonts and sounds. Never edit by hand: change `assets/ui/` and run `tools/ui-assets/` (see `docs/ui/assets.md`). |
+| `docs/ui/` | Build reference for the screens: `screens.md` (exact layout of all 20 screens), `build-notes.md` (LVGL recipes, motion, sound, changes from the canvas), mockup sources and renders. |
 | `firmware/src/services/` | Display/LVGL glue, touch, clock (SNTP + PCF85063), storage (NVS), sound (I2S), lid sensor. |
 | `firmware/test/` | Native unit tests. |
 | `enclosure/cad/` | Parametric CadQuery source; `step/`, `stl/`, `renders/` are generated exports. |
