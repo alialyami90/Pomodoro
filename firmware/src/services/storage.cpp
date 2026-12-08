@@ -21,10 +21,15 @@ static_assert(sizeof(core::Settings) == 12, "Settings changed: bump kSettingsVer
 static_assert(sizeof(core::WrapupMarks) == 16, "WrapupMarks changed: version the 'mk' blob and update this size");
 
 // Every write is checked (review F16): a failed save is logged and remembered,
-// so it is never silent.
+// so it is never silent. Each save (one call below) that writes every key
+// clears it again: the "not saved" sign goes on the next good save (UI PR 21).
 static bool gFailed = false;
+static bool gSaveOk = true;  // all writes of the save in progress succeeded
+static void beginSave() { gSaveOk = true; }
+static void endSave() { gFailed = !gSaveOk; }
 static bool put(const char* key, const void* data, size_t n) {
   if (prefs.putBytes(key, data, n) == n) return true;
+  gSaveOk = false;
   gFailed = true;
   Serial.printf("storage: could not save '%s' (%u bytes)\n", key, static_cast<unsigned>(n));
   return false;
@@ -152,7 +157,13 @@ LoadReport Storage::load(core::Settings& s, core::WrapupMarks& m, History& h) {
     if (newest > 0)
       for (int32_t mk = (newest - 1) * 12; mk < (newest + 2) * 12; ++mk) tryMonth(mk);
   }
-  h.trimToTwoMonths(s.dayEndHour);
+  // Plants (per-plant counts, picker state) and Undated (sessions saved on the
+  // unset clock): new with the critique. Without "plants" the counts are
+  // rebuilt from the year totals (History::finishLoad).
+  const bool hadPlants = prefs.isKey("plants") &&
+                         loadKey("plants", Section::Plants, h, buf_, bufCap_, r, historyWritable_) == LoadStatus::Ok;
+  loadKey("undat", Section::Undated, h, buf_, bufCap_, r, historyWritable_);
+  h.finishLoad(hadPlants, s.dayEndHour);
 
   const size_t plen = prefs.getBytesLength("pend");
   if (plen > 0 && plen <= bufCap_ && prefs.getBytes("pend", buf_, plen) == plen) {
@@ -162,37 +173,75 @@ LoadReport Storage::load(core::Settings& s, core::WrapupMarks& m, History& h) {
 }
 
 void Storage::saveSettings(const core::Settings& s) {
+  beginSave();
   uint8_t tmp[sizeof(uint32_t) + sizeof(core::Settings)];
   memcpy(tmp, &kSettingsVersion, 4);
   memcpy(tmp + 4, &s, sizeof(s));
   put("set", tmp, sizeof(tmp));
+  endSave();
 }
 
-void Storage::saveMarks(const core::WrapupMarks& m) { put("mk", &m, sizeof(m)); }
+void Storage::saveMarks(const core::WrapupMarks& m) {
+  beginSave();
+  put("mk", &m, sizeof(m));
+  endSave();
+}
+
+// Meta, days, years, plants and the undated sessions: everything but months.
+bool Storage::saveTotals(const History& h) {
+  size_t n;
+  bool ok = true;
+  if ((n = h.save(Section::Meta, buf_, bufCap_))) ok &= put("meta", buf_, n);
+  if ((n = h.save(Section::Days, buf_, bufCap_))) ok &= put("days", buf_, n);
+  if ((n = h.save(Section::Years, buf_, bufCap_))) ok &= put("yrs", buf_, n);
+  if ((n = h.save(Section::Plants, buf_, bufCap_))) ok &= put("plants", buf_, n);
+  if (h.undatedCount() > 0) {
+    if ((n = h.save(Section::Undated, buf_, bufCap_))) ok &= put("undat", buf_, n);
+  } else if (prefs.isKey("undat")) {
+    prefs.remove("undat");
+  }
+  return ok;
+}
+
+bool Storage::saveMonth(const History& h, int32_t month, int dayEndHour) {
+  if (!h.keepsMonth(month)) return true;
+  char key[12];
+  monthKeyName(month, key);
+  size_t n;
+  // If the new month could not be written, the caller keeps every old month key too.
+  if ((n = h.save(Section::Plates, buf_, bufCap_, month, dayEndHour)) && !put(key, buf_, n)) return false;
+  bool known = false;
+  for (int i = 0; i < knownCount_; ++i) known |= knownMonths_[i] == month;
+  if (!known && knownCount_ < kMaxKnownMonths) knownMonths_[knownCount_++] = month;
+  return true;
+}
 
 void Storage::savePlate(const History& h, const core::Plate& p, int dayEndHour) {
   if (!historyWritable_) return;
-  size_t n;
-  if ((n = h.save(Section::Meta, buf_, bufCap_))) put("meta", buf_, n);
-  if ((n = h.save(Section::Days, buf_, bufCap_))) put("days", buf_, n);
-  if ((n = h.save(Section::Years, buf_, bufCap_))) put("yrs", buf_, n);
-  const int32_t month = History::plateMonth(p, dayEndHour);
-  if (h.keepsMonth(month)) {
-    char key[12];
-    monthKeyName(month, key);
-    // If the new month could not be written, keep every old month key too.
-    if ((n = h.save(Section::Plates, buf_, bufCap_, month, dayEndHour)) && !put(key, buf_, n)) return;
-    bool known = false;
-    for (int i = 0; i < knownCount_; ++i) known |= knownMonths_[i] == month;
-    if (!known && knownCount_ < kMaxKnownMonths) knownMonths_[knownCount_++] = month;
-  }
-  forgetMonths(h);
+  beginSave();
+  saveTotals(h);
+  // An undated session lives in "undat" (saved above), not in a month.
+  if (p.undated() || saveMonth(h, History::plateMonth(p, dayEndHour), dayEndHour)) forgetMonths(h);
+  endSave();
+}
+
+void Storage::saveHistory(const History& h, int dayEndHour) {
+  if (!historyWritable_) return;
+  beginSave();
+  saveTotals(h);
+  bool ok = true;
+  for (int i = 0; i < 2; ++i)
+    if (h.keptMonth(i) != History::kNoMonth) ok &= saveMonth(h, h.keptMonth(i), dayEndHour);
+  if (ok) forgetMonths(h);
+  endSave();
 }
 
 void Storage::savePending(const core::PendingPlate& p) {
   if (!buf_) return;  // begin() failed: there is nowhere to build the record
+  beginSave();
   const size_t n = core::savePending(p, buf_, bufCap_);
   if (n) put("pend", buf_, n);
+  endSave();
 }
 
 void Storage::clearPending() {
@@ -220,7 +269,7 @@ void Storage::forgetMonths(const History& h) {
 }
 
 void Storage::eraseHistory() {
-  const char* keys[] = {"meta", "days", "yrs", "pend", "mk"};
+  const char* keys[] = {"meta", "days", "yrs", "pend", "mk", "plants", "undat"};
   for (const char* k : keys)
     if (prefs.isKey(k)) prefs.remove(k);
   // Month keys: remove anything that looks like pYYYYMM for the last 30 years.

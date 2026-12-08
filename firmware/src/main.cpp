@@ -56,6 +56,7 @@ class DevicePlatform : public app::Platform {
   void clearPending() override { storage.clearPending(); }
   void saveSettings(const core::Settings& s) override { storage.saveSettings(s); }
   void saveMarks(const core::WrapupMarks& m) override { storage.saveMarks(m); }
+  void saveHistory(const core::History& h, int deh) override { storage.saveHistory(h, deh); }
   void eraseHistory() override { storage.eraseHistory(); }
   bool clockValid() override { return services::clockValid(); }
   void setLocalTime(core::LocalTime t) override {

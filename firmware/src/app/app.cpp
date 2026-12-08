@@ -28,7 +28,9 @@ uint8_t App::plateNoToday() const {
 void App::begin(const core::PendingPlate* lostFocus) {
   rng_.state = p_.random() | 1u;
   settings_.sanitize();
-  if (lostFocus && p_.clockValid()) {
+  // Undated sessions loaded from flash lost their clock offset with the reboot.
+  history_.markUndatedFromEarlierBoot();
+  if (lostFocus) {
     const core::Plate sketch = core::sketchFromPending(*lostFocus);
     history_.add(sketch, settings_.dailyGoal, settings_.dayEndHour);
     p_.savePlate(history_, sketch, settings_.dayEndHour);
@@ -133,18 +135,17 @@ void App::showBreak(bool animate) {
 void App::onStart() {
   if (timer_.mode() != Mode::Ready) return;
   const core::LocalTime now = p_.localNow();
-  core::PickContext c{};
-  c.hour = core::hourOf(now);
-  c.dayEndHour = settings_.dayEndHour;
-  c.finishedTotal = history_.finishedTotal();
-  c.streak = history_.currentStreak(today());
-  c.foundMask = history_.foundMask();
-  c.last = history_.lastSpecies();
-  species_ = static_cast<uint8_t>(core::pickSpecies(c, rng_));
-  plateStart_ = now;
-  // A plate started on the unset clock keeps that fake date, so it is never
-  // recorded, even if the clock becomes valid before it is pressed.
   plateDated_ = p_.clockValid();
+  core::PickInput in{};
+  in.start = now;
+  in.dayEndHour = settings_.dayEndHour;
+  in.dated = plateDated_;
+  in.foundMask = history_.foundMask();
+  in.last = history_.lastSpecies();
+  species_ = core::pickPlant(in, history_.collection().pick, rng_);
+  plateStart_ = now;
+  // A session started on the unset clock keeps that time and is saved marked
+  // undated, even if the clock is set before it ends; re-dating moves it.
   plateNo_ = plateNoToday();
   handle(timer_.start(p_.millis()));
 }
@@ -183,17 +184,14 @@ void App::finishPlate() {
   p.minutes = timer_.lastFocusMinutes();
   p.species = species_;
   p.finished = 1;
+  plateMarks_ = core::rollMarks(rng_);
+  p.flags = static_cast<uint8_t>((plateMarks_.misprint ? core::kPlateMisprint : 0) |
+                                 (plateMarks_.paw ? core::kPlatePaw : 0) | (plateDated_ ? 0 : core::kPlateUndated));
   // The plate's own logical day (a plate started 03:40 and pressed 04:05 belongs to yesterday).
   const core::DayNum plateDay = core::logicalDay(plateStart_, settings_.dayEndHour);
-  core::AddResult r{};
-  if (plateDated_) {
-    r = history_.add(p, settings_.dailyGoal, settings_.dayEndHour);
-    p_.savePlate(history_, p, settings_.dayEndHour);
-  }
-  // Today, plates drawn before the clock is set are not recorded and Ready
-  // says CLOCK NOT SET. Milestone 7 changes this: docs/ui-spec.md "Clock
-  // never set" (PR 14) saves them marked "date not confirmed" and re-dates
-  // them when the clock is set.
+  // Saved even on the unset clock, marked undated (docs/ui-spec.md "Clock never set").
+  const core::AddResult r = history_.add(p, settings_.dailyGoal, settings_.dayEndHour);
+  p_.savePlate(history_, p, settings_.dayEndHour);
   p_.clearPending();
   if (settings_.chime != core::Chime::Off) p_.play(Sound::Press);
   if (r.newSpecies) {
@@ -218,10 +216,9 @@ void App::abandonPlate() {
   p.minutes = timer_.lastFocusMinutes();
   p.species = species_;
   p.finished = 0;
-  if (plateDated_) {
-    history_.add(p, settings_.dailyGoal, settings_.dayEndHour);
-    p_.savePlate(history_, p, settings_.dayEndHour);
-  }
+  p.flags = plateDated_ ? 0 : core::kPlateUndated;
+  history_.add(p, settings_.dailyGoal, settings_.dayEndHour);
+  p_.savePlate(history_, p, settings_.dayEndHour);
   p_.clearPending();
   showReady();
 }
@@ -232,7 +229,8 @@ void App::handle(Event e) {
       core::PendingPlate pend{};
       pend.start = static_cast<uint32_t>(plateStart_);
       pend.species = species_;
-      if (plateDated_) p_.savePending(pend);
+      pend.flags = plateDated_ ? 0 : core::kPlateUndated;
+      p_.savePending(pend);
       showFocus();
       break;
     }
@@ -243,7 +241,8 @@ void App::handle(Event e) {
       pend.start = static_cast<uint32_t>(plateStart_);
       pend.species = species_;
       pend.minutesDone = static_cast<uint8_t>(timer_.elapsedMs(p_.millis()) / 60000u);
-      if (plateDated_) p_.savePending(pend);
+      pend.flags = plateDated_ ? 0 : core::kPlateUndated;
+      p_.savePending(pend);
       screens_.showPaused(0);
       break;
     }
@@ -251,8 +250,10 @@ void App::handle(Event e) {
     case Event::FocusFinished: finishPlate(); break;
     case Event::FocusAbandoned: abandonPlate(); break;
     case Event::BreakStarted: showBreak(true); break;
-    case Event::BreakEnded:
     case Event::BreakSkipped:
+      history_.breakSkipped();  // the no-skip run starts again (sweet pea)
+      [[fallthrough]];
+    case Event::BreakEnded:
       // The bell is for a break that ran out with nobody there, not for a tap on skip.
       if (e == Event::BreakEnded && settings_.chime != core::Chime::Off) p_.play(Sound::Bell);
       lastTouchMs_ = p_.millis();  // "Left alone" counts from here
@@ -272,7 +273,14 @@ void App::update() {
   const uint32_t sec = now / 1000u;
   if (sec != lastSecond_) {
     lastSecond_ = sec;
-    if (p_.clockValid()) {
+    if (!p_.clockValid()) {
+      unsetLocal_ = p_.localNow();
+      unsetAtMs_ = now;
+      unsetSeen_ = true;
+    } else {
+      // The clock turned valid on its own (an RTC read that works on a later
+      // try, review F20): re-date as if it had just been set.
+      if (unsetSeen_) onClockSet();
       const core::DayNum d = today();
       if (d != lastDay_) {
         lastDay_ = d;

@@ -43,6 +43,7 @@ void readTouch(lv_indev_t*, lv_indev_data_t* d) {
 bool gClockValid = true;
 int gBacklight = 100;
 int gBells = 0;
+int gHistorySaves = 0;
 
 class SimPlatform : public app::Platform {
  public:
@@ -64,6 +65,7 @@ class SimPlatform : public app::Platform {
   void clearPending() override {}
   void saveSettings(const core::Settings&) override {}
   void saveMarks(const core::WrapupMarks&) override {}
+  void saveHistory(const core::History&, int) override { ++gHistorySaves; }
   void eraseHistory() override {}
   bool clockValid() override { return gClockValid; }
   void setLocalTime(core::LocalTime) override {}
@@ -456,6 +458,73 @@ int main(int argc, char** argv) {
     check(order, "F25: 5 finished, goal 8, 1 sketch shows 5 plates, 2 empty boxes, then the sketch");
     tap(30, 14, app);  // back to Ready
     settle(app);
+  }
+
+  // Clock never set (spec): a session on the unset clock is saved undated,
+  // then re-dated to real time when the clock is set.
+  {
+    app.onTouch();
+    const int64_t realShift = gLocalShift;
+    gClockValid = false;
+    gLocalShift -= gLocal - core::localFromCivil(2026, 1, 1, 10, 0);  // the unset clock's own time
+    advance(0, app);  // gLocal follows the new shift
+    advance(2000, app);
+    const core::LocalTime realAtStart = gLocal + (realShift - gLocalShift);
+    app.onStart();
+    advance(26u * 60u * 1000u, app);
+    if (screens.kind() == ui::Screens::Kind::NewSpecies) app.onAddToHerbarium();
+    app.onSkipBreak();
+    settle(app);
+    check(app.history().undatedCount() == 1, "Clock unset: the session is saved, marked undated");
+    check(app.history().day(core::daysFromCivil(2026, 1, 1)).plates == 1, "Clock unset: it counts on the unset clock's day");
+    gLocalShift = realShift;
+    advance(0, app);
+    gClockValid = true;
+    const int saves = gHistorySaves;
+    app.onClockSet();
+    check(app.history().undatedCount() == 0, "Clock set: no undated sessions left");
+    check(app.history().day(core::daysFromCivil(2026, 1, 1)).plates == 0, "Clock set: the unset day is emptied");
+    check(app.history().day(core::logicalDay(realAtStart, 4)).plates >= 1, "Clock set: the session moved to its real day");
+    check(gHistorySaves == saves + 1, "Clock set: history saved once");
+    settle(app);
+
+    // Review of PR 22: the clock is set while a focus started on the unset
+    // clock is still running. It must end up on its real day, then and after
+    // the next daily sync.
+    gClockValid = false;
+    gLocalShift -= gLocal - core::localFromCivil(2026, 1, 1, 10, 0);
+    advance(0, app);
+    advance(2000, app);
+    const int64_t unsetShift = gLocalShift;
+    app.onStart();
+    advance(10u * 60u * 1000u, app);
+    const core::LocalTime realStart = gLocal + (realShift - unsetShift) - 600;
+    gLocalShift = realShift;
+    advance(0, app);
+    gClockValid = true;
+    app.onClockSet();  // the sync lands during the focus
+    advance(16u * 60u * 1000u, app);
+    if (screens.kind() == ui::Screens::Kind::NewSpecies) app.onAddToHerbarium();
+    app.onSkipBreak();
+    settle(app);
+    const core::DayNum realDay = core::logicalDay(realStart, 4);
+    const uint8_t onReal = app.history().day(realDay).plates;
+    check(app.history().undatedCount() == 0, "Clock set during focus: the session is saved dated");
+    check(app.history().day(core::daysFromCivil(2026, 1, 1)).plates == 0, "Clock set during focus: nothing on the unset day");
+    app.onClockSet();  // the next daily sync
+    check(app.history().day(core::daysFromCivil(2026, 1, 1)).plates == 0 && app.history().day(realDay).plates == onReal,
+          "Clock set during focus: the next sync changes nothing");
+  }
+
+  // The picking rules in core match the asset table's rule columns.
+  check(core::kSpeciesCount == HERB_SPECIES_COUNT, "core has as many plants as the asset table");
+  for (uint8_t sp = 0; sp < HERB_SPECIES_COUNT && sp < core::kSpeciesCount; ++sp) {
+    const core::PlantRule& r = core::plantRule(sp);
+    char what[80];
+    snprintf(what, sizeof(what), "plant rule of %s matches the asset table", herb_species[sp].id);
+    check(static_cast<int>(r.rule) == static_cast<int>(herb_species[sp].rule) && r.value == herb_species[sp].rule_value &&
+              static_cast<int>(r.tier) == static_cast<int>(herb_species[sp].tier),
+          what);
   }
 
   // F32: every plant draws to the end during focus: one line per sub-path.
