@@ -4,6 +4,7 @@
 //   set   settings            mk    wrap-up marks
 //   meta  history totals      days  day summaries     yrs  year totals
 //   pYYYYMM  plates of one month (e.g. p202612)       pend  focus in progress
+//   plants   per-plant counts and picker state        undat sessions saved on the unset clock
 // Rules (review of PR 1):
 //  - Writes happen only at session boundaries, day change and settings change.
 //  - A blob that cannot be read (corrupt, or written by a newer firmware) is
@@ -37,6 +38,9 @@ class Storage {
   // After a plate (finished or sketch): rewrites meta, days, years and the
   // plate's month, then removes month keys the history no longer keeps.
   void savePlate(const core::History& h, const core::Plate& p, int dayEndHour);
+  // After the clock is set and undated sessions are re-dated: rewrites every
+  // section and the kept months.
+  void saveHistory(const core::History& h, int dayEndHour);
   void savePending(const core::PendingPlate& p);
   void clearPending();
   // Settings > Device > reset (hold 3 s): erases history, keeps settings.
@@ -48,6 +52,8 @@ class Storage {
 
  private:
   void forgetMonths(const core::History& h);
+  bool saveTotals(const core::History& h);
+  bool saveMonth(const core::History& h, int32_t month, int dayEndHour);
 
   bool historyWritable_ = true;
   // Month keys known to be in flash. Normally the two kept months; after a

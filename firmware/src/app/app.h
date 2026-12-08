@@ -30,10 +30,12 @@ class Platform {
   virtual void clearPending() = 0;
   virtual void saveSettings(const core::Settings& s) = 0;
   virtual void saveMarks(const core::WrapupMarks& m) = 0;
+  // After undated sessions were re-dated (the clock was just set): every section.
+  virtual void saveHistory(const core::History& h, int dayEndHour) = 0;
   // Settings > Device > hold 3 s to reset: erases history, keeps settings.
   virtual void eraseHistory() = 0;
   // False until the RTC holds a real time (first boot, or the backup cell ran out).
-  // Plates drawn without a real date are not recorded, so no fake date ends up in history.
+  // Sessions on the unset clock are saved marked undated and re-dated once it is set.
   virtual bool clockValid() = 0;
   // Set by hand (Set the time screen): local wall time, converted with the saved zone.
   virtual void setLocalTime(core::LocalTime t) = 0;
@@ -144,6 +146,11 @@ class App : public ui::Actions {
   uint8_t species_ = 0;          // species of the plate being drawn
   core::LocalTime plateStart_ = 0;
   bool plateDated_ = false;  // the clock was valid when this plate started
+  core::Marks plateMarks_{};  // misprint and paw print of the last finished session
+  // The unset clock's last reading, so re-dating knows its offset from real time.
+  core::LocalTime unsetLocal_ = 0;
+  uint32_t unsetAtMs_ = 0;
+  bool unsetSeen_ = false;
   uint8_t plateNo_ = 1;
   uint32_t lastSecond_ = 0xFFFFFFFF;
   uint32_t pausedAtMs_ = 0;

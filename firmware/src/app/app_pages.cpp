@@ -401,11 +401,26 @@ void App::onSetTimeByHand() {
 }
 
 void App::onSaveTime() {
+  if (!p_.clockValid()) {  // the unset clock's reading, just before it is replaced
+    unsetLocal_ = p_.localNow();
+    unsetAtMs_ = p_.millis();
+    unsetSeen_ = true;
+  }
   p_.setLocalTime(core::localFromCivil(setTime_.year, setTime_.month, setTime_.day, setTime_.hour, setTime_.minute));
   onClockSet();
 }
 
 void App::onClockSet() {
+  // Sessions saved on the unset clock get their real dates (spec "Clock never
+  // set"): this boot's move by the clock's offset, earlier boots' go to today.
+  if (history_.undatedCount() > 0) {
+    const core::LocalTime real = p_.localNow();
+    const core::LocalTime unsetNow =
+        unsetSeen_ ? unsetLocal_ + static_cast<core::LocalTime>((p_.millis() - unsetAtMs_) / 1000u) : real;
+    history_.redate(unsetNow, real, settings_.dailyGoal, settings_.dayEndHour);
+    p_.saveHistory(history_, settings_.dayEndHour);
+  }
+  unsetSeen_ = false;
   lastDay_ = INT32_MIN;
   autoShown_ = 0;
   const ui::Screens::Kind k = screens_.kind();
