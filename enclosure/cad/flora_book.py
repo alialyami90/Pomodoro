@@ -546,7 +546,7 @@ def p3_lid_frame(p: Params) -> cq.Workplane:
     for n in _bezel_notches(p):
         pocket = pocket.cut(n)
     body = body.cut(pocket)                                                  # bezel pocket (+ recess for P7)
-    for h in _front_hooks(p, grow=0.15):
+    for h in _front_hooks(p, grow=0.15, zgrow=0.25):   # room for the tongue to sag a little
         body = body.cut(h)                                                   # lips for P6's front hooks
     body = body.cut(box(cx0, cx1, cy0, cy1, z0 - 1, zc + 1))                # open frame (P4 is the back)
     body = body.union(socket_backstop(p))
@@ -573,7 +573,7 @@ def p3_lid_frame(p: Params) -> cq.Workplane:
     # lid sensor: hall switch on a small board, in a blind pocket in the front strip
     # (0.8 mm skin on the seam face), open to the cavity for its wires
     sx_, sy_ = p.sensor_xy
-    body = body.cut(box(sx_ - 2.75, sx_ + 2.75, sy_ - 2.25, cy0 + 0.5, z0 + 0.8, zc + 1))
+    body = body.cut(box(sx_ - 2.75, sx_ + 2.75, sy_ - 1.75, cy0 + 0.5, z0 + 0.8, zc + 1))   # >= 1.2 mm to the page edge
     # USB-C: female socket of a short FPC extension, in the side page edge
     body = body.cut(usb_socket_cut(p))
     bx0_, bx1_, by0_, by1_ = p.board_rect
@@ -653,7 +653,7 @@ def socket_backstop(p: Params) -> cq.Workplane:
     return prof
 
 
-def _front_hooks(p: Params, grow: float = 0.0):
+def _front_hooks(p: Params, grow: float = 0.0, zgrow: float | None = None):
     """P6 front-edge hooks: two tongues that slide under a lip in P3's front strip. Fit P6 hooks
     first, swing it down, then the two hinge-side screws hold it (the board pushes it outward)."""
     bx0, bx1, by0, by1 = p.bezel_rect
@@ -662,7 +662,7 @@ def _front_hooks(p: Params, grow: float = 0.0):
     out = []
     for dx in (-20.0, 20.0):
         out.append(box(cx + dx - 3.0 - grow, cx + dx + 3.0 + grow, by0 - 1.4 - grow, by0 + 0.5,
-                       zb - 0.6 - grow, zb + grow))
+                       zb - 0.6 - (grow if zgrow is None else zgrow), zb + grow))
     return out
 
 

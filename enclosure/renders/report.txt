@@ -15,7 +15,7 @@ PASS hard stop: at 108 deg the upper spine would push 371.2 mm^3 into the stop f
   P2_back_cover          16.2 g   CoG y=  39.9 z=   1.2
   P5_lower_spine         17.6 g   CoG y=  94.6 z=   4.2
   P7_contents_inlay       3.5 g   CoG y=  41.0 z=  14.3
-  P3_lid_frame           12.2 g   CoG y= 109.1 z=  65.7
+  P3_lid_frame           12.2 g   CoG y= 109.1 z=  65.8
   P4_front_cover         19.3 g   CoG y= 113.4 z=  55.6
   P6_plate_bezel          3.4 g   CoG y= 101.2 z=  54.8
   P8_upper_spine         12.0 g   CoG y=  94.6 z=  11.7
