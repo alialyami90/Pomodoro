@@ -177,6 +177,7 @@ Each wrap-up shows itself once at the end of its period (day, week, month, year)
 | --- | --- |
 | First power-on | A short welcome: "A herbarium, one plate at a time." Then Wi-Fi setup to get the time (the phone joins "herbarium-setup" and sends Wi-Fi details and its time zone), or "set time by hand", then Ready with default settings. |
 | No Wi-Fi | The clock runs from the battery-backed RTC, set by hand on Set the time. Wrap-ups still work. Plates are not recorded until the clock has been set once; Ready shows CLOCK NOT SET until then. |
+| Power key held 2 s | Settings are saved and the battery is cut (the board turns off). On USB it deep-sleeps until the next press. The press that switched the board on is ignored. |
 | Power lost during focus | On restart the plate is kept as an unfinished sketch and Ready shows. |
 | Screen asleep (dimmed) | The first tap only wakes it and does nothing else. |
 | Midnight during focus | The plate belongs to the day it started (or by the 4 AM rule). |

@@ -1,6 +1,6 @@
 # Enclosure: Flora of Focus book
 
-Design spec: [docs/enclosure-spec.md](../docs/enclosure-spec.md). This folder is the parametric CAD for it, revision 5 (library label cover, 84 mm wide, merged 2026-12-08): complete and printable, built on estimated board values until the hardware arrives (not yet test-printed).
+Design spec: [docs/enclosure-spec.md](../docs/enclosure-spec.md). This folder is the parametric CAD for it, revision 6 (library label cover, slimmer book with hidden magnets, merged 2026-12-08 as PR 11): complete and printable, built on estimated board values until the hardware arrives (not yet test-printed).
 
 ![Closed](renders/closed.png)
 ![Open at the stop](renders/open.png)

@@ -1,6 +1,6 @@
 # Flora of Focus enclosure: design spec
 
-> First written as the [Flora of Focus enclosure design spec](https://claude.ai/artifact/UZZbNnzvWpuXnb7RTkLsLB) doc on 2026-12-07. That doc holds the original concept (about 134 × 117 × 28 mm, 125 g ballast). **This file is now the source of truth** and describes the design as built in CAD revision 5 (merged 2026-12-08, PR 7). Build details, part-by-part print notes and assembly steps are in [enclosure/README.md](../enclosure/README.md).
+> First written as the [Flora of Focus enclosure design spec](https://claude.ai/artifact/UZZbNnzvWpuXnb7RTkLsLB) doc on 2026-12-07. That doc holds the original concept (about 134 × 117 × 28 mm, 125 g ballast). **This file is now the source of truth** and describes the design as built in CAD revision 6 (slimmer book, hidden magnets; merged 2026-12-08, PR 11). Build details, part-by-part print notes and assembly steps are in [enclosure/README.md](../enclosure/README.md).
 
 ## Decision
 
@@ -109,7 +109,7 @@ The board lives in the lid. The battery, speaker and steel live in the base, and
 The whole object is printed in the screen's two inks on paper. The outside is cloth blue, and the inside is paper.
 
 - **Cover (P4), "Library label":** blue cloth with a pasted cream library label with a double rule, a small orange ginkgo, *Flora of Focus* in Fraunces italic, "VOL. I" in orange IBM Plex Mono, and a cream rule round the cover. Two alternatives (cut-paper monstera, specimen ginkgo) stay in `cover_designs.py`. Lesson from revisions 4 and 5: big flat riso shapes read better than thin-line drawings at relief scale.
-- **How the cover is made:** layered relief, one STL with filament changes at 2.6 mm (cream), 3.0 mm (orange) and 3.4 mm (blue), or per-layer STLs for a multi-material printer. Lines and gaps at least 0.8 mm.
+- **How the cover is made:** layered relief, one STL with filament changes at 2.0 mm (cream), 2.4 mm (orange) and 2.8 mm (blue), or per-layer STLs for a multi-material printer. Lines and gaps at least 0.8 mm.
 - **Cloth texture:** from print settings, not modelled: P2 face-down on a textured PEI plate, fuzzy skin on P5 and P8.
 - **Page edges:** layer lines on the cream shells read as a block of pages (0.2 mm layers).
 - **Plate bezel (P6):** cream, with an engraved 0.9 mm rule around the window and no title, to keep the frame tight. The caption "Drawn from life, one quiet hour at a time" is a printed paper label in a 50 × 6 mm recess.
@@ -168,8 +168,8 @@ Then change the values in `Params`, run `python build.py`, and check `renders/re
 
 - Cover: Library label (Ali, 2026-12-08).
 - Lid sensing: hall switch on GPIO18 over a magnet, not the IMU.
-- Magnets and sensor in the front strip above the screen; bezel held by front hooks and two screws, no side snaps.
-- Battery LP604050 (≈ 1500 mAh, 30 g), steel bars plus under-plate, flat 28 mm rear foot.
+- Closing magnets hidden in blind pockets in the lid strip over base discs backed by the steel bar; hall sensor over its own base disc. Bezel held by front hooks and two screws under the caption label, no side snaps; P2 held by front hooks and two rear screws.
+- Battery LP604050 (≈ 1500 mAh, 30 g); one 25 × 10 × 76 mm steel bar plus under-plates; short 19 mm rear heel (rev 6, PR 11).
 - Hinge: two short steel pins with pin caps, hollow middle for wires.
 
 **Firmware notes:** landscape rotation for display and touch, matched to the USB-C side. Lid-closed detection on GPIO18 (active low), which is also the wake source. Backlight off and sleep while closed, except a running focus keeps counting and wakes to chime.
