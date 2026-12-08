@@ -45,7 +45,7 @@ Data and time rules:
 - Per-plate record (start time, focus minutes, species, finished bit) for the two newest months that hold plates (the window moves only when a plate lands in a newer month, never on a clock change), plus up to 366 day summaries and one small record per year, in NVS. Flash format version 2 has room for 32 species (32-bit found mask); version 1 migrates on load.
 - Flash writes happen only at session end, day change and settings change. Don't add per-second writes.
 - "Today" comes from the PCF85063 RTC; NTP sets it on first boot and at most daily when Wi-Fi is configured. Day boundary 4 AM local, time zone from settings.
-- Closing the book during focus keeps the timer running with the screen off and wakes to chime; closing on Ready or a break sleeps.
+- Closing the book during focus keeps the timer running with the screen off and wakes to chime. Closing it on a break ends the break quietly (no bell) and sleeps, like closing on Ready; a break that began while the book was already closed keeps running. Closing it on Settings leaves Settings.
 
 ## Commands
 

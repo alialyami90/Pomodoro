@@ -102,7 +102,7 @@ The board lives in the lid. The battery, speaker and steel live in the base, and
 - **Battery:** LP604050 on the steel under-plate, leads through the hinge to the board's MX1.25 header.
 - **Speaker:** the included 2030 speaker under P7's dotted leaders (1.5 mm sound holes), plus three side slots so the chime is heard with the book closed.
 - **Sleep on close:** hall sensor on GPIO18 (active low) over a thin disc in the base, more than 20 mm from the closing magnets so they can't hold it on. It works in any position, including upright on a shelf or in a bag, which the motion sensor can't tell apart from open. It is also the wake source.
-- **Timer while closed:** a running focus keeps counting with the screen off and wakes the board to chime. Closing on Ready or a break sleeps.
+- **Timer while closed:** a running focus keeps counting with the screen off and wakes the board to chime. Closing on Ready sleeps; closing on a break ends it quietly and sleeps.
 
 ## Look and finish
 

@@ -114,7 +114,7 @@ History is stored in the ESP32's built-in flash (NVS), so it survives power loss
 - **Format:** sectioned NVS blobs in a 128 KB NVS partition (`firmware/partitions.csv`), format version 2 with room for 32 species (version 1 migrates on load). Plates are kept for the two newest months that hold plates; a clock change never prunes them. A blob that can't be read is backed up, never overwritten. Today's firmware doesn't record plates while the clock is unset; the UI critique changes this to save them and re-date them once the clock is set.
 - **Writes:** only at session end, day change and settings change, which keeps flash wear negligible.
 
-"Today" comes from the onboard PCF85063 clock chip, which holds UTC; local time comes from a POSIX time-zone rule saved in settings. On first boot a welcome screen offers Wi-Fi setup: the device opens a "herbarium-setup" access point, the phone's browser sends the Wi-Fi details and its time zone, and NTP sets the clock (then once a day, radio off otherwise). Without Wi-Fi, "set time by hand" opens a Set the time page. Until the clock is set, Ready shows CLOCK NOT SET. The day ends at 4 AM local.
+"Today" comes from the onboard PCF85063 clock chip, which holds UTC; local time comes from a POSIX time-zone rule saved in settings. On first boot a welcome screen offers Wi-Fi setup: the device opens a "herbarium-setup" access point, the phone's browser sends the Wi-Fi details and its time zone, and NTP sets the clock (then once a day, radio off otherwise). A device with saved Wi-Fi tries it before showing Welcome. Without Wi-Fi, "set time by hand" opens a Set the time page. Until the clock is set, Ready shows CLOCK NOT SET. The day ends at 4 AM local.
 
 ## Software stack
 
