@@ -39,7 +39,7 @@ Current report (defaults): closed 95 × 113 × 31.4 mm including feet and cover 
 | --- | --- | --- | --- | --- |
 | P1 | Base shell | cream | top face down | Tray, open underneath, flat top. Magnet pockets, speaker grille and ribs, 3 side sound slots, P2 screw bosses. |
 | P2 | Back cover board | blue | outer face down, textured plate | Screws to P1 from below (4 × M2 countersunk). Holds the ballast in a shallow recess. |
-| P3 | Lid frame | cream | seam face down | Open frame: P4 is its back, P6 its front. Corner magnets (4 mm, in the narrow side strips), USB-C socket pocket below the board, button pinholes. The bezel pocket is 0.6 mm deeper than P6 so the lid closes over P7. |
+| P3 | Lid frame | cream | seam face down | Open frame: P4 is its back, P6 its front. Corner magnets (4 mm, in the narrow side strips; the bezel pocket's front corners stay solid around them and P6/P7 are notched to match), USB-C socket pocket below the board with a 45° backstop gusset behind the socket, button pinholes. The bezel pocket is 0.6 mm deeper than P6 so the lid closes over P7. |
 | P4 | Front cover board | blue + cream + orange + blue | art up | Layered relief, see below. Glued to P3 and P8 on 4 dowels (1.75 mm filament offcuts). |
 | P5 | Lower spine | blue | on its end, **x = 0 end down** | Sloped stop face, two base knuckles, wire passage, flat rear foot (18 mm behind the axis, raised 0.5 mm for a silicone strip). Fixed to P1 with 2 × M2 from inside the tray, plus glue. `P5_lower_spine_with_fin.stl` adds a breakaway stabiliser. |
 | P6 | Plate bezel | cream | visible face down | Window 58.2 × 43.8, engraved 0.9 mm rule (no title, to keep the frame tight), 50 × 6 mm recess for the printed caption label. Snaps in on three sides (6 mm × 0.8 mm arms, 0.3 mm catch, about 1 % strain), 2 × M2 on the hinge side. |
@@ -59,7 +59,7 @@ Print settings: PLA (matte for blue parts), 0.4 mm nozzle, 0.2 mm layers, 4 wall
 | Item | Qty | Notes |
 | --- | --- | --- |
 | Steel hinge pins, 3 mm × 26 mm | 2 | Slip fit in P5 (3.15 hole, reamed 3 mm), running fit in P8 (3.3 hole). Service: pry off the P9 cap, pull the pin out with pliers or a magnet. |
-| USB-C FPC extension, female socket to 90° male plug, 5–10 cm | 1 | The flat ribbon kind sold for handhelds and Raspberry Pi builds. The socket board goes in the lid's page-edge pocket (modelled 14 × 12 × 5.2 mm, mouth 9.4 × 3.6); the male end plugs into the board. Measure the socket board on arrival and set `usb_socket`. |
+| USB-C FPC extension, female socket to 90° male plug, 5–10 cm | 1 | The flat ribbon kind sold for handhelds and Raspberry Pi builds. The socket board goes in the lid's page-edge pocket (modelled 11 × 12 × 5.2 mm, mouth 9.4 × 3.6); the male end plugs into the board. Measure the socket board on arrival and set `usb_socket`. |
 | Steel flat bar 12 × 8 mm, cut to 73 mm | 2 | Ballast, ≈ 110 g together, side by side in P2's recess across the front. |
 | Steel plate 74 × 40 × 3 mm | 1 | ≈ 70 g, lies under the battery and the speaker. Cover its top with Kapton tape. |
 | Silicone bumpers 7.9 × 2.2 mm (e.g. 3M SJ5302) | 2 | Under the front corners of P2. |
@@ -96,7 +96,7 @@ Waveshare publishes only the 73.06 × 50.54 mm outline for the ESP32-S3-Touch-LC
 | `screen_offset` | (0, 0) | Visible area centred on the outline | Visible-area centre vs board centre. |
 | `board_mount_holes` | none | The board is clamped by P6 + foam, so holes aren't needed | Only if you'd rather screw it down. |
 | `BOARD_G` (build.py) | 38 g | Typical 2.8" touch module + PCB | Weigh it: it sets the tip-over margin. |
-| `usb_socket` | 14 × 12 × 5.2 mm | Typical FPC USB-C female board | The socket board you buy. |
+| `usb_socket` | 11 × 12 × 5.2 mm | Typical FPC USB-C female board | The socket board you buy. |
 | `battery` | LP604050, 6 × 40 × 50 mm, ≈ 1500 mAh | Largest common cell that fits the smaller base under the 6.5 mm limit | Only if you buy a different one. |
 
 Surface finish: the cloth look comes from print settings rather than modelled texture. Print P2 face-down on a textured PEI plate, and use the slicer's fuzzy skin (0.2 mm thickness) on the outer walls of P5 and P8. Leave the cover's relief smooth so the ink layers stay crisp.

@@ -232,7 +232,7 @@ def design_specimen(W, H):
         tip = (a.x + math.cos(d) * plen, a.y + math.sin(d) * plen)
         mid = (a.x + math.cos(d - side * 0.25) * plen * 0.5, a.y + math.sin(d - side * 0.25) * plen * 0.5)
         lines.append(stroke(bez((a.x, a.y), mid, mid, tip, 20), VEIN + 0.1))
-        bl, v = ginkgo_leaf(R)
+        bl, v = ginkgo_leaf(R, veins=max(5, int(R * 0.62)))
         ang = math.degrees(d) - 90
         fills.append(place(bl, *tip, 1.0, ang))
         lines.append(affinity.translate(place(v, *tip, 1.0, ang), 0.8, -0.6))

@@ -540,8 +540,12 @@ def p3_lid_frame(p: Params) -> cq.Workplane:
     body = box(p.x0, p.x1, p.y0, p.joint_y, z0, zc)
     bx0, bx1, by0, by1 = p.bezel_rect
     cx0, cx1, cy0, cy1 = p.lid_cavity
-    body = body.cut(box(bx0, bx1, by0, by1, z0 - 1, zb))                    # bezel pocket (+ recess for P7)
+    pocket = box(bx0, bx1, by0, by1, z0 - 1, zb)
+    for n in _bezel_notches(p):
+        pocket = pocket.cut(n)
+    body = body.cut(pocket)                                                  # bezel pocket (+ recess for P7)
     body = body.cut(box(cx0, cx1, cy0, cy1, z0 - 1, zc + 1))                # open frame (P4 is the back)
+    body = body.union(socket_backstop(p))
     # bezel screw bosses on the hinge side (inserts)
     cx = p.width / 2
     for dx in p.bezel_screw_x:
@@ -610,6 +614,35 @@ def usb_socket_cut(p: Params) -> cq.Workplane:
     return pocket.union(mouth)
 
 
+def _bezel_notches(p: Params, grow: float = 0.0):
+    """Front corners of the bezel pocket left solid in P3 so the 4 mm magnet pockets keep a
+    printable wall; P6 is notched to match (grow = clearance)."""
+    bx0, bx1, by0, by1 = p.bezel_rect
+    w, h = 1.3 + grow, 6.5 + grow
+    return [box(bx0 - 1, bx0 + w, by0 - 1, by0 + h, -100, 100), box(bx1 - w, bx1 + 1, by0 - 1, by0 + h, -100, 100)]
+
+
+def socket_backstop(p: Params) -> cq.Workplane:
+    """45 deg gusset off the cavity's hinge-side wall, behind the inner end of the USB-C socket
+    board, so pushing a cable in can't shove the socket into the lid (prints without support)."""
+    y, z = usb_socket_geom(p)
+    sy, sx, sz = p.usb_socket
+    cx0, cx1, cy0, cy1 = p.lid_cavity
+    zb = p.bezel_face + p.bezel_t
+    zc = p.top - p.cover_t
+    t = 1.6
+    if p.usb_side > 0:
+        xs = p.x1 - p.wall - sx - 0.2
+        xa, xb = xs - t, xs
+    else:
+        xs = p.x0 + p.wall + sx + 0.2
+        xa, xb = xs, xs + t
+    reach = zc - zb
+    prof = (cq.Workplane("YZ", origin=(xa, 0, 0))
+            .polyline([(cy1 + 0.5, zb), (cy1 + 0.5, zc), (cy1 - reach, zc)]).close().extrude(xb - xa))
+    return prof
+
+
 def _snap_sites(p: Params):
     cx0, cx1, cy0, cy1 = p.lid_cavity
     cy = (cy0 + cy1) / 2
@@ -626,6 +659,8 @@ def p6_bezel(p: Params, with_text: bool = True) -> cq.Workplane:
     c = 0.2
     bx0, bx1, by0, by1 = p.bezel_rect
     body = box(bx0 + c, bx1 - c, by0 + c, by1 - c, z0, z0 + p.bezel_t)
+    for n in _bezel_notches(p, grow=0.2):
+        body = body.cut(n)
     scx, scy = p.screen_centre
     ww = p.screen_active[0] + 2 * p.screen_window_clear
     wh = p.screen_active[1] + 2 * p.screen_window_clear
@@ -686,6 +721,8 @@ def p7_inlay(p: Params) -> cq.Workplane:
     c = 0.2
     z1 = p.seam + p.inlay_t
     body = box(ix0 + c, ix1 - c, iy0 + c, iy1 - c, z1 - p.inlay_t, z1)
+    for n in _bezel_notches(p, grow=0.2):
+        body = body.cut(n)
     sx, sy = p.speaker_pos
     sw, sh, _ = p.speaker
     rows, cols = int((sh - 5) // 3.2) + 1, int((sw - 6) // 3.0) + 1
