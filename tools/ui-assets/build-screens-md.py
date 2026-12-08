@@ -3,6 +3,7 @@
 element's box (screen px), font (herb_font_* name) and ink (token name).
 Run after render-mockups.js. Usage: python3 tools/ui-assets/build-screens-md.py
 """
+import math
 import json
 import os
 import re
@@ -131,7 +132,9 @@ def main():
         items = collapse(s['items'])
         for it in items:
             label = it.get('text', '')
-            if it['tag'] == 'svg':
+            if it.get('name'):
+                label = '(' + it['name'] + ')'
+            elif it['tag'] == 'svg':
                 label = '(plate frame)'
             elif not label:
                 label = '(box)'
@@ -142,7 +145,9 @@ def main():
             if it.get('opacity'):
                 notes.append(f'opacity {round(it["opacity"] * 100)}%')
             if it.get('transform'):
-                notes.append('rotated -14°' if 'matrix(0.97' in it['transform'] else it['transform'])
+                m = [float(v) for v in it['transform'][7:-1].split(',')]
+                a = round(math.degrees(math.atan2(m[1], m[0])))
+                notes.append(f'rotated {a}°' if a else f'moved {m[4]:g}, {m[5]:g}')
             if it.get('letter'):
                 notes.append('letter space ' + it['letter'])
             if it.get('hit'):

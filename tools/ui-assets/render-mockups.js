@@ -41,7 +41,7 @@ function dump(root) {
     const hasBg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)';
     const bw = parseFloat(cs.borderTopWidth);
     const bbw = parseFloat(cs.borderBottomWidth);
-    if (el !== root && (direct || tag === 'svg' || tag === 'button' || hasBg || bw > 0 || bbw > 0 || el.dataset.hit)) {
+    if (el !== root && (direct || tag === 'svg' || tag === 'button' || hasBg || bw > 0 || bbw > 0 || el.dataset.hit || el.dataset.name)) {
       const it = { tag, x: r1(r.left - R.left), y: r1(r.top - R.top), w: r1(r.width), h: r1(r.height) };
       if (cs.transform !== 'none') {
         // rotated: report the unrotated box around the same centre (the rotation is in `transform`)
@@ -64,9 +64,10 @@ function dump(root) {
       if (o < 1) it.opacity = Math.round(o * 100) / 100;
       if (cs.transform !== 'none') it.transform = cs.transform;
       if (el.dataset.hit) it.hit = el.dataset.hit;
+      if (el.dataset.name) it.name = el.dataset.name;
       items.push(it);
     }
-    if (tag !== 'svg' && tag !== 'button') for (const c of el.children) walk(c);
+    if (tag !== 'svg' && tag !== 'button' && !el.dataset.name) for (const c of el.children) walk(c);
   };
   walk(root);
   return { bg: hex(getComputedStyle(root).backgroundColor), items };

@@ -45,7 +45,7 @@ Data and time rules:
 - Per-plate record (start time, focus minutes, species, finished bit) for the two newest months that hold plates (the window moves only when a plate lands in a newer month, never on a clock change), plus up to 366 day summaries and one small record per year, in NVS. Flash format version 2 has room for 32 species (32-bit found mask); version 1 migrates on load.
 - Flash writes happen only at session end, day change and settings change. Don't add per-second writes.
 - "Today" comes from the PCF85063 RTC; NTP sets it on first boot and at most daily when Wi-Fi is configured. Day boundary 4 AM local, time zone from settings.
-- Closing the book during focus keeps the timer running with the screen off and wakes to chime; closing on Ready or a break sleeps.
+- Closing the book during focus keeps the timer running with the screen off and wakes to chime. Closing it on a break ends the break quietly (no bell) and sleeps, like closing on Ready; a break that began while the book was already closed keeps running. Closing it on Settings leaves Settings.
 
 ## Commands
 
@@ -67,7 +67,7 @@ Note: in Claude Code cloud sessions the PlatformIO registry (api.registry.platfo
 4. Bring-up on real hardware: screen, touch V1/V2, RTC, speaker, lid sensor; verify pins and landscape rotation. (waiting for the board; V2 touch read path in PR 4)
 5. Wrap-ups, species collection, settings, NVS, Wi-Fi time sync, set time by hand. This is v1. (done, PR 1; hardware checks pending)
 6. Enclosure CAD (CadQuery source, STEP, STL per part), test print of the hinge, final print. (CAD rev 6 done on estimated board values, PRs 3, 5, 6, 7, 11; re-run with measurements, then print)
-7. Build the UI critique (PR 14 spec): new words and navigation, hidden plant, 32 plants with their drawings, History and Plants sections. (drawings done in PR 17; firmware PR in progress)
+7. Build the UI critique (PR 14 spec): new words and navigation, hidden plant, 32 plants with their drawings, History and Plants sections. (design side complete: spec PR 14, drawings PR 17, misprint and paw-print marks PR 18; only the firmware PR is left)
 
 ## Working rules
 

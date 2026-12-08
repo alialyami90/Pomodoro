@@ -180,7 +180,7 @@ Each history page shows itself once at the end of its period (day, week, month, 
 
 | Situation | What happens |
 | --- | --- |
-| First power-on | Welcome: "A focus timer that grows a plant each session." Then Wi-Fi setup to get the time (the phone joins "herbarium-setup" and sends Wi-Fi details and its time zone), or "set time by hand", then Ready with default settings. |
+| First power-on | Welcome: "A focus timer that grows a plant each session." Then Wi-Fi setup to get the time (the phone joins "herbarium-setup" and sends Wi-Fi details and its time zone), or "set time by hand", then Ready with default settings. If the clock is lost but home Wi-Fi is saved, Ready shows CLOCK NOT SET while the device joins that Wi-Fi; Welcome and the setup network appear only if that sync fails. |
 | Clock never set | Sessions are saved as usual, marked "date not confirmed". When the clock is set, their times are corrected by the difference between the RTC and the real time (if the RTC lost power in between, they are dated to the day the clock was set). Ready says "CLOCK NOT SET" and offers "set clock to save ›" until then. |
 | No Wi-Fi | The clock runs from the battery-backed RTC, set by hand on Set the time. Everything else works. |
 | Power key held 2 s | Settings are saved and the battery is cut (the board turns off). On USB it deep-sleeps until the next press. The press that switched the board on is ignored. |
@@ -192,7 +192,7 @@ Each history page shows itself once at the end of its period (day, week, month, 
 | Past days | Only what was done is shown. Empty goal frames appear on today's page only, and Week leaves are orange for every finished session, not only on goal days. |
 | Goal reached | The last goal box on Ready gets the stamp, and the Today page is offered (dot on history). Focus can go on, and extra sessions still count. |
 
-**Closing the book.** The case is a flora book that opens like a laptop. A hall sensor in the lid (GPIO18) sees a magnet in the base when the book closes; the motion sensor is not used. Closing it during focus keeps the timer running and the screen off, and the bell still rings at the end. Closing it on Ready or a break puts the device to sleep. Opening it wakes the screen straight to where it was, with no extra tap; opening it during a break whose focus ended with the lid closed replays the ink and stamp once.
+**Closing the book.** The case is a flora book that opens like a laptop. A hall sensor in the lid (GPIO18) sees a magnet in the base when the book closes; the motion sensor is not used. Closing it during focus keeps the timer running and the screen off, and the bell still rings at the end. Closing it on Ready puts the device to sleep. Closing it on a break ends the break quietly (no bell from a closed book) and sleeps; a break that began while the book was already closed (focus ended inside) keeps running. Opening it wakes the screen straight to where it was, with no extra tap; opening it during a break whose focus ended with the lid closed replays the ink and stamp once.
 
 **Left alone.** On Ready, the screen dims after 2 minutes without a touch and sleeps after 10. If a break ends and nobody is there, the bell rings once, Ready shows, and the same rule applies. Nothing nags or repeats. A day with no sessions gets no Today summary, and an empty week or month is skipped the same way.
 
