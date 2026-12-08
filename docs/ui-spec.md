@@ -227,7 +227,7 @@ If two unfound window plants are open at once (morning glory and tulip at 7 AM),
 
 **The Plants pages.** Six pages, up to six large cells each (3 × 2). A found plant shows its drawing, common name and "×41" (times grown). Tapping it opens its **plant card**: name, Latin name, how it is found, times grown, first found date, and whether its misprint is found. The card reads the per-plant counts, so it works for plants last grown long ago. A plant not found yet shows "?" and its hint word (ANY SESSION, EARLY, MORNINGS, NOON, TEA TIME, EVENINGS, WEEKENDS, SPRING, SUMMER, AUTUMN, WINTER, 7-DAY STREAK, NO SKIPS, COMEBACK, LONG FOCUS, GOAL DAY, 30 DAYS, or the milestone number). The next milestone also shows a bar and "63/100". Never a silhouette.
 
-**Near a milestone.** When the next milestone plant is 5 or fewer sessions away, Ready shows "3 sessions to something new." under Start timer ("1 session" when singular).
+**Near a milestone.** Ready counts to the session that grows the next milestone plant: N = milestone + 1 − finished sessions in all. When N is 5 or less it shows "N sessions to something new." under Start timer ("1 session" when singular). With the fiddlehead at 10: after 9 finished sessions it reads "2 sessions to something new.", after 10 it reads "1 session to something new.", and session 11 grows it.
 
 **Pace** (an estimate at about six sessions a day): roughly 12 of 32 in the first week, about 18 by the end of the first month, then something new every two to six weeks. The season plants arrive across the first year, and yarrow at 1000 sessions comes after about six months.
 
