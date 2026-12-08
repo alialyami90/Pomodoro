@@ -17,7 +17,7 @@ struct Settings {
   uint8_t weekStart = 0;     // 0 = Sunday
   bool clock24h = false;
   uint8_t brightness = 80;   // 10..100 %
-  int16_t tzOffsetMin = 0;   // fixed UTC offset in minutes (POSIX TZ string lives in services)
+  int16_t reserved = 0;      // was tzOffsetMin, never used: the zone is a POSIX string in services/clock (F29). Kept so the flash layout stays 12 bytes.
 
   // Clamp every field into its allowed range and step. Returns true if anything changed.
   bool sanitize();
@@ -58,11 +58,11 @@ inline bool Settings::sanitize() {
   if (static_cast<uint8_t>(chime) > 2) chime = Chime::Soft;
   if (dayEndHour > kMaxDayEndHour) dayEndHour = kMaxDayEndHour;
   if (weekStart > 6) weekStart = 0;
-  if (tzOffsetMin < -12 * 60 || tzOffsetMin > 14 * 60) tzOffsetMin = 0;
+  reserved = 0;
   return before.focusMin != focusMin || before.shortMin != shortMin || before.longMin != longMin ||
          before.longEvery != longEvery || before.dailyGoal != dailyGoal || before.chime != chime ||
          before.dayEndHour != dayEndHour || before.weekStart != weekStart ||
-         before.brightness != brightness || before.tzOffsetMin != tzOffsetMin;
+         before.brightness != brightness;
 }
 
 inline int stepValue(const Range& r, int value, int dir) {

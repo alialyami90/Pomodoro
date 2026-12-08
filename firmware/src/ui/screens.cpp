@@ -164,12 +164,15 @@ void Screens::buildFocusBody(lv_obj_t* s, const FocusModel& m, bool paused, bool
   digits_ = digits(s, F.digits60, 60, blue(), orange(), 148, 79.9f, -2);
   if (paused) setDigitsOpa(digits_, 115);
 
-  // Scale bar: one tick per focus minute, a taller one every 5.
-  tickCount_ = m.focusMin > 90 ? 90 : m.focusMin;
-  const int pitch = tickCount_ <= 40 ? 4 : 160 / tickCount_;
+  // Scale bar (build-notes "Scale bar"): one 2 px tick every 4 px, a taller one
+  // every 5th. Up to 40 minutes that is one tick per minute; longer settings
+  // use one tick per 2 minutes (and so on) so it fits the 160 px column (F26).
+  const uint8_t focusMin = m.focusMin > 90 ? 90 : m.focusMin;
+  minutesPerTick_ = static_cast<uint8_t>(focusMin <= 40 ? 1 : (focusMin + 39) / 40);
+  tickCount_ = static_cast<uint8_t>((focusMin + minutesPerTick_ - 1) / minutesPerTick_);
   for (uint8_t i = 0; i < tickCount_; ++i) {
     const bool tall = (i % 5) == 4;
-    lv_obj_t* t = box(s, 148 + i * pitch, tall ? 143 : 147, pitch >= 3 ? 2 : 1, tall ? 10 : 6);
+    lv_obj_t* t = box(s, 148 + i * 4, tall ? 143 : 147, 2, tall ? 10 : 6);
     lv_obj_set_style_bg_color(t, faint(), 0);
     lv_obj_set_style_bg_opa(t, LV_OPA_COVER, 0);
     ticks_[i] = t;
@@ -190,7 +193,8 @@ void Screens::buildFocusBody(lv_obj_t* s, const FocusModel& m, bool paused, bool
   }
 }
 
-void Screens::setTicks(uint8_t done) {
+void Screens::setTicks(uint8_t minutesDone) {
+  const uint8_t done = static_cast<uint8_t>(minutesDone / (minutesPerTick_ ? minutesPerTick_ : 1));
   if (done == ticksDone_) return;
   for (uint8_t i = 0; i < tickCount_; ++i)
     lv_obj_set_style_bg_color(ticks_[i], i < done ? blue() : faint(), 0);

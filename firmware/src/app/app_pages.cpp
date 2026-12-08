@@ -144,13 +144,26 @@ void App::buildWrapup(ui::WrapupModel& m) const {
     core::Plate plates[64];
     const size_t n = history_.platesOn(d, deh, plates, 64);
     uint32_t seen = 0;
+    uint8_t finished = 0;
     for (size_t i = 0; i < n; ++i) {
-      if (plates[i].finished && plates[i].species < core::kSpeciesCap) seen |= 1u << plates[i].species;
-      if (m.cellCount < 8) {
-        ui::WrapupModel::Cell& cell = m.cells[m.cellCount++];
-        cell.species = plates[i].species;
-        cell.finished = plates[i].finished != 0;
-        const core::LocalTime t = plates[i].start;
+      if (!plates[i].finished) continue;
+      ++finished;
+      if (plates[i].species < core::kSpeciesCap) seen |= 1u << plates[i].species;
+    }
+    // Page order (F25): finished plates, empty boxes for the plates still to
+    // go, then sketches. Each pass appends to the 8 cells; the rest is "+N MORE".
+    auto addCell = [&](const core::Plate* pl) {
+      if (m.cellCount >= 8) {
+        if (pl) ++m.more;
+        return;
+      }
+      ui::WrapupModel::Cell& cell = m.cells[m.cellCount++];
+      cell.toGo = pl == nullptr;
+      if (!pl) return;
+      cell.species = pl->species;
+      cell.finished = pl->finished != 0;
+      {
+        const core::LocalTime t = pl->start;
         int h = core::hourOf(t);
         const int mi = static_cast<int>(core::floorDiv(t, 60) % 60 + 60) % 60;
         if (settings_.clock24h) {
@@ -161,10 +174,13 @@ void App::buildWrapup(ui::WrapupModel& m) const {
           if (h == 0) h = 12;
           snprintf(cell.time, sizeof(cell.time), "%d:%02d%c", h, mi, ap);
         }
-      } else {
-        ++m.more;
       }
-    }
+    };
+    for (size_t i = 0; i < n; ++i)
+      if (plates[i].finished) addCell(&plates[i]);
+    for (uint8_t k = finished; k < m.goal && m.cellCount < 8; ++k) addCell(nullptr);
+    for (size_t i = 0; i < n; ++i)
+      if (!plates[i].finished) addCell(&plates[i]);
     m.daySpecies = static_cast<uint8_t>(popcount32(seen));
   }
 

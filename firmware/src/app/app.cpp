@@ -190,8 +190,8 @@ void App::finishPlate() {
     r = history_.add(p, settings_.dailyGoal, settings_.dayEndHour);
     p_.savePlate(history_, p, settings_.dayEndHour);
   }
-  // TODO(M5): plates drawn before the clock is set are dropped; keep them flagged
-  // in RAM and re-date them after the first NTP sync instead.
+  // Plates drawn before the clock is set are not recorded (decided: no fake
+  // dates in history); Ready says CLOCK NOT SET meanwhile (F29).
   p_.clearPending();
   if (settings_.chime != core::Chime::Off) p_.play(Sound::Press);
   if (r.newSpecies) {
