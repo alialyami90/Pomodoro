@@ -116,15 +116,14 @@ void Screens::buildDay(lv_obj_t* s, const WrapupModel& m) {
     snprintf(stats, sizeof(stats), "+%u SKETCH%s", m.sketches, m.sketches == 1 ? "" : "ES");
     label(s, F.mono10, blue(), 218, 109, stats);
     para(s, F.body13, blue(), 218, 129, 90, "Sketches stay in the book but never count.");
-    return;
+  } else {
+    const unsigned h = m.dayMinutes / 60, mi = m.dayMinutes % 60;
+    snprintf(stats, sizeof(stats), "%uH %uM FOCUSED\nSTREAK %u DAY%s\n%u SPECIES", h, mi, m.streak,
+             m.streak == 1 ? "" : "S", m.daySpecies);
+    lv_obj_t* st = label(s, F.mono10, blue(), 218, 109, stats);
+    lv_obj_set_style_text_line_space(st, 3, 0);
   }
-  const unsigned h = m.dayMinutes / 60, mi = m.dayMinutes % 60;
-  int k = snprintf(stats, sizeof(stats), "%uH %uM FOCUSED\nSTREAK %u DAY%s\n%u SPECIES", h, mi, m.streak,
-                   m.streak == 1 ? "" : "S", m.daySpecies);
-  if (m.sketches && k > 0) snprintf(stats + k, sizeof(stats) - k, "\n+%u SKETCH%s", m.sketches, m.sketches == 1 ? "" : "ES");
-  lv_obj_t* st = label(s, F.mono10, blue(), 218, 109, stats);
-  lv_obj_set_style_text_line_space(st, 3, 0);
-  if (m.more) {
+  if (m.more) {  // also on a day with sketches (F25)
     char more[16];
     snprintf(more, sizeof(more), "+%u MORE", m.more);
     label(s, F.mono10b, orange(), 218, 196, more);

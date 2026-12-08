@@ -150,8 +150,10 @@ void App::buildWrapup(ui::WrapupModel& m) const {
       ++finished;
       if (plates[i].species < core::kSpeciesCap) seen |= 1u << plates[i].species;
     }
-    // Page order (F25): finished plates, empty boxes for the plates still to
-    // go, then sketches. Each pass appends to the 8 cells; the rest is "+N MORE".
+    // Page order (F25, reference "Unfinished sketch"): finished plates, empty
+    // boxes for the plates still to go, then sketches. Sketches keep their
+    // cells: the boxes only fill what is left after plates and sketches. Past
+    // 8 cells the rest is "+N MORE" (5 finished, goal 8, 1 sketch: 5 + 2 + 1).
     auto addCell = [&](const core::Plate* pl) {
       if (m.cellCount >= 8) {
         if (pl) ++m.more;
@@ -178,7 +180,10 @@ void App::buildWrapup(ui::WrapupModel& m) const {
     };
     for (size_t i = 0; i < n; ++i)
       if (plates[i].finished) addCell(&plates[i]);
-    for (uint8_t k = finished; k < m.goal && m.cellCount < 8; ++k) addCell(nullptr);
+    const int sketchCells = static_cast<int>(n) - finished;
+    const int toGo = m.goal > finished ? m.goal - finished : 0;
+    const int roomForBoxes = 8 - finished - sketchCells;
+    for (int k = 0; k < toGo && k < roomForBoxes; ++k) addCell(nullptr);
     for (size_t i = 0; i < n; ++i)
       if (!plates[i].finished) addCell(&plates[i]);
     m.daySpecies = static_cast<uint8_t>(popcount32(seen));

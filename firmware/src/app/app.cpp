@@ -190,8 +190,10 @@ void App::finishPlate() {
     r = history_.add(p, settings_.dailyGoal, settings_.dayEndHour);
     p_.savePlate(history_, p, settings_.dayEndHour);
   }
-  // Plates drawn before the clock is set are not recorded (decided: no fake
-  // dates in history); Ready says CLOCK NOT SET meanwhile (F29).
+  // Today, plates drawn before the clock is set are not recorded and Ready
+  // says CLOCK NOT SET. Milestone 7 changes this: docs/ui-spec.md "Clock
+  // never set" (PR 14) saves them marked "date not confirmed" and re-dates
+  // them when the clock is set.
   p_.clearPending();
   if (settings_.chime != core::Chime::Off) p_.play(Sound::Press);
   if (r.newSpecies) {

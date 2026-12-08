@@ -50,6 +50,8 @@ class App : public ui::Actions {
   core::Settings& settings() { return settings_; }
   core::History& history() { return history_; }
   core::WrapupMarks& marks() { return marks_; }
+  // The model of the wrap-up pages now open (the simulator checks it).
+  void wrapupModel(ui::WrapupModel& m) const { buildWrapup(m); }
   const core::Timer& timer() const { return timer_; }
 
   // After loading storage. A focus that was running when power was lost comes

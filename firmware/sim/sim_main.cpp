@@ -423,6 +423,41 @@ int main(int argc, char** argv) {
   advance(15000, app);
   check(app.timer().isBreak(), "F10: after the lid opens the break starts 10 s later");
 
+  // F25: reference "Unfinished sketch": 5 finished, goal 8, 1 sketch gives
+  // five plates, two empty boxes, then the sketch in the eighth cell.
+  {
+    app.onSkipBreak();
+    settle(app);
+    app.onTouch();
+    app.history().clear();
+    const core::LocalTime base = gLocal - 6 * 3600;
+    for (int k = 0; k < 6; ++k) {
+      core::Plate p{};
+      p.start = static_cast<uint32_t>(base + k * 1800);
+      p.minutes = 25;
+      p.species = static_cast<uint8_t>(k % 8);
+      p.finished = k == 5 ? 0 : 1;  // the last one is a sketch
+      app.history().add(p, 8, 4);
+    }
+    check(screens.kind() == ui::Screens::Kind::Ready, "F25 setup: on Ready");
+    tap(70, 14, app);  // date -> wrap-ups opening on today
+    settle(app);
+    shot("wrapup-day-sketch");
+    static ui::WrapupModel m;
+    m = ui::WrapupModel{};
+    app.wrapupModel(m);
+    bool order = m.cellCount == 8 && m.more == 0 && m.dayCount == 5 && m.goal == 8;
+    for (int i = 0; order && i < 8; ++i) {
+      const ui::WrapupModel::Cell& c = m.cells[i];
+      if (i < 5) order = !c.toGo && c.finished;
+      else if (i < 7) order = c.toGo;
+      else order = !c.toGo && !c.finished;
+    }
+    check(order, "F25: 5 finished, goal 8, 1 sketch shows 5 plates, 2 empty boxes, then the sketch");
+    tap(30, 14, app);  // back to Ready
+    settle(app);
+  }
+
   // F32: every plant draws to the end during focus: one line per sub-path.
   {
     lv_obj_t* scr = lv_obj_create(nullptr);
