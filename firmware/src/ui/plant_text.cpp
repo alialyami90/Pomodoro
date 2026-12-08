@@ -29,7 +29,7 @@ void plantHow(char* out, size_t cap, uint8_t species) {
 const char* plantNote(uint8_t species) {
   // In herb_species_id_t order. Two lines at most in the 160 px column (the sim checks).
   static const char* kNote[HERB_SPECIES_COUNT] = {
-      "The first flower of focus.",  // focus flower
+      "The house flower. Any session will do.",  // focus flower
       "Unrolls one leaflet at a time.",  // patience fern
       "Split leaves let the light through.",  // study leaf
       "It opens again after every break.",  // break daisy
@@ -53,13 +53,13 @@ const char* plantNote(uint8_t species) {
       "Rings in the cold without a sound.",  // snowdrop
       "Keeps its green all winter.",  // holly
       "Ten sessions. The first curl.",  // fiddlehead
-      "Two hundred and fifty. Still growing.",  // bamboo
+      "Two hundred and fifty, node by node.",  // bamboo
       "Five hundred small, patient cuts.",  // bonsai
       "A thousand sessions, a thousand buds.",  // yarrow
-      "Every break taken. Sweet.",  // sweet pea
+      "Four sessions, every break taken.",  // sweet pea
       "Dry for days, green again today.",  // revival fern
       "One long, unbroken focus.",  // bluebell
-      "The whole day's goal, met.",  // edelweiss
+      "Found at the top of a goal day.",  // edelweiss
       "Thirty days. It won't forget them.",  // forget-me-not
   };
   return kNote[species < HERB_SPECIES_COUNT ? species : 0];
