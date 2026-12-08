@@ -3,6 +3,8 @@
 #include <Arduino.h>
 #include <ESP_I2S.h>
 
+#include <atomic>
+
 #include "board/board.h"
 #include "ui/assets/herb_sounds.h"
 
@@ -26,6 +28,11 @@ constexpr uint8_t kLidClosedBoost = 20;
 // when they stop. Started on demand, stopped kIdleStopMs after the last sound.
 constexpr uint32_t kIdleStopMs = 1000;
 volatile bool running = false;
+// Sounds asked for and not yet played: counted up in soundPlay() before the
+// request is queued, down only after it has been written (while `running` is
+// still true). So soundBusy() has no gap between dequeue and playback, and
+// light sleep cannot start in it.
+std::atomic<int> outstanding{0};
 
 bool start() {
   i2s.setPins(board::kI2sBclk, board::kI2sLrck, board::kI2sDout);
@@ -47,7 +54,10 @@ void task(void*) {
       continue;
     }
     if (!running) {
-      if (!start()) continue;
+      if (!start()) {
+        --outstanding;
+        continue;
+      }
       // Lead with ~30 ms of silence so the DAC unmutes before the sound.
       memset(chunk, 0, sizeof(chunk));
       for (int k = 0; k < 3; ++k) i2s.write(reinterpret_cast<uint8_t*>(chunk), sizeof(chunk));
@@ -61,6 +71,7 @@ void task(void*) {
     // A little silence so the DAC does not click at the end.
     memset(chunk, 0, sizeof(chunk));
     i2s.write(reinterpret_cast<uint8_t*>(chunk), sizeof(chunk));
+    --outstanding;  // played; `running` stays true until the idle stop
   }
 }
 
@@ -89,9 +100,10 @@ void soundPlay(app::Sound s, core::Chime chime, bool lidClosed) {
   uint8_t g = chime == core::Chime::Full ? kFullGain : kSoftGain;
   if (lidClosed) g = static_cast<uint8_t>(g + kLidClosedBoost > 100 ? 100 : g + kLidClosedBoost);
   r.gainPct = g;
-  xQueueSend(queue, &r, 0);
+  ++outstanding;
+  if (xQueueSend(queue, &r, 0) != pdTRUE) --outstanding;
 }
 
-bool soundBusy() { return running || (queue && uxQueueMessagesWaiting(queue) > 0); }
+bool soundBusy() { return outstanding.load() > 0 || running; }
 
 }  // namespace services

@@ -38,7 +38,12 @@ bool powerLightSleep(uint32_t ms, bool lidClosedNow, bool touchWakes) {
   const bool closedLevelHigh = kLidClosedLevel;
   const bool lidLevelNowHigh = lidClosedNow ? closedLevelHigh : !closedLevelHigh;
   gpio_wakeup_enable(lid, lidLevelNowHigh ? GPIO_INTR_LOW_LEVEL : GPIO_INTR_HIGH_LEVEL);
-  if (touchWakes) gpio_wakeup_enable(tp, GPIO_INTR_LOW_LEVEL);
+  if (touchWakes) {
+    // The touch ISR must not run on the low level, or it re-enters until the
+    // task starves; it is only a wake source during sleep.
+    gpio_intr_disable(tp);
+    gpio_wakeup_enable(tp, GPIO_INTR_LOW_LEVEL);
+  }
   // The PWR key wakes too, so a long press to switch off is seen at once.
   const gpio_num_t key = static_cast<gpio_num_t>(kBatKey);
   gpio_wakeup_enable(key, kBatKeyPressedLevel ? GPIO_INTR_HIGH_LEVEL : GPIO_INTR_LOW_LEVEL);
