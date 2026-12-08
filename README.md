@@ -2,28 +2,30 @@
 
 A desk Pomodoro timer that draws one botanical plate per focus session, built into a small cloth-bound "flora book" that opens like a laptop.
 
-- **Board:** [Waveshare ESP32-S3-Touch-LCD-2.8](https://www.waveshare.com/esp32-s3-touch-lcd-2.8.htm) (buy the **Touch** version)
-- **UI:** Risograph herbarium, 320x240 landscape, touch only ([UI spec](docs/ui-spec.md))
-- **Enclosure:** Flora of Focus book, 3D-printed ([enclosure spec](docs/enclosure-spec.md))
+- **Board:** [Waveshare ESP32-S3-Touch-LCD-2.8](https://www.waveshare.com/esp32-s3-touch-lcd-2.8.htm), V2 with CST3530 touch (buy the **Touch** version; V1 with CST328 also works)
+- **UI:** Risograph herbarium, 320x240 landscape, touch only ([UI spec](docs/ui-spec.md), [screen layouts](docs/ui/screens.md), [clickable prototype](https://claude.ai/artifact/FicAh4p8SZPzV8A3tE3rWR))
+- **Enclosure:** Flora of Focus book with the Library label cover, 84 × 117 × 31.4 mm closed, 3D-printed ([enclosure spec](docs/enclosure-spec.md), [CAD and build guide](enclosure/README.md))
 - **Plan and decisions:** [docs/plan.md](docs/plan.md)
 
 ## Repository layout
 
 | Path | Holds |
 | --- | --- |
-| `firmware/` | PlatformIO project (Arduino + LVGL 9). `src/board` pins and drivers, `src/core` timer and history (PC-testable), `src/services` hardware services, `src/ui` screens, `test/` native unit tests |
+| `firmware/` | PlatformIO project (Arduino + LVGL 9 + LovyanGFX). `src/board` pins and drivers, `src/core` timer and history (PC-testable), `src/services` hardware services, `src/ui` screens, `src/app` glue between them, `test/` native unit tests, `sim/` PC simulator that screenshots the real screens |
+| `assets/ui/`, `tools/ui-assets/` | Source plates, fonts and sounds, and the generator that writes `firmware/src/ui/assets/` |
 | `enclosure/` | Parametric CadQuery source, STEP, STL and renders |
-| `docs/` | Plan, UI spec, enclosure spec |
+| `docs/` | Plan, UI spec, enclosure spec; `docs/ui/` has exact screen layouts, LVGL build notes and reference renders |
 
 ## Parts
 
 | Part | Notes |
 | --- | --- |
-| Waveshare ESP32-S3-Touch-LCD-2.8 | Touch version. V1 (CST328) and V2 (CST3530) touch chips are both supported |
-| 3.7 V LiPo, MX1.25 2-pin plug | At most 6.5 mm thick to fit the base |
-| Hall-effect switch (3.3 V) + 6 x 2 mm magnets | Sleep when the book closes |
-| Steel plate, about 90 x 60 x 3 mm (~125 g) | Ballast so taps don't tip the book |
-| M2 heat-set inserts and M2 x 5 screws, 3 mm steel hinge pins, silicone feet | See the enclosure spec for the full list |
+| Waveshare ESP32-S3-Touch-LCD-2.8 | Touch version. Firmware supports V2 (CST3530) and V1 (CST328) |
+| LiPo LP604050, 3.7 V ≈ 1500 mAh, 6 × 40 × 50 mm, MX1.25 2-pin plug | Fits the base; check plug polarity before connecting |
+| Hall-effect switch (3.3 V) + 5 neodymium discs 4 × 2 mm | Sleep when the book closes; sensor on GPIO18 |
+| Steel: two 12 × 9 × 62 mm flat bars + one 70 × 40 × 3 mm plate | Ballast so taps don't tip the book (≈ 170 g) |
+| USB-C FPC extension (female socket to 90° male plug) | Brings the port to the book's side edge |
+| M2 heat-set inserts and screws, two 3 × 26 mm steel pins, silicone bumpers | Full list in [enclosure/README.md](enclosure/README.md#hardware) |
 | USB-C data cable | Flashing and charging |
 
 ## Flashing
@@ -37,4 +39,8 @@ Run the PC unit tests with `pio test -e native`.
 
 ## Status
 
-Milestone 1 (skeleton). See [docs/plan.md](docs/plan.md#milestones) for what comes next.
+- **Firmware:** milestones 2, 3 and 5 are on `main` and run in the PC simulator: timer core with unit tests, all herbarium screens, wrap-ups, species, settings, NVS storage, Wi-Fi time sync and a set-the-time-by-hand page. V2 touch (CST3530) is supported.
+- **Waiting on the board** (milestone 4): screen rotation and touch direction, display colours, speaker volume and lid sensor polarity need checking on real hardware.
+- **Enclosure:** CAD revision 5 is complete and passes its checks, built on estimated board dimensions. Measure the board when it arrives, re-run the CAD, and print the hinge test first.
+
+See [docs/plan.md](docs/plan.md#milestones) for the milestone list.

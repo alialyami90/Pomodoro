@@ -1,6 +1,8 @@
 # Herbarium UI design spec
 
-> Mirrored from the [Herbarium UI design spec](https://claude.ai/artifact/MuZZvPzdeqDbxx3bv9meWC) doc on 2026-12-07. The flow diagram and mockups live in the original doc and on the [design canvas](https://claude.ai/artifact/QB2bihsucabG18qLzq9wMH). If the two disagree, update both.
+> First written as the [Herbarium UI design spec](https://claude.ai/artifact/MuZZvPzdeqDbxx3bv9meWC) doc on 2026-12-07. The flow diagram and original mockups live there and on the [design canvas](https://claude.ai/artifact/QB2bihsucabG18qLzq9wMH). This file is kept up to date with what is built and wins where they differ. Last updated 2026-12-08.
+
+> **Try it:** a [clickable prototype](https://claude.ai/artifact/FicAh4p8SZPzV8A3tE3rWR) of every screen and flow, ported from the firmware on `main`, runs in the browser with a speed-up control.
 
 > **Build reference (2026-12-07).** The screens as they will be built, with the UI review's fixes, are in [`docs/ui/`](ui/): [`screens.md`](ui/screens.md) (exact boxes, fonts and inks of all 20 screens, with pictures), [`build-notes.md`](ui/build-notes.md) (LVGL recipes, motion, sound, and the list of changes from the canvas) and [`assets.md`](ui/assets.md) (generated plates, fonts, sounds). This file is updated to match them.
 
@@ -14,7 +16,7 @@ The screen looks like a botanical art print made on a risograph: two inks, riso 
 - **Progress fills a herbarium.** A day is a herbarium page, a week is a folio, a month is a flora calendar, and a year is the index of the year's flora book.
 - **Collecting adds the fun.** There are nine species. Most are common; rare ones (including catnip) unlock through streaks and milestones.
 - **Calm during focus, fun at the edges.** During focus, only the drawing and the minute ticks move, and slowly. The playful moments (stamp, new species, colored break screens) happen when a session ends.
-- **Blue means drawing, orange means finished.** Orange is reserved for finished things: timer digits, pressed fills, stamps, the year view, and the Start button.
+- **Blue means drawing, orange means finished.** Orange is reserved for finished things: the off-register copy behind the timer digits, pressed fills, stamps, the year view, and the Start button.
 
 ## Screen and layout
 
@@ -173,17 +175,15 @@ Each wrap-up shows itself once at the end of its period (day, week, month, year)
 
 | Situation | What happens |
 | --- | --- |
-| First power-on | A short welcome: "A herbarium, one plate at a time." Then Wi-Fi setup to get the time, then Ready with default settings. |
-| No Wi-Fi | The clock runs from the battery-backed RTC. Wrap-ups still work. |
+| First power-on | A short welcome: "A herbarium, one plate at a time." Then Wi-Fi setup to get the time (the phone joins "herbarium-setup" and sends Wi-Fi details and its time zone), or "set time by hand", then Ready with default settings. |
+| No Wi-Fi | The clock runs from the battery-backed RTC, set by hand on Set the time. Wrap-ups still work. Plates are not recorded until the clock has been set once; Ready shows CLOCK NOT SET until then. |
 | Power lost during focus | On restart the plate is kept as an unfinished sketch and Ready shows. |
 | Screen asleep (dimmed) | The first tap only wakes it and does nothing else. |
 | Midnight during focus | The plate belongs to the day it started (or by the 4 AM rule). |
 | Settings changed mid-cycle | New timings start with the next focus or break. |
 | Goal reached | The eighth box on Ready gets the stamp, and the day wrap-up is offered on Ready. Focus can go on, and extra plates still count. |
 
-**Closing the book.** The case is a flora book that opens like a laptop. The plan is for the motion sensor to notice the lid closing. This needs a test with the real case; if it is unreliable, a small magnet in the cover and a sensor beside the screen do the same job. Closing it during focus keeps the timer running and the screen off, and the chime still sounds at the end. Closing it on Ready or a break puts the device to sleep. Opening it wakes the screen straight to where it was, with no extra tap.
-
-> Update (enclosure spec): lid sensing is decided as a magnetic (hall) sensor on a spare GPIO, not the motion sensor. See [enclosure-spec.md](enclosure-spec.md).
+**Closing the book.** The case is a flora book that opens like a laptop. A hall sensor in the lid (GPIO18) sees a magnet in the base when the book closes; the motion sensor is not used. Closing it during focus keeps the timer running and the screen off, and the chime still sounds at the end. Closing it on Ready or a break puts the device to sleep. Opening it wakes the screen straight to where it was, with no extra tap. See [enclosure-spec.md](enclosure-spec.md).
 
 **Left alone.** On Ready, the screen dims after 2 minutes without a touch and sleeps after 10. If a break ends and nobody is there, the bell rings once, Ready shows, and the same rule applies. Nothing nags or repeats. A day with no plates gets no day wrap-up, and an empty week or month is skipped the same way.
 
@@ -260,19 +260,18 @@ Performance: during focus only the new stroke and the timer digits change, so re
 - **Sound.** Four synthesised clips (press, new-species chime, bell, page) in `herb_sounds.h`. Test the volume inside the closed case.
 - **Lid sensing.** See "Closing the book" above.
 
-## Open questions for Ali
+## Defaults in use
 
-These have proposed defaults, so building can start without them.
+These were proposed, Ali hasn't objected, and the firmware on `main` uses them.
 
-1. **Daily goal.** Proposed 8 plates. The day herbarium has 8 slots.
-2. **When does a day end?** Proposed 4 AM, so late-night sessions count for the evening before.
-3. **Streak rule.** Proposed: a day counts if at least one plate was finished (gentler than meeting the full goal).
-4. **Chime default.** Proposed soft.
-5. **Breaks start on their own?** Proposed yes, as drawn: a break starts by itself right after the plate is pressed, and the next focus always waits for a tap on Ready.
-6. **A personal touch.** The year page could carry a short dedication line from you, set once in settings. Optional.
+1. **Daily goal:** 8 plates. The day herbarium has 8 slots.
+2. **Day end:** 4 AM, so late-night sessions count for the evening before.
+3. **Streak rule:** a day counts if at least one plate was finished (gentler than meeting the full goal).
+4. **Chime:** soft.
+5. **Breaks:** start by themselves right after the plate is pressed; the next focus always waits for a tap on Ready.
+6. **Finishing a plate early:** skip only shows in the last 5 minutes, asks "Press it early?", and the plate still counts.
+7. **First day of the week:** Sunday. It decides when the week wrap-up shows.
+8. **Clock format:** 12-hour, switchable in settings.
+9. **Timer digits:** ink digits with an orange off-register copy behind (option B, chosen by Ali on 2026-12-08).
 
-Added in review:
-
-- **Finishing a plate early.** Proposed: skip only works in the last 5 minutes and still counts. The stricter choice is that an early finish never counts.
-- **First day of the week.** Proposed Sunday, and now drawn that way. It decides when the week wrap-up shows.
-- **Clock format.** Proposed 12-hour, switchable in settings.
+Still open: a short dedication line from Ali on the year page, set once in settings (optional, not built).

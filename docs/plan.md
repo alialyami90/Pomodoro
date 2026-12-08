@@ -1,19 +1,19 @@
 # Pomodoro device plan
 
-> Mirrored from the [Pomodoro device plan](https://claude.ai/artifact/FgFSzRVbxHU3GHs8tQMfyu) doc on 2026-12-07. Diagrams live in the original doc. If the two disagree, update both.
+> First written as the [Pomodoro device plan](https://claude.ai/artifact/FgFSzRVbxHU3GHs8tQMfyu) doc on 2026-12-07 (diagrams live there). This file is kept up to date with what has been built and decided, and wins where the two disagree. Last updated 2026-12-08.
 
 ## Summary
 
 We build a pocket-sized touchscreen Pomodoro timer on the Waveshare ESP32-S3-Touch-LCD-2.8, a single board with screen, touch, battery charging, clock chip, motion sensor and speaker. It boots in about a second, runs on a small battery, and keeps your history in its own flash.
 
-All five decisions are made, and Ali approved building on 2026-12-07. The repo is github.com/alialyami90/Pomodoro; this plan is mirrored there in docs/plan.md.
+All five decisions are made, and Ali approved building on 2026-12-07. The repo is github.com/alialyami90/Pomodoro. As of 2026-12-08, the firmware for milestones 2, 3 and 5 is on `main` (tested in a PC simulator), the enclosure CAD is at revision 5, and the board (V2) has not arrived yet. A [clickable prototype](https://claude.ai/artifact/FicAh4p8SZPzV8A3tE3rWR) of every screen runs in the browser.
 
 | # | Decision | Recommendation | Status |
 | --- | --- | --- | --- |
-| 1 | Board | Waveshare ESP32-S3-Touch-LCD-2.8 | Decided |
+| 1 | Board | Waveshare ESP32-S3-Touch-LCD-2.8, V2 (CST3530 touch) | Decided |
 | 2 | UI and UX direction | Risograph herbarium, 320x240 landscape (see UI section) | Decided |
 | 3 | How you control it | Touch only | Decided |
-| 4 | Enclosure | "Flora of Focus" book: opens like a laptop, sleeps when closed | Decided |
+| 4 | Enclosure | "Flora of Focus" book with the Library label cover: opens like a laptop, sleeps when closed | Decided |
 | 5 | Software and v1 scope | PlatformIO + Arduino + LVGL; v1 as in Features | Decided |
 
 ## Board and parts
@@ -25,14 +25,14 @@ What the board gives us: a 2.8" 240x320 color screen with capacitive touch, ESP3
 | Part | Why | Approx. price (USD) |
 | --- | --- | --- |
 | [Waveshare ESP32-S3-Touch-LCD-2.8](https://www.waveshare.com/esp32-s3-touch-lcd-2.8.htm) | The whole device | 25 |
-| 3.7 V LiPo, MX1.25 2-pin plug, at most 6.5 mm thick (size to the enclosure spec) | Runs it unplugged, likely a few days of use | 8 |
+| LiPo LP604050, 3.7 V ≈ 1500 mAh, 6 × 40 × 50 mm, MX1.25 2-pin plug | Runs it unplugged, likely a few days of use | 8 |
 | CR1220 coin cell (if the board has a holder) | Keeps the clock running when the battery is flat | 2 |
 | USB-C data cable | Flashing and charging | 5 |
-| 3D-printed case (later) | Desk stand; files can come in a later milestone | 0-10 |
+| 3D-printed Flora of Focus book | The case; CAD in `enclosure/` | 0-10 |
 
-The enclosure adds three small parts: a hall-effect switch with a small magnet for sleep-on-close, a steel ballast plate of about 125 g, and the printed book case itself. Exact part numbers come from the [enclosure spec](https://claude.ai/artifact/UZZbNnzvWpuXnb7RTkLsLB).
+The enclosure adds a hall-effect switch on GPIO18 with small magnets for sleep-on-close, about 170 g of steel ballast (two bars and an under-plate), a USB-C FPC extension, and the printed book itself. The full hardware list is in [enclosure/README.md](../enclosure/README.md#hardware).
 
-Prices are approximate from memory; the Waveshare page did not list one when checked. Two versions of the board exist with different touch chips (CST328 on V1, CST3530 on V2, printed on the back). The firmware will support both, so either is fine to buy.
+Prices are approximate from memory; the Waveshare page did not list one when checked. Two versions of the board exist with different touch chips (CST328 on V1, CST3530 on V2, printed on the back). The firmware supports both. Ali's board is V2 (CST3530), supported since PR 4.
 
 Board-specific pins and drivers live in one file, so moving to another ESP32-S3 touch board later means editing one file.
 
@@ -59,16 +59,16 @@ v1 is a complete, fun timer that works with no Wi-Fi at all. Everything in "Late
 | Chime from the speaker at the end of each session | Yes | Custom sounds |
 | Count of completed pomodoros today | Yes | |
 | Streak (days in a row reaching at least 1, or the goal) | Yes | |
-| Last 7 days bar chart | Yes | 30-day and per-month views |
-| Settings: durations, daily goal, volume, brightness | Yes | |
-| Clock from the onboard RTC, set by Wi-Fi time once | Yes | |
+| Day, week, month and year wrap-ups, species collection | Yes | |
+| Settings: durations, long-break interval, daily goal, chime (soft, full, off), brightness, time zone, clock format | Yes | |
+| Clock from the onboard RTC, set by Wi-Fi time (NTP) or by hand | Yes | |
 | Screen dims while a session runs; tap to wake | Yes | |
-| Flip to start (optional; v1 is touch only) | | Yes (motion sensor) |
+| Flip to start (v1 is touch only) | | Maybe (motion sensor) |
 | Battery level icon | | Yes |
-| Wi-Fi setup from the screen instead of in code | | Yes |
+| Wi-Fi setup from a phone (the device hosts a setup page) | Yes | |
 | Task labels ("Writing", "Study") per pomodoro | | Yes |
 | Export history to phone or microSD | | Yes |
-| 3D-printed case | | Yes |
+| 3D-printed case | Yes (CAD done, not yet printed) | |
 
 ## UI and UX direction
 
@@ -83,9 +83,10 @@ The look is decided: **Risograph herbarium**. Each pomodoro draws one botanical 
 | Session end | Plate gets an off-register orange fill and a "Pressed" stamp |
 | Short break | Blue screen |
 | Long break | Orange folio showing the last 4 plates |
+| Timer digits | Ink digits with an orange off-register copy behind (option B, chosen by Ali 2026-12-08) |
 | Wrap-ups | Day (8 slots), week folio, month flora calendar, year index |
 | Collecting | 9 species to unlock |
-| Settings | Focus, short break, long break, long-break interval, daily goal, chime |
+| Settings | Focus, short break, long break, long-break interval, daily goal, chime; a Device page for Wi-Fi, time zone, clock format, brightness and reset |
 
 ### How you control it
 
@@ -104,11 +105,12 @@ Screens and flow follow the [UI spec](ui-spec.md): focus plate, short and long b
 History is stored in the ESP32's built-in flash (NVS), so it survives power loss and needs no SD card.
 
 - **Per day:** date and completed pomodoros. We keep a tiny record per plate plus 366 daily summaries, which cover the day, week, month and year wrap-ups and the streak.
-- **Settings:** durations, daily goal, volume, brightness, Wi-Fi name and password.
-- **Live session:** mode and time left are saved each minute, so a reboot mid-session can offer to resume.
+- **Settings:** durations, daily goal, chime, brightness, time zone, clock format. Wi-Fi credentials are kept by the ESP32's Wi-Fi stack.
+- **Live session:** not saved. A reboot mid-session returns to Ready (resume after reboot is a later idea).
+- **Format:** sectioned NVS blobs in a 128 KB NVS partition (`firmware/partitions.csv`). A blob that can't be read is backed up, never overwritten. Plates aren't recorded while the clock is unset.
 - **Writes:** only at session end, day change and settings change, which keeps flash wear negligible.
 
-"Today" comes from the onboard PCF85063 clock chip. On first boot (and once a day if Wi-Fi is set) the device syncs the time over Wi-Fi (NTP) and writes it to the clock chip. After that it keeps time with Wi-Fi off. The day boundary and time zone are settings (the UI spec proposes a 4 AM day end).
+"Today" comes from the onboard PCF85063 clock chip, which holds UTC; local time comes from a POSIX time-zone rule saved in settings. On first boot a welcome screen offers Wi-Fi setup: the device opens a "herbarium-setup" access point, the phone's browser sends the Wi-Fi details and its time zone, and NTP sets the clock (then once a day, radio off otherwise). Without Wi-Fi, "set time by hand" opens a Set the time page. Until the clock is set, Ready shows CLOCK NOT SET. The day ends at 4 AM local.
 
 ## Software stack
 
@@ -127,7 +129,9 @@ Code layout keeps the timer logic separate from the hardware, so it can be unit-
 | `firmware/src/board/` | The one file with pins and drivers for this board |
 | `firmware/src/core/` | Timer state machine and history, plain C++, no hardware |
 | `firmware/src/ui/` | LVGL screens |
-| `firmware/src/services/` | Storage, clock, Wi-Fi, sound, lid sensor |
+| `firmware/src/services/` | Storage, clock, Wi-Fi setup, sound, lid sensor |
+| `firmware/src/app/` | Glue: routes timer events to screens, sound and storage |
+| `firmware/sim/` | PC simulator: runs the real app and screens and writes screenshots |
 | `firmware/test/` | Unit tests for timer and history, run on the PC |
 
 ### How hardware and software work together
@@ -139,7 +143,7 @@ The firmware has three layers. The app knows only about pomodoros; services turn
 | Screens | LVGL (draws screens) | ST7789 LCD | SPI |
 | Screens | Touch (taps, swipes) | CST328 / CST3530 | I2C |
 | History | Clock (Wi-Fi time sync) | PCF85063 RTC | I2C |
-| Timer core | Lid sensor (closed = sleep) | Hall-effect switch + lid magnet | spare GPIO |
+| Timer core | Lid sensor (closed = sleep) | Hall-effect switch + lid magnet | GPIO18, active low |
 | Timer core | Chimes (I2S tones) | PCM5101 + amp + speaker | I2S |
 | History | Storage (NVS) | 16 MB flash | in the module |
 
@@ -151,7 +155,9 @@ A typical moment: you tap Start, the touch chip reports it, the Touch service se
 
 The enclosure is decided: the **"Flora of Focus" book** ([spec](enclosure-spec.md), [mockup](https://claude.ai/artifact/LSFN2wNZi9xUwXH8qeS9bi)). Closed, it looks like a cloth-bound album with riso cover art. It opens like a laptop, with a hinge stop at about 105 degrees, and the landscape screen sits inside the cover. The speaker is behind a contents page.
 
-Closing the book puts the device to sleep: a small magnetic (hall) sensor on a spare GPIO sees a magnet in the lid. The motion sensor can't tell closed from standing upright on a shelf, so it isn't used for this. A steel ballast plate of about 125 g in the base keeps the open book from tipping. Full details are in the [enclosure spec](enclosure-spec.md).
+Closed, it measures 84 × 117 × 31.4 mm and weighs about 350 g. The cover is the "Library label" design Ali chose on 2026-12-08: blue cloth with a cream label, a small orange ginkgo and *Flora of Focus, Vol. I*. The lid hugs the board, with the magnets and lid sensor in a strip above the screen and the bezel held by front hooks and two screws.
+
+Closing the book puts the device to sleep: a hall sensor on GPIO18 in the lid sees a magnet in the base. The motion sensor can't tell closed from standing upright on a shelf, so it isn't used for this. Two steel bars and a steel under-plate in the base (about 170 g) and a long flat rear foot keep the open book from tipping. All board dimensions in the CAD are estimates until the real board arrives. Full details are in the [enclosure spec](enclosure-spec.md).
 
 ### CAD deliverables
 
@@ -164,22 +170,27 @@ A first test print of the hinge section is worth doing to check fit before the f
 
 ## Milestones
 
-Each milestone ends with something you can flash and try. Milestones 1 to 3 can be built and compiled before the board arrives; 4 onward need it in hand.
+Each milestone ends with something you can flash and try. Milestones 1 to 3 and 5 were built before the board arrived, using a PC simulator; 4 needs the board in hand.
 
-1. **Skeleton:** repo, PlatformIO project, board file, README with parts and flashing steps. Compiles in CI.
-2. **Timer core:** focus/break state machine and day history, with PC unit tests.
-3. **Main screen:** herbarium focus plate drawn stroke by stroke, countdown, controls, day slots, chime.
-4. **Bring-up on hardware:** confirm screen, touch (V1 or V2), clock chip and speaker on your board; fix pins if needed.
-5. **History and settings:** wrap-ups, streak, settings screen, NVS storage, Wi-Fi time sync. This is v1.
-6. **Later features:** Flora of Focus book case with hall-sensor sleep, battery icon, wrap-ups and species unlocks, on-screen Wi-Fi setup, then whatever you want most after a week of use.
+1. **Skeleton:** repo, PlatformIO project, board file, README with parts and flashing steps, CI. **Done.**
+2. **Timer core:** focus/break state machine, plates, day summaries, streak, species, 4 AM boundary, with PC unit tests. **Done** (PR 1).
+3. **Herbarium screens:** Ready, Focus, Paused, Pressed and breaks, chime. **Done** (PR 1, assets in PR 2).
+4. **Bring-up on hardware:** screen rotation and colours, touch (V2 read path in PR 4), clock chip, speaker volume, lid sensor polarity. **Waiting for the board.**
+5. **History and settings:** wrap-ups, species collection, settings, NVS storage, Wi-Fi setup and time sync, set time by hand. This is v1. **Done** (PR 1), apart from checks on hardware.
+6. **Enclosure:** CadQuery source, STEP, STL per part (revisions 1 to 5, PRs 3, 5, 6, 7). **CAD done on estimated board values**; measure the board, re-run, print the hinge test, then the final print.
 
-## Open questions
+## How the work is run
 
-Proposed defaults, awaiting your OK:
+Work happens in role threads: **UI - Designer**, **UI - Reviewer**, **Firmware - Coder**, **Firmware - Reviewer**, **Enclosure - CAD Designer**, **Enclosure - Reviewer**, plus a docs keeper. Builders open pull requests; **only the reviewer thread of each area merges** (firmware, UI, enclosure), once every review point in its area is cleared and CI passes. Builders never merge their own PRs. Drafts are marked ready first, and dependency order is respected (UI assets before the firmware that uses them). Docs-only changes can go straight to `main`; CI skips them.
 
-- [ ] Daily goal: 8 plates
-- [ ] Day ends at 4 AM, so late sessions count for the evening before
-- [ ] Streak: at least 1 plate a day
-- [ ] Soft chime at session end
-- [ ] Breaks start on their own; the next focus always waits for a tap (as in the UI spec)
-- [ ] Your time zone (needed for the 4 AM day boundary)
+## Defaults in use
+
+These were proposed and Ali hasn't objected, so the firmware uses them. Timings, goal, chime, clock format and time zone can be changed in Settings; the day end, week start and streak rule are fixed in firmware.
+
+- Daily goal: 8 plates
+- Day ends at 4 AM, so late sessions count for the evening before
+- Streak: at least 1 finished plate a day
+- Soft chime at session end
+- Breaks start on their own; the next focus always waits for a tap on Ready
+- Week starts on Sunday; 12-hour clock
+- Time zone: set from the phone during Wi-Fi setup, or chosen in Settings

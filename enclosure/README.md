@@ -1,6 +1,6 @@
 # Enclosure: Flora of Focus book
 
-Design spec: [docs/enclosure-spec.md](../docs/enclosure-spec.md). This folder is the parametric CAD for it, revision 3: complete and printable, built on estimated board values until the hardware arrives (not yet test-printed).
+Design spec: [docs/enclosure-spec.md](../docs/enclosure-spec.md). This folder is the parametric CAD for it, revision 5 (library label cover, 84 mm wide, merged 2026-12-08): complete and printable, built on estimated board values until the hardware arrives (not yet test-printed).
 
 ![Closed](renders/closed.png)
 ![Open at the stop](renders/open.png)
@@ -66,9 +66,9 @@ Print settings: PLA (matte for blue parts), 0.4 mm nozzle, 0.2 mm layers, 4 wall
 | Silicone or felt strip, 0.5 mm, self-adhesive | ~10 × 120 mm | Under P5's flat foot, so the back doesn't scratch or skate. |
 | Printed paper caption label, 50 × 6 mm | 1 | "Drawn from life, one quiet hour at a time", risograph or laser print, glued into P6's recess. |
 | Neodymium discs 4 × 2 mm | 5 | Two pairs in the strip above the screen, plus one in the base under the lid sensor. |
-| Hall-effect switch, 3.3 V (or reed switch) | 1 | In its blind pocket in P3's strip above the screen, over the fifth magnet. To a spare GPIO. |
+| Hall-effect switch, 3.3 V (or reed switch) | 1 | In its blind pocket in P3's strip above the screen, over the fifth magnet. Wired to GPIO18 on the board's 12-pin header (active low). |
 | M2 heat-set inserts + M2 screws | 12 | 4 in P1 (for P2), 2 in P3 (bezel), 2 in P5, 2 in P8; screws 5–6 mm, 8 mm for P8. |
-| LiPo LP604050 (3.7 V, ≈ 1500 mAh, 6 × 40 × 50 mm) with an MX1.25 plug | 1 | Sits on the steel plate behind the ballast. Check the plug polarity against the board before connecting. |
+| LiPo LP604050 (3.7 V, ≈ 1500 mAh, 6 × 40 × 50 mm, ≈ 30 g) with an MX1.25 plug | 1 | Sits on the steel plate behind the ballast. Check the plug polarity against the board before connecting. |
 | Speaker 2030 (comes with the board) | 1 | Under the grille dots, held by corner ribs. |
 | Foam tape, 1 mm | — | Between the board's back and P4. |
 | Silicone wire 26–28 AWG, grosgrain ribbon 6 mm | — | Ribbon is glued into the slot at the spine's inner edge. |
@@ -86,7 +86,7 @@ Print settings: PLA (matte for blue parts), 0.4 mm nozzle, 0.2 mm layers, 4 wall
 
 ## Estimated values to refine when the board arrives
 
-Waveshare publishes only the 73.06 × 50.54 mm outline for the ESP32-S3-Touch-LCD-2.8 (v2, CST3530 touch). Everything below is an estimate, and each is a single named value. When the board arrives, measure it, change the values, run `python build.py`, and check the report. The top line of `renders/report.txt` lists the estimates in use.
+Waveshare publishes only the 73.06 × 50.54 mm outline for the ESP32-S3-Touch-LCD-2.8 (V2, CST3530 touch, the version Ali has ordered; not yet delivered). Everything below is an estimate, and each is a single named value. When the board arrives, measure it, change the values, run `python build.py`, and check the report. The top line of `renders/report.txt` lists the estimates in use.
 
 | Param (file) | Estimate | Why | What to measure |
 | --- | --- | --- | --- |
@@ -106,4 +106,4 @@ Surface finish: the cloth look comes from print settings rather than modelled te
 - **Estimated board values** (table above). The checks pass with them; re-run when the board is measured.
 - **Wires show at the hinge.** When open, the 7 mm wire passage is visible as a short gap in the gutter between the halves.
 - **Bezel screw bosses** in P3 start over the bezel pocket, a 4.5 mm overhang when printing seam-face down. Most printers manage it; add a small support if yours sags.
-- **Ballast is heavier than the spec's 125 g** (105 g bars + 66 g under-plate, total ≈ 350 g), because the lid's centre of mass sits behind the hinge at the stop. The tip margin at the lid's top edge is 2.11 N against a 2 N target: weigh the board and battery and re-run. If it comes out short, raise `spine_foot_back` (28 mm now) or the under-plate thickness.
+- **Ballast is heavier than the original concept's 125 g** (105 g bars + 66 g under-plate, total ≈ 350 g), because the lid's centre of mass sits behind the hinge at the stop. The tip margin at the lid's top edge is 2.11 N against a 2 N target: weigh the board and battery and re-run. If it comes out short, raise `spine_foot_back` (28 mm now) or the under-plate thickness.
