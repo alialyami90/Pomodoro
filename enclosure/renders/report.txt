@@ -16,8 +16,8 @@ PASS hard stop: at 108 deg the upper spine would push 598.3 mm^3 into the stop f
   P5_lower_spine         22.2 g   CoG y= 100.5 z=   5.0
   P7_contents_inlay       4.9 g   CoG y=  45.9 z=  14.3
   P3_lid_frame           24.7 g   CoG y= 120.9 z=  69.6
-  P4_front_cover         32.3 g   CoG y= 125.6 z=  60.1
-  P6_plate_bezel          7.1 g   CoG y= 115.3 z=  65.9
+  P4_front_cover         32.3 g   CoG y= 125.7 z=  60.2
+  P6_plate_bezel          7.0 g   CoG y= 115.3 z=  65.8
   P8_upper_spine         17.8 g   CoG y= 105.6 z=  11.8
   caps                    0.2 g   CoG y= 100.0 z=  14.0
   board                  38.0 g   CoG y= 119.8 z=  63.6
@@ -39,7 +39,7 @@ PASS   P2_back_cover        prints z-up: footprint  130.0 x   88.0, height    2.
 PASS   P3_lid_frame         prints z-up: footprint  126.0 x   86.0, height   11.4, ~ 24.7 g
 PASS   P4_front_cover       prints z-up: footprint  130.0 x   96.0, height    3.8, ~ 32.3 g
 PASS   P5_lower_spine       prints x-up: footprint   30.0 x   20.7, height  130.0, ~ 22.2 g
-PASS   P6_plate_bezel       prints z-up: footprint   99.6 x   73.6, height    7.2, ~  7.1 g
+PASS   P6_plate_bezel       prints z-up: footprint   99.6 x   73.6, height    7.2, ~  7.0 g
 PASS   P7_contents_inlay    prints z-up: footprint   98.4 x   67.6, height    0.6, ~  4.9 g
 PASS   P8_upper_spine       prints x-up: footprint   26.0 x   19.0, height  130.0, ~ 17.8 g
 PASS   P9_pin_cap           prints x-up: footprint    5.9 x    5.9, height    3.6, ~  0.1 g

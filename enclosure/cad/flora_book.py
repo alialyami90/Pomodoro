@@ -106,7 +106,7 @@ class Params:
     bezel_rule_w: float = 0.9          # >= 0.8 so it survives slicing
     engrave: float = 0.4
     bezel_title: str = "FLORA OF FOCUS"
-    bezel_title_size: float = 5.0
+    bezel_title_size: float = 7.0       # Plex Mono Bold strokes >= 0.8 mm need >= 6.5 mm
     bezel_caption: str = "Drawn from life, one quiet hour at a time"  # printed label, not modelled
     snap_w: float = 8.0
     snap_h: float = 6.0           # arm length; strain ~1.5*t*bump/h^2 = 1 %
@@ -669,10 +669,10 @@ def p4_cover_layers(p: Params, art: bool = True) -> dict:
     W = p.width
     # cream plate panel and band text (reading up = +Y, toward the spine)
     panel = box(12, W - 12, 32, p.cover_end_y - 8, zt, zt + r)
-    title = (cq.Workplane("XY", origin=(0, 0, zt)).center(W / 2, 17.5)
-             .text(p.title, 8.0, r, font=p.font, fontPath=p.font_path, kind="italic", halign="center", valign="center", combine=False))
+    title = (cq.Workplane("XY", origin=(0, 0, zt)).center(W / 2, 18.0)
+             .text(p.title, 10.0, r, font=p.font, fontPath=p.font_path, kind="italic", halign="center", valign="center", combine=False))
     vol = (cq.Workplane("XY", origin=(0, 0, zt)).center(W / 2, 8.5)
-           .text(p.volume, 5.0, r, font=p.mono_font, fontPath=p.mono_font_path, halign="center", valign="center", combine=False))
+           .text(p.volume, 7.0, r, font=p.mono_font, fontPath=p.mono_font_path, halign="center", valign="center", combine=False))
     frame = box(10, W - 10, 3.5, 26, zt, zt + r).cut(box(10.9, W - 10.9, 4.4, 25.1, zt - 1, zt + 2))
     cream = panel.union(title).union(vol).union(frame)
     # orange flower heads + fern leaflets (inside the panel)
