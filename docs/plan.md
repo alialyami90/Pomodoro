@@ -56,11 +56,11 @@ v1 is a complete, fun timer that works with no Wi-Fi at all. Everything in "Late
 | Start, pause, skip, reset by touch | Yes | |
 | Botanical plate drawing stroke by stroke, big countdown | Yes | |
 | Pressed plates filling the day's 8 slots toward the goal | Yes | |
-| Chime from the speaker at the end of each session | Yes | Custom sounds |
+| Bell from the speaker at the end of each session (soft / loud / off) | Yes | Custom sounds |
 | Count of completed pomodoros today | Yes | |
 | Streak (days in a row reaching at least 1, or the goal) | Yes | |
-| Day, week, month and year wrap-ups, species collection | Yes | |
-| Settings: durations, long-break interval, daily goal, chime (soft, full, off), brightness, time zone, clock format | Yes | |
+| History (Today, Week, Month, Year) and a 32-plant collection | Yes | |
+| Settings: durations, long-break interval, daily goal, sound (soft, loud, off), brightness, time zone, clock format | Yes | |
 | Clock from the onboard RTC, set by Wi-Fi time (NTP) or by hand | Yes | |
 | Screen dims while a session runs; tap to wake | Yes | |
 | Flip to start (v1 is touch only) | | Maybe (motion sensor) |
@@ -85,9 +85,12 @@ The look is decided: **Risograph herbarium**. Each pomodoro draws one botanical 
 | Short break | Blue screen |
 | Long break | Orange folio showing the last 4 plates |
 | Timer digits | Ink digits with an orange off-register copy behind (option B, chosen by Ali 2026-12-08) |
-| Wrap-ups | Day (8 slots), week folio, month flora calendar, year index |
-| Collecting | 9 species to unlock |
-| Settings | Focus, short break, long break, long-break interval, daily goal, chime; a Device page for Wi-Fi, time zone, clock format, brightness and reset |
+| Words | Plain timer words on buttons and headers ("Start timer", pause, stop, finish, history, plants, settings); the plant voice stays in titles. Two nouns: session and plant (UI critique, PR 14) |
+| Ready | An empty sheet with a seed; the plant is a surprise, named only on the break screen (no dotted preview) |
+| Navigation | Ready has a history / plants / settings button row; other screens have a "< timer" button and < > page buttons; header text is never a link |
+| History | Today, Week, Month, Year pages |
+| Collecting | 32 plants in five tiers (common 6, hours and days 6, seasons 8, milestones 6, feats 6), plus rare misprints (1 in 25) and paw prints (1 in 40); Plants section and Plant card |
+| Settings | Focus, short break, long break, long-break interval, daily goal, sound; a Device page for Wi-Fi, time zone, clock format, brightness and reset |
 
 ### How you control it
 
@@ -99,7 +102,7 @@ The look is decided: **Risograph herbarium**. Each pomodoro draws one botanical 
 
 ## Screens and UI flow
 
-Screens and flow follow the [UI spec](ui-spec.md): focus plate, short and long break screens, the day, week, month and year wrap-ups, the species collection and settings. The session cycle stays focus, short break, and a long break after every 4th focus (the interval is a setting).
+Screens and flow follow the [UI spec](ui-spec.md): focus plate, short and long break screens, History (Today, Week, Month, Year), the Plants collection and settings. The session cycle stays focus, short break, and a long break after every 4th focus (the interval is a setting).
 
 ## Data storage and time
 
@@ -108,7 +111,7 @@ History is stored in the ESP32's built-in flash (NVS), so it survives power loss
 - **Per day:** date and completed pomodoros. We keep a tiny record per plate plus 366 daily summaries, which cover the day, week, month and year wrap-ups and the streak.
 - **Settings:** durations, daily goal, chime, brightness, time zone, clock format. Wi-Fi credentials are kept by the ESP32's Wi-Fi stack.
 - **Live session:** not saved. A reboot mid-session returns to Ready (resume after reboot is a later idea).
-- **Format:** sectioned NVS blobs in a 128 KB NVS partition (`firmware/partitions.csv`), format version 2 with room for 32 species (version 1 migrates on load). Plates are kept for the two newest months that hold plates; a clock change never prunes them. A blob that can't be read is backed up, never overwritten. Plates aren't recorded while the clock is unset.
+- **Format:** sectioned NVS blobs in a 128 KB NVS partition (`firmware/partitions.csv`), format version 2 with room for 32 species (version 1 migrates on load). Plates are kept for the two newest months that hold plates; a clock change never prunes them. A blob that can't be read is backed up, never overwritten. Today's firmware doesn't record plates while the clock is unset; the UI critique changes this to save them and re-date them once the clock is set.
 - **Writes:** only at session end, day change and settings change, which keeps flash wear negligible.
 
 "Today" comes from the onboard PCF85063 clock chip, which holds UTC; local time comes from a POSIX time-zone rule saved in settings. On first boot a welcome screen offers Wi-Fi setup: the device opens a "herbarium-setup" access point, the phone's browser sends the Wi-Fi details and its time zone, and NTP sets the clock (then once a day, radio off otherwise). Without Wi-Fi, "set time by hand" opens a Set the time page. Until the clock is set, Ready shows CLOCK NOT SET. The day ends at 4 AM local.
@@ -150,7 +153,7 @@ The firmware has three layers. The app knows only about pomodoros; services turn
 
 A LiPo battery and the onboard charger power everything; USB-C charges and flashes.
 
-A typical moment: you tap Start, the touch chip reports it, the Touch service sends "start", the timer core begins a 25-minute focus, and the screen layer starts drawing the plate. When it ends, the timer core tells History (+1 plate, saved to flash) and Chimes (sound), then the screen shows the pressed plate.
+A typical moment: you tap Start timer, the touch chip reports it, the Touch service sends "start", the timer core begins a 25-minute focus, and the screen layer starts drawing the plate. When it ends, the timer core tells History (+1 plate, saved to flash) and Chimes (sound), then the screen shows the pressed plate.
 
 ## Enclosure
 
@@ -179,6 +182,9 @@ Each milestone ends with something you can flash and try. Milestones 1 to 3 and 
 4. **Bring-up on hardware:** screen rotation and colours, touch (V2 read path in PR 4), clock chip, speaker volume, lid sensor polarity. **Waiting for the board.**
 5. **History and settings:** wrap-ups, species collection, settings, NVS storage, Wi-Fi setup and time sync, set time by hand. This is v1. **Done** (PR 1), apart from checks on hardware.
 6. **Enclosure:** CadQuery source, STEP, STL per part (revisions 1 to 6, PRs 3, 5, 6, 7, 11). **CAD done on estimated board values**; measure the board, re-run, print the hinge test, then the final print.
+7. **UI critique build:** the spec and mockups are merged (PR 14); the firmware, the 23 new plant drawings and the History and Plants sections follow in their own PRs. Ali chose the full critique as the scope. **In progress.**
+
+Also merged: power key and battery latch (PR 13), power saving while the screen is dark (PR 15: 80 MHz CPU, display sleep, I2S only around a sound, touch on interrupt, light sleep that wakes on the lid, PWR key, touch or the next timer event).
 
 ## How the work is run
 
@@ -186,12 +192,12 @@ Work happens in role threads: **UI - Designer**, **UI - Reviewer**, **Firmware -
 
 ## Defaults in use
 
-These were proposed and Ali hasn't objected, so the firmware uses them. Timings, goal, chime, clock format and time zone can be changed in Settings; the day end, week start and streak rule are fixed in firmware.
+These were proposed and Ali hasn't objected, so the firmware uses them. Timings, goal, sound, clock format and time zone can be changed in Settings; the day end, week start and streak rule are fixed in firmware.
 
 - Daily goal: 8 plates
 - Day ends at 4 AM, so late sessions count for the evening before
 - Streak: at least 1 finished plate a day
-- Soft chime at session end
+- Soft sound; a bell at the end of focus and of each break
 - Breaks start on their own; the next focus always waits for a tap on Ready
 - Week starts on Sunday; 12-hour clock
 - Time zone: set from the phone during Wi-Fi setup, or chosen in Settings
