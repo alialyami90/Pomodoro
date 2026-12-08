@@ -78,13 +78,16 @@ struct WrapupModel {
   uint8_t dayCount, goal, sketches;
   uint16_t dayMinutes, streak;
   uint8_t daySpecies;       // distinct species today
+  // Cells in page order (build-notes change 4, review F25): finished plates,
+  // then one empty box per plate still to go, then sketches.
   uint8_t cellCount;        // up to 8
   struct Cell {
     uint8_t species;
-    bool finished;
+    bool finished;          // pressed plate
+    bool toGo;              // empty dashed box: a plate still to go today
     char time[8];
   } cells[8];
-  uint8_t more;             // plates beyond the 8 cells
+  uint8_t more;             // plates and sketches beyond the 8 cells
   // Week
   char weekTitle[40];       // "FOLIO · NOV 29 – DEC 5"
   uint8_t weekCounts[7];
@@ -189,7 +192,7 @@ class Screens {
   void buildYear(lv_obj_t* s, const WrapupModel& m);
   void buildSpecies(lv_obj_t* s, const WrapupModel& m);
   void buildFocusBody(lv_obj_t* scr, const FocusModel& m, bool paused, bool confirm, uint8_t minutesLeft);
-  void setTicks(uint8_t done);
+  void setTicks(uint8_t minutesDone);  // ticks done = minutesDone / minutesPerTick_
 
   Actions& actions_;
   Kind kind_ = Kind::None;
@@ -200,6 +203,7 @@ class Screens {
   Digits digits_{};
   lv_obj_t* ticks_[90] = {};
   uint8_t tickCount_ = 0;
+  uint8_t minutesPerTick_ = 1;
   uint8_t ticksDone_ = 0xFF;
   lv_obj_t* skip_ = nullptr;
   // Settings values, by SettingField (brightness uses the boxes).

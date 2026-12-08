@@ -86,19 +86,19 @@ void Screens::showWrapup(uint8_t page, const WrapupModel& m) {
 void Screens::buildDay(lv_obj_t* s, const WrapupModel& m) {
   const Fonts& F = fonts();
   backLink(s, actions_, "\xE2\x80\xB9 READY", blue(), m.dayTitle);
-  const int slots = m.goal > 8 ? 8 : (m.goal < m.cellCount ? m.cellCount : (m.goal < 8 ? 8 : m.goal));
-  for (int i = 0; i < slots && i < 8; ++i) {
+  // Finished plates, then empty boxes for the plates still to go, then sketches (F25).
+  for (int i = 0; i < m.cellCount && i < 8; ++i) {
     const int x = 12 + (i % 4) * 50, y = 36 + (i / 4) * 92;
-    if (i < m.cellCount) {
-      const WrapupModel::Cell& c = m.cells[i];
-      if (c.finished) frameBox(s, x, y, 46, 88, blue());
-      else dashedRect(s, x, y, 46, 88, blue());  // sketch: dotted frame
-      plateThumb(s, c.species, ThumbSize::Day, x + 3, y + 19, blue(), c.finished);
-      label(s, F.mono10b, blue(), x + 8, y + 71, c.time);
-    } else {
-      dashedRect(s, x, y, 46, 88, blue());  // goal not met yet
+    const WrapupModel::Cell& c = m.cells[i];
+    if (c.toGo) {
+      dashedRect(s, x, y, 46, 88, blue());
       label(s, F.mono10b, blue(), x + 20, y + 71, "\xE2\x80\x94");
+      continue;
     }
+    if (c.finished) frameBox(s, x, y, 46, 88, blue());
+    else dashedRect(s, x, y, 46, 88, blue());  // sketch: dotted frame
+    plateThumb(s, c.species, ThumbSize::Day, x + 3, y + 19, blue(), c.finished);
+    label(s, F.mono10b, blue(), x + 8, y + 71, c.time);
   }
   char n[8];
   snprintf(n, sizeof(n), "%u", m.dayCount);
@@ -112,19 +112,18 @@ void Screens::buildDay(lv_obj_t* s, const WrapupModel& m) {
   lv_obj_set_style_bg_color(rule, blue(), 0);
   lv_obj_set_style_bg_opa(rule, LV_OPA_COVER, 0);
   char stats[96];
-  if (m.dayCount == 0 && m.sketches > 0) {
+  if (m.sketches > 0) {  // reference "Unfinished sketch": the note replaces the stats (F25)
     snprintf(stats, sizeof(stats), "+%u SKETCH%s", m.sketches, m.sketches == 1 ? "" : "ES");
     label(s, F.mono10, blue(), 218, 109, stats);
     para(s, F.body13, blue(), 218, 129, 90, "Sketches stay in the book but never count.");
-    return;
+  } else {
+    const unsigned h = m.dayMinutes / 60, mi = m.dayMinutes % 60;
+    snprintf(stats, sizeof(stats), "%uH %uM FOCUSED\nSTREAK %u DAY%s\n%u SPECIES", h, mi, m.streak,
+             m.streak == 1 ? "" : "S", m.daySpecies);
+    lv_obj_t* st = label(s, F.mono10, blue(), 218, 109, stats);
+    lv_obj_set_style_text_line_space(st, 3, 0);
   }
-  const unsigned h = m.dayMinutes / 60, mi = m.dayMinutes % 60;
-  int k = snprintf(stats, sizeof(stats), "%uH %uM FOCUSED\nSTREAK %u DAY%s\n%u SPECIES", h, mi, m.streak,
-                   m.streak == 1 ? "" : "S", m.daySpecies);
-  if (m.sketches && k > 0) snprintf(stats + k, sizeof(stats) - k, "\n+%u SKETCH%s", m.sketches, m.sketches == 1 ? "" : "ES");
-  lv_obj_t* st = label(s, F.mono10, blue(), 218, 109, stats);
-  lv_obj_set_style_text_line_space(st, 3, 0);
-  if (m.more) {
+  if (m.more) {  // also on a day with sketches (F25)
     char more[16];
     snprintf(more, sizeof(more), "+%u MORE", m.more);
     label(s, F.mono10b, orange(), 218, 196, more);
@@ -168,7 +167,8 @@ void Screens::buildWeek(lv_obj_t* s, const WrapupModel& m) {
     label(s, F.mono10b, blue(), cx + 8, 190, letter);
   }
   char tot[40];
-  snprintf(tot, sizeof(tot), "%lu PLATES \xC2\xB7 %luH %luM", static_cast<unsigned long>(m.weekPlates),
+  snprintf(tot, sizeof(tot), "%lu %s \xC2\xB7 %luH %luM", static_cast<unsigned long>(m.weekPlates),
+           m.weekPlates == 1 ? "PLATE" : "PLATES",
            static_cast<unsigned long>(m.weekMinutes / 60), static_cast<unsigned long>(m.weekMinutes % 60));
   label(s, F.mono10b, blue(), 12, 211, tot);
   if (m.weekBest[0]) {
@@ -225,7 +225,8 @@ void Screens::buildMonth(lv_obj_t* s, const WrapupModel& m) {
   snprintf(n, sizeof(n), "%lu", static_cast<unsigned long>(m.monthPlates));
   label(s, &herb_font_fr_sb_36, orange(), 242, 44, n);
   char ph[40];
-  snprintf(ph, sizeof(ph), "PLATES\n%lu HOURS", static_cast<unsigned long>((m.monthMinutes + 30) / 60));
+  const unsigned long mh = (m.monthMinutes + 30) / 60;
+  snprintf(ph, sizeof(ph), "%s\n%lu %s", m.monthPlates == 1 ? "PLATE" : "PLATES", mh, mh == 1 ? "HOUR" : "HOURS");
   lv_obj_t* pl = label(s, F.mono10, blue(), 242, 81, ph);
   lv_obj_set_style_text_line_space(pl, 3, 0);
   lv_obj_t* rule = box(s, 242, 114, 66, 1);
@@ -256,7 +257,8 @@ void Screens::buildYear(lv_obj_t* s, const WrapupModel& m) {
   label(s, F.digits60, paper(), 15, 66, total, -2);
   label(s, F.digits60, overprint(), 12, 64, total, -2);
   char ph[48];
-  snprintf(ph, sizeof(ph), "PLATES PRESSED\n%lu HOURS", static_cast<unsigned long>((m.yearMinutes + 30) / 60));
+  const unsigned long yh = (m.yearMinutes + 30) / 60;
+  snprintf(ph, sizeof(ph), "%s PRESSED\n%lu %s", p == 1 ? "PLATE" : "PLATES", yh, yh == 1 ? "HOUR" : "HOURS");
   label(s, F.mono10b, overprint(), 12, 128, ph);
   lv_obj_t* rule = box(s, 12, 167, 150, 1);
   lv_obj_set_style_bg_color(rule, overprint(), 0);

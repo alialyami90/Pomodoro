@@ -74,6 +74,10 @@ typedef enum {
 #define HERB_PLATE_W10 1000
 #define HERB_PLATE_H10 1300
 
+/* The most sub-paths in any one plate drawing, all strokes together. The firmware draws one line per
+ * sub-path during focus, so it sizes its line table from this. */
+#define HERB_MAX_SUBPATHS 45
+
 typedef struct {
     const int16_t *pts;   /* x0, y0, x1, y1, ... in tenths of a plate unit */
     uint16_t n;           /* number of points */

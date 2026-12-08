@@ -190,6 +190,7 @@ void Storage::savePlate(const History& h, const core::Plate& p, int dayEndHour) 
 }
 
 void Storage::savePending(const core::PendingPlate& p) {
+  if (!buf_) return;  // begin() failed: there is nowhere to build the record
   const size_t n = core::savePending(p, buf_, bufCap_);
   if (n) put("pend", buf_, n);
 }
