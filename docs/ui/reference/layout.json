@@ -3789,11 +3789,11 @@
    },
    {
     "tag": "span",
-    "x": 148,
+    "x": 121,
     "y": 112,
-    "w": 24,
+    "w": 78,
     "h": 12,
-    "text": "FERN",
+    "text": "PATIENCE FERN",
     "font": "IBM Plex Mono 600 10px",
     "color": "#2F52A0"
    },
@@ -3859,11 +3859,11 @@
    },
    {
     "tag": "span",
-    "x": 45,
+    "x": 27,
     "y": 196,
-    "w": 30,
+    "w": 66,
     "h": 12,
-    "text": "DAISY",
+    "text": "BREAK DAISY",
     "font": "IBM Plex Mono 600 10px",
     "color": "#2F52A0"
    },
@@ -4116,11 +4116,11 @@
    },
    {
     "tag": "span",
-    "x": 142,
+    "x": 121,
     "y": 112,
-    "w": 36,
+    "w": 78,
     "h": 12,
-    "text": "GINKGO",
+    "text": "MEMORY GINKGO",
     "font": "IBM Plex Mono 600 10px",
     "color": "#2F52A0"
    },

@@ -76,6 +76,8 @@ Pressed state for every control: bg (or border and label) turns overprint for 12
 
 **Goal boxes on Ready.** Under the seed sheet: one per session of the daily goal, 14 tall, 3 px apart, in a 104 px row from x 12 at y 152; width = min(10, (104 − 3 × (goal − 1)) / goal), so 12 boxes still fit (about 6 px each). All boxes have a 1.5 → 2 px blue outline; finished sessions are filled orange inside it. "3 OF 8 TODAY" (`mono_sb_10`) sits under them. When the goal is met, the last box carries a tiny stamp ring.
 
+**Plant names.** Common names are at most 14 letters (the generator checks this): one line of `fr_sbi_22` in the 154 to 160 px title column on the break, New plant, Plant card and Session detail, and the Plants cell shows the same name in capitals (`mono_sb_10`, up to about 92 px). No wrapping rule is needed.
+
 **Near-milestone line.** "3 sessions to something new." in `fr_r_13` under Start timer, only when the next milestone plant is 5 or fewer sessions away.
 
 ## Plates
