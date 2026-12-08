@@ -37,7 +37,7 @@ inline constexpr int kTouchScl = 3;
 inline constexpr int kTouchInt = 4;
 inline constexpr int kTouchRst = 2;
 inline constexpr uint8_t kCst328Addr = 0x1A;   // from the CST328 datasheet; UNVERIFIED on this board
-inline constexpr uint8_t kCst3530Addr = 0x58;  // UNVERIFIED: probed at boot, see services/touch
+inline constexpr uint8_t kCst3530Addr = 0x58;  // Waveshare esp_lcd_touch_cst3530 (V2, the board in use)
 
 // ---- Shared I2C: RTC PCF85063 and IMU QMI8658 ----
 inline constexpr int kI2cSda = 11;
