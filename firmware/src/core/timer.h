@@ -30,7 +30,8 @@ enum class Event : uint8_t {
   FocusFinished,   // plate counts (time up or pressed early)
   FocusAbandoned,  // unfinished sketch (ended while paused, or paused too long)
   BreakStarted,
-  BreakEnded,      // time up or skipped; now Ready
+  BreakEnded,      // time up; now Ready (the bell rings)
+  BreakSkipped,    // skipped by the user, or the book was closed; now Ready, no bell (review F11)
 };
 
 class Timer {

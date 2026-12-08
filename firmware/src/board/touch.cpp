@@ -118,6 +118,10 @@ bool point3530(int16_t& px, int16_t& py) {
 // slow fallback poll in case INT is quiet on this chip setup (UNVERIFIED).
 volatile bool intSeen = false;
 bool wasDown = false;
+uint8_t misses = 0;
+int16_t lastX = 0, lastY = 0;
+constexpr uint8_t kReleaseAfterMisses = 2;
+bool gateOn = true;  // reads gated on INT; switched off if INT turns out not to signal
 uint32_t lastPollMs = 0;
 constexpr uint32_t kFallbackPollMs = 250;
 
@@ -179,13 +183,33 @@ bool touchRead(int16_t& x, int16_t& y) {
   int16_t px = 0, py = 0;
   bool ok = false;
   const uint32_t now = millis();
-  if (!wasDown && !intSeen && now - lastPollMs < kFallbackPollMs) return false;
+  if (gateOn && !wasDown && !intSeen && now - lastPollMs < kFallbackPollMs) return false;
+  const bool viaFallback = !wasDown && !intSeen;
   intSeen = false;
   lastPollMs = now;
   if (chip == TouchChip::Cst3530) ok = point3530(px, py);
   else if (chip == TouchChip::Cst328) ok = point328(px, py);
-  wasDown = ok;
-  if (!ok) return false;
+  if (!ok) {
+    // One empty or failed read is not a release (review F12): a missed frame
+    // would break long presses and turn one touch into two taps. Report the
+    // last point until two reads in a row come back empty (~66 ms).
+    if (wasDown && ++misses < kReleaseAfterMisses) {
+      x = lastX;
+      y = lastY;
+      return true;
+    }
+    wasDown = false;
+    misses = 0;
+    return false;
+  }
+  if (gateOn && viaFallback) {
+    // A finger was found with no INT edge: INT does not signal on this chip
+    // setup, so stop gating and poll every read from now on.
+    gateOn = false;
+    Serial.println("touch: no INT edge seen for a touch; polling instead");
+  }
+  wasDown = true;
+  misses = 0;
   // Panel space: portrait 240x320.
   // Landscape (rotation 1): screen x = panel y, screen y = 239 - panel x.
   // UNVERIFIED direction; flip here if taps land mirrored at bring-up.
@@ -195,6 +219,8 @@ bool touchRead(int16_t& x, int16_t& y) {
   if (x >= kScreenWidth) x = kScreenWidth - 1;
   if (y < 0) y = 0;
   if (y >= kScreenHeight) y = kScreenHeight - 1;
+  lastX = x;
+  lastY = y;
   return true;
 }
 

@@ -21,5 +21,9 @@ void wifiPoll();
 const char* wifiName();
 // True once after each successful clock sync (the app redraws, leaves Welcome).
 bool wifiTakeClockSynced();
+// True once after a join or sync failed.
+bool wifiTakeSyncFailed();
+// True once after the setup portal closed (timeout, or a successful join).
+bool wifiTakeSetupClosed();
 
 }  // namespace services

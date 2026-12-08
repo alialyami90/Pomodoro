@@ -50,15 +50,25 @@ int popcount32(uint32_t v) {
 // ------------------------------------------------------------------ wrap-ups
 
 void App::onOpenWrapups() {
-  // From the date on Ready: the current day, week, month and year.
+  // From the date on Ready. With a wrap-up waiting (the orange dot), open the
+  // periods that are due, biggest due page first, so a tapped-away wrap-up can
+  // still be seen (review F4). Otherwise the current day, week, month and year.
   const core::LocalTime now = p_.localNow();
+  const uint8_t due = core::dueWrapups(now, settings_, history_, marks_);
+  if (due) {
+    const core::WrapupTargets t = core::wrapupTargets(now, settings_, history_);
+    for (int w = static_cast<int>(core::Wrapup::Year); w >= 0; --w)
+      if (due & (1u << w)) {
+        openWrapups(t, static_cast<uint8_t>(w));  // Wrapup order matches the first four pages
+        return;
+      }
+  }
   const core::DayNum d = today();
   core::WrapupTargets t;
   t.day = d;
   t.week = core::weekStartOf(d, settings_.weekStart);
   t.month = core::monthKey(d);
   t.year = core::civilFromDays(d).year;
-  (void)now;
   openWrapups(t, ui::kPageDay);
 }
 
@@ -81,23 +91,19 @@ void App::markPageSeen(uint8_t page) {
   // A page counts as seen when it is on screen for the period it shows.
   const core::LocalTime now = p_.localNow();
   const core::WrapupTargets cur = core::wrapupTargets(now, settings_, history_);
+  // Only the period that is due right now counts (==, review F4): seeing
+  // today's page in the morning must not mark yesterday's wrap-up as seen.
   core::WrapupMarks before = marks_;
+  bool shown = false;
+  core::Wrapup w = core::Wrapup::Day;
   switch (page) {
-    case ui::kPageDay:
-      if (wrapTargets_.day >= cur.day && wrapTargets_.day > marks_.day) marks_.day = cur.day;
-      break;
-    case ui::kPageWeek:
-      if (wrapTargets_.week >= cur.week && wrapTargets_.week > marks_.week) marks_.week = cur.week;
-      break;
-    case ui::kPageMonth:
-      if (wrapTargets_.month >= cur.month && wrapTargets_.month > marks_.month) marks_.month = cur.month;
-      break;
-    case ui::kPageYear:
-      if (wrapTargets_.year >= cur.year && wrapTargets_.year > marks_.year) marks_.year = cur.year;
-      break;
-    default:
-      break;
+    case ui::kPageDay: shown = wrapTargets_.day == cur.day; w = core::Wrapup::Day; break;
+    case ui::kPageWeek: shown = wrapTargets_.week == cur.week; w = core::Wrapup::Week; break;
+    case ui::kPageMonth: shown = wrapTargets_.month == cur.month; w = core::Wrapup::Month; break;
+    case ui::kPageYear: shown = wrapTargets_.year == cur.year; w = core::Wrapup::Year; break;
+    default: break;
   }
+  if (shown) core::markSeen(w, now, settings_, history_, marks_);
   if (memcmp(&before, &marks_, sizeof(marks_)) != 0) p_.saveMarks(marks_);
 }
 

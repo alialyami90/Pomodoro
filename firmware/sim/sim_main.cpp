@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include <string>
+#include <vector>
 
 #include "app/app.h"
 #include "lvgl.h"
@@ -38,14 +39,22 @@ void readTouch(lv_indev_t*, lv_indev_data_t* d) {
 }
 
 bool gClockValid = true;
+int gBacklight = 100;
+int gBells = 0;
 
 class SimPlatform : public app::Platform {
  public:
   uint32_t millis() override { return gMillis; }
   core::LocalTime localNow() override { return gLocal; }
   uint32_t random() override { return 12345; }
-  void play(app::Sound s) override { printf("  [sound %d]\n", static_cast<int>(s)); }
-  void setBacklight(uint8_t pct) override { printf("  [backlight %u%%]\n", pct); }
+  void play(app::Sound s) override {
+    if (s == app::Sound::Bell) ++gBells;
+    printf("  [sound %d]\n", static_cast<int>(s));
+  }
+  void setBacklight(uint8_t pct) override {
+    gBacklight = pct;
+    printf("  [backlight %u%%]\n", pct);
+  }
   void savePlate(const core::History&, const core::Plate& p, int) override {
     printf("  [save plate species=%u finished=%u min=%u]\n", p.species, p.finished, p.minutes);
   }
@@ -307,5 +316,111 @@ int main(int argc, char** argv) {
     fprintf(stderr, "FAIL: tapping CLOCK NOT SET did not open Set the time\n");
     return 1;
   }
+  int fails = 0;
+  auto check = [&](bool ok, const char* what) {
+    if (!ok) {
+      fprintf(stderr, "FAIL: %s\n", what);
+      ++fails;
+    }
+  };
+  gClockValid = true;
+  tap(30, 14, app);  // ‹ READY
+  settle(app);
+
+  // F4: with yesterday's day and last week's folio unseen, the date opens the
+  // biggest due one (the week). Only that is marked seen; the day stays due.
+  app.marks().day = INT32_MIN;
+  app.marks().week = INT32_MIN;
+  const uint8_t kDay = 1, kWeek = 2;
+  check((core::dueWrapups(gLocal, app.settings(), app.history(), app.marks()) & (kDay | kWeek)) == (kDay | kWeek),
+        "F4 setup: day and week wrap-ups due");
+  app.onOpenWrapups();
+  settle(app);
+  const uint8_t dueAfter = core::dueWrapups(gLocal, app.settings(), app.history(), app.marks());
+  check(!(dueAfter & kWeek), "F4: the week folio on screen is marked seen");
+  check(dueAfter & kDay, "F4: the day wrap-up not on screen stays due");
+  app.onBackToReady();
+  settle(app);
+
+  // F5: Ready left on overnight shows the new day.
+  for (int w = 0; w < 4; ++w)
+    core::markSeen(static_cast<core::Wrapup>(w), gLocal, app.settings(), app.history(), app.marks());
+  app.onBackToReady();
+  settle(app);
+  check(screens.kind() == ui::Screens::Kind::Ready, "F5 setup: on Ready before the day change");
+  lv_refr_now(nullptr);
+  std::vector<uint16_t> before(fb, fb + W * H);
+  gLocalShift += 86400;
+  // Nothing due on the new day, so no wrap-up pops up over Ready.
+  for (int w = 0; w < 4; ++w)
+    core::markSeen(static_cast<core::Wrapup>(w), gLocal + 86400, app.settings(), app.history(), app.marks());
+  advance(2000, app);
+  settle(app);
+  lv_refr_now(nullptr);
+  check(screens.kind() == ui::Screens::Kind::Ready, "F5 setup: still on Ready");
+  check(memcmp(before.data(), fb, W * H * 2) != 0, "F5: Ready redrawn after the day change");
+  app.onBackToReady();
+  settle(app);
+
+  // F13: dimming never brightens a low setting.
+  app.settings().brightness = 10;
+  app.onTouch();
+  advance(3u * 60u * 1000u, app);
+  check(gBacklight > 0 && gBacklight <= 5, "F13: dim level at most half of brightness 10");
+  check(app.onTouch(), "F13: first tap on the dimmed screen only wakes it");
+
+  // F11 and F9: a break ended by a tap on skip, or by closing the book, rings no bell.
+  auto toBreak = [&]() {
+    app.onTouch();
+    app.onBackToReady();
+    settle(app);
+    app.onStart();
+    advance(26u * 60u * 1000u, app);
+    if (screens.kind() == ui::Screens::Kind::NewSpecies) app.onAddToHerbarium();
+    settle(app);
+    return app.timer().isBreak();
+  };
+  app.settings().brightness = 80;
+  check(toBreak(), "F11 setup: in a break");
+  gBells = 0;
+  app.onSkipBreak();
+  settle(app);
+  check(gBells == 0, "F11: no bell on a manual skip");
+  check(toBreak(), "F9 setup: in a break");
+  gBells = 0;
+  app.onLid(true);
+  advance(20u * 60u * 1000u, app);
+  check(app.timer().mode() == core::Mode::Ready, "F9: closing the book ends the break");
+  check(gBells == 0 && gBacklight == 0, "F9: quietly, and the screen sleeps");
+  app.onLid(false);
+  settle(app);
+
+  // F10: on an empty history the first finished plate is always a new species.
+  // Book open, screen dimmed by the end of focus: the reveal is visible, so
+  // the break starts on its own after 10 s.
+  app.onTouch();
+  app.onBackToReady();
+  settle(app);
+  app.history().clear();
+  app.onStart();
+  advance(26u * 60u * 1000u, app);
+  check(app.timer().mode() == core::Mode::Pressed || app.timer().isBreak(), "F10 setup: first plate pressed");
+  advance(15000, app);
+  check(app.timer().isBreak(), "F10: with the book open the break starts after 10 s");
+  app.onSkipBreak();
+  settle(app);
+  // Book closed during focus: the reveal waits for the lid.
+  app.history().clear();
+  app.onStart();
+  app.onLid(true);
+  advance(27u * 60u * 1000u, app);
+  check(screens.kind() == ui::Screens::Kind::NewSpecies && !app.timer().isBreak(),
+        "F10: with the book closed New species waits");
+  app.onLid(false);
+  advance(15000, app);
+  check(app.timer().isBreak(), "F10: after the lid opens the break starts 10 s later");
+
+  if (fails) return 1;
+  printf("sim checks passed\n");
   return 0;
 }

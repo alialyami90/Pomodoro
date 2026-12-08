@@ -96,13 +96,17 @@ class App : public ui::Actions {
   void onSaveTime() override;
   // The clock was set (NTP): leave Welcome and redraw.
   void onClockSet();
+  // Joining the saved Wi-Fi or the time sync failed.
+  void onClockSyncFailed();
+  // The setup network closed (10 minute timeout or done).
+  void onSetupClosed();
 
   // Screen power, from the spec "Left alone" and "Performance".
   static constexpr uint32_t kReadyDimMs = 2u * 60u * 1000u;
   static constexpr uint32_t kReadySleepMs = 10u * 60u * 1000u;
   static constexpr uint32_t kFocusDimMs = 60u * 1000u;
   static constexpr uint32_t kNewSpeciesWaitMs = 10u * 1000u;
-  static constexpr uint8_t kDimPercent = 30;
+  static constexpr uint8_t kDimPercent = 30;  // dim level, capped at half the brightness setting (F13)
 
  private:
   void showReady();
@@ -112,6 +116,8 @@ class App : public ui::Actions {
   void finishPlate();
   void abandonPlate();
   void updateScreenPower();
+  uint8_t dimLevel() const;
+  void revealHeldSpecies();
   core::DayNum today() const;
   uint8_t plateNoToday() const;
   void formatDate(char* out, size_t cap, core::LocalTime t) const;
@@ -142,6 +148,10 @@ class App : public ui::Actions {
   uint32_t shownPausedAgo_ = 0;
   uint32_t newSpeciesAtMs_ = 0;
   bool waitingNewSpecies_ = false;
+  // New species found while nobody can see it (lid closed or screen asleep):
+  // the 10 s wait starts only when the lid opens or the screen is touched (F10).
+  bool newSpeciesHeld_ = false;
+  bool welcomeOffered_ = false;  // the portal was opened after a failed sync (once per boot)
   uint32_t lastTouchMs_ = 0;
   uint8_t backlight_ = 100;
   bool asleep_ = false;

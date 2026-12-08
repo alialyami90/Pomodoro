@@ -93,7 +93,7 @@ static void test_settings_change_applies_next_session() {
   s.shortMin = 10;
   t.beginBreak(25 * MIN, 1);
   TEST_ASSERT_EQUAL(10u * 60u, t.remainingSec(25 * MIN));
-  t.skipBreak(26 * MIN);
+  TEST_ASSERT_EQUAL(Event::BreakSkipped, t.skipBreak(26 * MIN));  // no bell on a manual skip (F11)
   t.start(26 * MIN);
   TEST_ASSERT_EQUAL(50u * 60u, t.remainingSec(26 * MIN));
 }

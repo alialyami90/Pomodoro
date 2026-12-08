@@ -12,9 +12,10 @@ uint32_t changedAt = 0;
 constexpr uint32_t kDebounceMs = 150;
 }  // namespace
 
-void lidBegin() {
+bool lidBegin() {
   pinMode(board::kLidHall, INPUT_PULLUP);
   stable = last = digitalRead(board::kLidHall) == (board::kLidClosedLevel ? HIGH : LOW);
+  return stable;
 }
 
 bool lidPoll(bool& closed) {

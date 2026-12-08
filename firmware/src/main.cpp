@@ -197,7 +197,7 @@ void setup() {
   if (!board::rtcBegin()) Serial.println("rtc: PCF85063 not found");
   board::touchBegin();
   services::soundBegin();
-  services::lidBegin();
+  lidClosed = services::lidBegin();
 
   lv_init();
   lv_tick_set_cb(tickCb);
@@ -223,6 +223,8 @@ void setup() {
   if (rep.anyCorrupt) Serial.println("storage: some data could not be read and was kept as a backup");
   if (rep.anyTooNew) Serial.println("storage: data from a newer firmware; history saving is off");
   theApp->begin(rep.hadPending ? &rep.pending : nullptr);
+  // Booted with the book closed: sleep now, not at the next lid change (review F8).
+  if (lidClosed) theApp->onLid(true);
   lv_timer_handler();
 }
 
@@ -230,6 +232,8 @@ void loop() {
   pollPowerKey();
   services::wifiPoll();
   if (services::wifiTakeClockSynced()) theApp->onClockSet();
+  if (services::wifiTakeSyncFailed()) theApp->onClockSyncFailed();
+  if (services::wifiTakeSetupClosed()) theApp->onSetupClosed();
   theApp->update();
   bool closed;
   if (services::lidPoll(closed)) {
