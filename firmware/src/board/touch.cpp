@@ -116,13 +116,19 @@ bool point3530(int16_t& px, int16_t& py) {
 }  // namespace
 
 TouchChip touchBegin() {
+  // As Waveshare's CST3530 driver: INT held low as an output through the reset
+  // pulse (Hynitron parts can sample INT at reset), then released to an input.
+  pinMode(kTouchInt, OUTPUT);
+  digitalWrite(kTouchInt, LOW);
   pinMode(kTouchRst, OUTPUT);
   digitalWrite(kTouchRst, LOW);
   delay(10);
   digitalWrite(kTouchRst, HIGH);
-  delay(60);
+  delay(10);
   pinMode(kTouchInt, INPUT_PULLUP);
-  bus.begin(kTouchSda, kTouchScl, 400000);
+  delay(50);
+  // 100 kHz like the upstream driver (this bus serves only the touch chip).
+  bus.begin(kTouchSda, kTouchScl, 100000);
   // V2 (CST3530) is the board this project uses, so it is tried first.
   if (probe(kCst3530Addr)) {
     chip = TouchChip::Cst3530;
