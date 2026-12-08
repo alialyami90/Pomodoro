@@ -231,40 +231,42 @@ If two unfound window plants are open at once (morning glory and tulip at 7 AM),
 
 **Pace** (an estimate at about six sessions a day): roughly 12 of 32 in the first week, about 18 by the end of the first month, then something new every two to six weeks. The season plants arrive across the first year, and yarrow at 1000 sessions comes after about six months.
 
-| Plant | Latin | Tier | Drawn |
+| Plant | Latin | Tier | Line of fun |
 | --- | --- | --- | --- |
-| focus flower | Pomodorus focalis | Common | yes |
-| patience fern | Filix patientia | Common | yes |
-| study leaf | Monstera studiosa | Common | yes |
-| break daisy | Bellis brevis | Common | yes |
-| morning tulip | Tulipa matutina | Hours: before 11 AM | yes |
-| quiet lavender | Lavandula quieta | Hours: after 6 PM | yes |
-| memory ginkgo | Ginkgo memoria | Milestone 30 | yes |
-| cat-tail | Typha felina | Milestone 100 | yes |
-| catnip | Nepeta cataria | Feat: 7-day streak | yes |
-| clover | Trifolium constans | Common: any session | yes |
-| desk ivy | Hedera lucerna | Common: any session | yes |
-| morning glory | Ipomoea aurora | Hours: early | yes |
-| noon sunflower | Helianthus meridies | Hours: noon | yes |
-| chamomile | Matricaria hora | Hours: tea time | yes |
-| weekend poppy | Papaver otium | Hours: weekends | yes |
-| cherry blossom | Prunus vernalis | Season: spring | yes |
-| crocus | Crocus primus | Season: spring | yes |
-| strawberry | Fragaria aestas | Season: summer | yes |
-| water lily | Nymphaea lenta | Season: summer | yes |
-| toadstool | Amanita autumnalis | Season: autumn | yes |
-| maple | Acer ambra | Season: autumn | yes |
-| snowdrop | Galanthus hiemalis | Season: winter | yes |
-| holly | Ilex brumalis | Season: winter | yes |
-| fiddlehead | Osmunda prima | Milestone: 10 sessions | yes |
-| bamboo | Bambusa constans | Milestone: 250 sessions | yes |
-| bonsai | Pinus parva | Milestone: 500 sessions | yes |
-| yarrow | Achillea mille | Milestone: 1000 sessions | yes |
-| sweet pea | Lathyrus dulcis | Feat: no skips | yes |
-| revival fern | Pleopeltis rediviva | Feat: comeback | yes |
-| bluebell | Hyacinthoides longa | Feat: long focus | yes |
-| edelweiss | Leontopodium summa | Feat: goal day | yes |
-| forget-me-not | Myosotis memor | Feat: 30 days | yes |
+| focus flower | Pomodorus focalis | Common | The house flower. Any session will do. |
+| patience fern | Filix patientia | Common | Unrolls one leaflet at a time. |
+| study leaf | Monstera studiosa | Common | Split leaves let the light through. |
+| break daisy | Bellis brevis | Common | It opens again after every break. |
+| morning tulip | Tulipa matutina | Hours: before 11 AM | Opens with the first coffee. |
+| quiet lavender | Lavandula quieta | Hours: after 6 PM | Found when the light goes soft. |
+| memory ginkgo | Ginkgo memoria | Milestone 30 | Thirty sessions. It remembers each. |
+| cat-tail | Typha felina | Milestone 100 | A hundred sessions. Soft as a tail. |
+| catnip | Nepeta cataria | Feat: 7-day streak | Every cat you know will approve. |
+| clover | Trifolium constans | Common: any session | Luck is mostly showing up. |
+| desk ivy | Hedera lucerna | Common: any session | It climbs the desk lamp a little. |
+| morning glory | Ipomoea aurora | Hours: early | Up before the sun, and so were you. |
+| noon sunflower | Helianthus meridies | Hours: noon | It faces the work at midday. |
+| chamomile | Matricaria hora | Hours: tea time | Grown while the kettle boils. |
+| weekend poppy | Papaver otium | Hours: weekends | Only opens on slow days off. |
+| cherry blossom | Prunus vernalis | Season: spring | Here for a few weeks of spring. |
+| crocus | Crocus primus | Season: spring | First colour through the snow. |
+| strawberry | Fragaria aestas | Season: summer | Sweet, small, and only in summer. |
+| water lily | Nymphaea lenta | Season: summer | Floats through a long afternoon. |
+| toadstool | Amanita autumnalis | Season: autumn | Comes up after the autumn rain. |
+| maple | Acer ambra | Season: autumn | Turns amber one leaf at a time. |
+| snowdrop | Galanthus hiemalis | Season: winter | Rings in the cold without a sound. |
+| holly | Ilex brumalis | Season: winter | Keeps its green all winter. |
+| fiddlehead | Osmunda prima | Milestone: 10 sessions | Ten sessions. The first curl. |
+| bamboo | Bambusa constans | Milestone: 250 sessions | Two hundred and fifty, node by node. |
+| bonsai | Pinus parva | Milestone: 500 sessions | Five hundred small, patient cuts. |
+| yarrow | Achillea mille | Milestone: 1000 sessions | A thousand sessions, a thousand buds. |
+| sweet pea | Lathyrus dulcis | Feat: no skips | Four sessions, every break taken. |
+| revival fern | Pleopeltis rediviva | Feat: comeback | Dry for days, green again today. |
+| bluebell | Hyacinthoides longa | Feat: long focus | One long, unbroken focus. |
+| edelweiss | Leontopodium summa | Feat: goal day | Found at the top of a goal day. |
+| forget-me-not | Myosotis memor | Feat: 30 days | Thirty days. It won't forget them. |
+
+The line of fun shows on New plant under how the plant was found, in `fr_r_13`. Each line fits in two lines of the 160 px column (measured). All 32 plants are drawn.
 
 Common names are at most 14 letters, so they fit the 22 px title column on one line and the Plants cell in capitals. The Latin names are playful inventions, except Nepeta cataria, which is real catnip. A streak counts days with at least one finished session. New plants are appended to the plant list after catnip, so stored records keep their meaning.
 
