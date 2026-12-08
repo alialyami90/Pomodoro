@@ -6,7 +6,7 @@
 
 > **Build reference (2026-12-07).** The screens as they will be built, with the UI review's fixes, are in [`docs/ui/`](ui/): [`screens.md`](ui/screens.md) (exact boxes, fonts and inks of all 22 screens, with pictures), [`build-notes.md`](ui/build-notes.md) (LVGL recipes, motion, sound, and the list of changes from the canvas) and [`assets.md`](ui/assets.md) (generated plates, fonts, sounds). This file is updated to match them.
 
-> **Critique changes (2026-12-08).** After Ali's design critique: plain words on every control, no dotted outline (the plant is named only at the break), 24 plants in five tiers with a Plants page, every tappable thing drawn as a button with Ready's history / plants / settings row, the bell at the end of focus, and sessions saved while the clock is unset. Mockups and spec only; the firmware follows in its own PR.
+> **Critique changes (2026-12-08).** After Ali's design critique: plain words on every control, no dotted outline (the plant is named only at the break), 32 plants in five tiers with a Plants page, every tappable thing drawn as a button with Ready's history / plants / settings row, the bell at the end of focus, and sessions saved while the clock is unset. Mockups and spec only; the firmware follows in its own PR.
 
 The Pomodoro device's screen is a two-ink risograph herbarium: every focus session grows one plant, drawn stroke by stroke, and History collects them by day, week, month and year. Mockups of every screen, at actual size, are on the [design canvas](https://claude.ai/artifact/QB2bihsucabG18qLzq9wMH) (page "Herbarium (final)").
 
@@ -16,7 +16,7 @@ The screen looks like a botanical art print made on a risograph: two inks, riso 
 
 - **One focus session grows one plant.** A botanical drawing appears stroke by stroke over the focus time, starting from a seed: stem, then leaves, then flower. There is no outline to trace and no name until the session ends. Then the plant is "pressed": it gets its orange ink and a stamp, and its name is revealed as the title of the break screen.
 - **Progress fills a herbarium.** History shows today's page, the week, the month as a calendar of ink dots, and the year as an index.
-- **Collecting adds the fun.** There are 24 plants in five tiers (common, hours and days, seasons, milestones, feats). Rare ones stay rare after they are found, so there is something new to find for most of a year.
+- **Collecting adds the fun.** There are 32 plants in five tiers (common, hours and days, seasons, milestones, feats). Rare ones stay rare after they are found, so there is something new to find for most of a year.
 - **Calm during focus, fun at the edges.** During focus, only the drawing and the minute ticks move, and slowly. The playful moments (bell, stamp, new plant, colored break screens) happen when a session ends.
 - **Blue means in progress, orange means finished.** Orange is reserved for finished things: the off-register copy behind the timer digits, pressed fills, stamps, the year view, and the Start button.
 - **Plain words on controls.** Buttons and headers use timer words (Start timer, pause, stop, finish, history, plants, settings). The plant voice lives in titles and one-line messages. Two nouns only: a **session** is what you do, a **plant** is what you get.
@@ -62,7 +62,7 @@ Two inks on paper, no gradients, no shadows, no rounded cards on the device. Ora
 - **Seed:** Ready's empty dashed sheet holds one blue dot at the bottom, where the stem will start.
 - **Stamp:** a 60 px orange ring rotated −14° with session number, time and date (live text in a rotated container).
 - **Scale bar:** one tick per minute (25 at the default) across the full text column, with a taller tick every 5. Done ticks are blue, the rest tint.
-- **Pager dots** under History (4 pages) and Plants (5 pages) say where you are; the ‹ › buttons and a swipe both turn the page.
+- **Pager dots** under History (4 pages) and Plants (6 pages) say where you are; the ‹ › buttons and a swipe both turn the page.
 
 ## Screens
 
@@ -70,19 +70,19 @@ Every screen is in [`docs/ui/screens.md`](ui/screens.md) with a picture and exac
 
 | Screen | Ground | When it shows | What it holds |
 | --- | --- | --- | --- |
-| Ready | Paper | Idle, after a break, at power-on | Header: date and time of day (information only). An empty dashed sheet with a seed dot and "SESSION 4", goal boxes and "3 OF 8 TODAY" under it. "What will grow next?", "25 min focus, then 5 off.", Start timer, and "N sessions to something new." when a milestone plant is 5 or fewer sessions away. A bottom row of three buttons: history (orange dot when a summary is unseen), plants 11/24, settings. |
+| Ready | Paper | Idle, after a break, at power-on | Header: date and time of day (information only). An empty dashed sheet with a seed dot and "SESSION 4", goal boxes and "3 OF 8 TODAY" under it. "What will grow next?", "25 min focus, then 5 off.", Start timer, and "N sessions to something new." when a milestone plant is 5 or fewer sessions away. A bottom row of three buttons: history (orange dot when a summary is unseen), plants 11/32, settings. |
 | Focus | Paper | During focus | Header "FOCUS · SESSION 4" and "ENDS 11:07". The plant drawing itself, "Something is growing." / "NAMED AT THE END", timer 60 px, minute scale across the column, pause (finish joins it in the last 5 minutes). |
 | Paused | Paper | After pause | Drawing and timer faded to 45%, "Paused", "STOPS IN 28 MIN IF LEFT", resume and stop. |
 | Stop this session? | Paper | Tap stop | "18 minutes in. It stays on today's page but won't count." keep going (filled) / stop. |
 | Finish early? | Paper | Tap finish in the last 5 minutes | "4 minutes left. It still counts." keep going (filled) / finish now. |
-| New plant | Paper | Focus ends on a plant never found before | Header "NEW PLANT" and the break countdown. Plant in an orange ring, common name, Latin name, how it was found ("FEAT · 7-DAY STREAK"), a line of fun, "12 OF 24 PLANTS FOUND", add to collection. Stays until tapped. |
+| New plant | Paper | Focus ends on a plant never found before | Header "NEW PLANT" and the break countdown. Plant in an orange ring, common name, Latin name, how it was found ("FEAT · 7-DAY STREAK"), a line of fun, "12 OF 32 PLANTS FOUND", add to collection. Stays until tapped. |
 | Short break | Blue | Focus finished | Finished plant in paper lines with orange fill and stamp. Title is the plant's name, "SESSION DONE", "Five-minute break. Look out a window.", 5-minute timer, skip break. |
 | Long break | Orange | After every 4th session | "Long break.", "Four sessions done. Go for a walk.", "NEW: PATIENCE FERN", the last four plants as cards, 15-minute timer, skip break. |
 | Today | Paper | History page 1; also after the goal is met or at 9 PM | Up to 8 cells: finished sessions with plant and time, then dashed frames for what is left of today's goal, then unfinished sessions. Count, focus time, streak, kinds of plant. |
-| Week | Paper | History page 2; also on Saturday evening | A stack of pressed leaves per day, orange when the goal was met, totals, best day. |
+| Week | Paper | History page 2; also on Saturday evening | A stack of pressed leaves per day, one orange leaf per finished session, totals, best day. |
 | Month | Paper | History page 3; also on the first evening of a month | One off-register ink dot per day, size by count, totals, change vs last month, new plants. No "missed days" count. |
 | Year | Orange | History page 4; also on New Year's Eve | "Flora of 2026": total sessions and hours, the index of months (from the first month with a session), most-found plant, longest streak. |
-| Plants | Paper | Tap "plants" on Ready | One page per tier (5 pages): found plants with how often they grew, "?" and a hint for the rest, progress toward the next milestone. |
+| Plants | Paper | Tap "plants" on Ready | Six pages (common, hours and days, seasons in two pages, milestones, feats): found plants with how often they grew, "?" and a hint for the rest, progress toward the next milestone. |
 | Settings | Paper | Tap "settings" on Ready | Timings: focus, short break, long break, long break every Nth, daily goal, sound. Device (page 2): Wi-Fi, time zone, clock format, brightness, erase all history. |
 | Unfinished session | Paper | A session stopped early | A Today cell in a dotted frame with only the strokes it got. Shows but never counts. |
 
@@ -123,7 +123,7 @@ Ready → Start timer → Focus → (bell) → New plant, only the first time a 
 - **Ready** (home)
   - Tap **Start timer** → **Focus**
   - Tap **history** → **Today** (History page 1)
-  - Tap **plants 11/24** → **Plants**, on the tier with the newest find
+  - Tap **plants 11/32** → **Plants**, on the page with the newest find
   - Tap **settings** → **Settings**
   - Tap **set clock to save ›** (only while the clock has never been set) → **Set the time**
 - **Focus**
@@ -144,7 +144,7 @@ Ready → Start timer → Focus → (bell) → New plant, only the first time a 
   - ‹ › buttons or a swipe turn the page
   - Tap a plant on Today → **Session detail** (Week and Month days are not tappable in this version)
   - Tap **‹ timer** → **Ready**
-- **Plants** (Common ⇄ Hours and days ⇄ Seasons ⇄ Milestones ⇄ Feats)
+- **Plants** (Common ⇄ Hours and days ⇄ Spring and summer ⇄ Autumn and winter ⇄ Milestones ⇄ Feats)
   - ‹ › buttons or a swipe turn the page; tap a found plant → its **plant card** (back reads "‹ plants")
   - Tap **‹ timer** → **Ready**
 - **Settings** (Timings ⇄ Device)
@@ -186,6 +186,8 @@ Each history page shows itself once at the end of its period (day, week, month, 
 | Screen asleep (dimmed) | The first tap only wakes it and does nothing else. |
 | Midnight during focus | The session belongs to the day it started (by the 4 AM rule). |
 | Settings changed mid-cycle | New timings start with the next focus or break. |
+| Low battery | Under 15%, Ready's header right reads "LOW BATTERY · 10:42 AM". The Device page header always shows the level ("BATTERY 82%", or "CHARGING"). Needs the board's battery reading, checked at bring-up. |
+| Past days | Only what was done is shown. Empty goal frames appear on today's page only, and Week leaves are orange for every finished session, not only on goal days. |
 | Goal reached | The last goal box on Ready gets the stamp, and the Today page is offered (dot on history). Focus can go on, and extra sessions still count. |
 
 **Closing the book.** The case is a flora book that opens like a laptop. A hall sensor in the lid (GPIO18) sees a magnet in the base when the book closes; the motion sensor is not used. Closing it during focus keeps the timer running and the screen off, and the bell still rings at the end. Closing it on Ready or a break puts the device to sleep. Opening it wakes the screen straight to where it was, with no extra tap; opening it during a break whose focus ended with the lid closed replays the ink and stamp once.
@@ -194,19 +196,17 @@ Each history page shows itself once at the end of its period (day, week, month, 
 
 ## Plants and collecting
 
-There are 24 plants in five tiers. The plant is picked when focus starts and stays hidden: Ready shows only a seed, focus shows only the strokes drawn so far, and the name is revealed on the break screen. Every drawing starts with its stem, so the first minutes are a guessing game, not a spoiler. Rule for every drawing: stem first, then leaves, then flower or fruit.
-
-**Working assumption.** Ali is choosing the collection size; 24 is the current plan. The nine plants already drawn keep their place; the 15 new ones are not drawn until the size is confirmed.
+There are 32 plants in five tiers (Ali chose 32 on 2026-12-08). The plant is picked when focus starts and stays hidden: Ready shows only a seed, focus shows only the strokes drawn so far, and the name is revealed on the break screen. Every drawing starts with its stem, so the first minutes are a guessing game, not a spoiler. Rule for every drawing: stem first, then leaves, then flower or fruit.
 
 | Tier | Plants | How they are found |
 | --- | --- | --- |
 | Common (6) | focus flower, patience fern, study leaf, short-break daisy, *clover*, *desk ivy* | Any session. |
-| Hours and days (6) | morning tulip (before 11 AM), quiet lavender (after 6 PM), *noon sunflower* (11 AM to 2 PM), *tea-time chamomile* (3 to 5 PM), *weekend poppy* (Saturday or Sunday), *morning glory* (before 8 AM) | Only for sessions started in their window. |
-| Seasons (4) | *snowdrop* (Dec to Feb), *cherry blossom* (Mar to May), *strawberry* (Jun to Aug), *toadstool* (Sep to Nov) | Only in their season (northern-hemisphere months). |
-| Milestones (5) | memory ginkgo (30), cat-tail (100), *bamboo* (250), *bonsai* (500), *yarrow* (1000) | The first session after the total of finished sessions reaches the number. |
-| Feats (3) | catnip (a 7-day streak), *sweet pea* (four sessions in a row today with no break skipped), *resurrection fern* (the first session after 7 or more days without one) | The first session after the feat. |
+| Hours and days (6) | *morning glory* (4 to 8 AM), morning tulip (4 to 11 AM), *noon sunflower* (11 AM to 2 PM), *tea-time chamomile* (3 to 5 PM), quiet lavender (6 PM to 4 AM), *weekend poppy* (Saturday or Sunday) | Only for sessions started in their window. |
+| Seasons (8) | spring: *cherry blossom*, *crocus*; summer: *strawberry*, *water lily*; autumn: *toadstool*, *maple*; winter: *snowdrop*, *holly* | Only in their season: Mar to May, Jun to Aug, Sep to Nov, Dec to Feb (northern-hemisphere months). Two Plants pages: spring and summer, autumn and winter. |
+| Milestones (6) | *fiddlehead* (10), memory ginkgo (30), cat-tail (100), *bamboo* (250), *bonsai* (500), *yarrow* (1000) | The first session after the total of finished sessions reaches the number. |
+| Feats (6) | catnip (a 7-day streak), *sweet pea* (four sessions in a row today with no break skipped), *resurrection fern* (the first session after 7 or more days without one), *bluebell* (a finished focus of 45 minutes or more), *edelweiss* (the first day the daily goal is met), *forget-me-not* (sessions on 30 different days in all) | The first session after the feat. |
 
-New plants in *italics*. The resurrection fern turns a week away into a find, so a gap is never a punishment.
+New plants in *italics*. No feat punishes a missed day: the resurrection fern turns a week away into a find, and forget-me-not counts days in all, not in a row.
 
 **Picking rules.** At Start, in this order:
 
@@ -222,11 +222,11 @@ If two unfound window plants are open at once (morning glory and tulip at 7 AM),
 
 **Misprints and paw prints.** Any finished session has a 1 in 25 chance of a misprint: the inks swap (orange lines, blue fill). Each plant's misprint is a second checklist; a found misprint puts a small orange corner mark on its collection cell, and Session detail and the plant card say "MISPRINT". Separately, 1 session in 40 gets a paw print beside the stamp: this is where the cat lives.
 
-**The Plants pages.** One page per tier, up to six large cells (3 × 2). A found plant shows its drawing, common name and "×41" (times grown). Tapping it opens its **plant card**: name, Latin name, how it is found, times grown, first found date, and whether its misprint is found. The card reads the per-plant counts, so it works for plants last grown long ago. A plant not found yet shows "?" and its hint word (ANY SESSION, MORNINGS, NOON, TEA TIME, EVENINGS, WEEKENDS, EARLY, WINTER, SPRING, SUMMER, AUTUMN, 7-DAY STREAK, NO SKIPS, COMEBACK, or the milestone number). The next milestone also shows a bar and "63/100". Never a silhouette.
+**The Plants pages.** Six pages, up to six large cells each (3 × 2). A found plant shows its drawing, common name and "×41" (times grown). Tapping it opens its **plant card**: name, Latin name, how it is found, times grown, first found date, and whether its misprint is found. The card reads the per-plant counts, so it works for plants last grown long ago. A plant not found yet shows "?" and its hint word (ANY SESSION, EARLY, MORNINGS, NOON, TEA TIME, EVENINGS, WEEKENDS, SPRING, SUMMER, AUTUMN, WINTER, 7-DAY STREAK, NO SKIPS, COMEBACK, LONG FOCUS, GOAL DAY, 30 DAYS, or the milestone number). The next milestone also shows a bar and "63/100". Never a silhouette.
 
 **Near a milestone.** When the next milestone plant is 5 or fewer sessions away, Ready shows "3 sessions to something new." under Start timer ("1 session" when singular).
 
-**Pace.** At about six sessions a day: roughly 10 of 24 in the first week, 15 by week three, then something new every three to six weeks for most of a year (from the critique's simulation).
+**Pace** (an estimate at about six sessions a day): roughly 12 of 32 in the first week, about 18 by the end of the first month, then something new every two to six weeks. The season plants arrive across the first year, and yarrow at 1000 sessions comes after about six months.
 
 | Plant | Latin | Tier | Drawn |
 | --- | --- | --- | --- |
@@ -239,7 +239,7 @@ If two unfound window plants are open at once (morning glory and tulip at 7 AM),
 | memory ginkgo | Ginkgo memoria | Milestone 30 | yes |
 | cat-tail | Typha felina | Milestone 100 | yes |
 | catnip | Nepeta cataria | Feat: 7-day streak | yes |
-| clover, desk ivy, noon sunflower, tea-time chamomile, weekend poppy, morning glory, snowdrop, cherry blossom, strawberry, toadstool, bamboo, bonsai, yarrow, sweet pea, resurrection fern | to be named with the drawings | as above | not yet |
+| the 23 new plants in *italics* above | named with the drawings | as above | in progress |
 
 The Latin names are playful inventions, except Nepeta cataria, which is real catnip. A streak counts days with at least one finished session. New plants are appended to the plant list after catnip, so stored records keep their meaning.
 
@@ -269,13 +269,13 @@ One small record per session is enough to draw every screen, including the year.
 | --- | --- | --- |
 | Start time | Local time, 4 bytes | Day, week, month, year grouping; hours, days and seasons plants |
 | Focus minutes | 1 byte | Hours focused |
-| Plant | 5 bits (0 to 23 used, 32 values) | Drawings, collection, most-found plant |
+| Plant | 5 bits (0 to 31: exactly the 32 plants; more plants would need a new record format) | Drawings, collection, most-found plant |
 | Finished | 1 bit | Unfinished sessions show but never count |
 | Misprint | 1 bit | Swapped inks |
 | Paw print | 1 bit | The cat stamp |
 | Date not confirmed | 1 bit | Saved before the clock was set; corrected when it is |
 
-Kept on the device: per-session records for the current and last month, plus one summary per day for the year (sessions, minutes, goal met). The year needs at most 366 day summaries. Also kept: for each of the 24 plants, times grown (2 bytes), first found date (2 bytes, days since 2026-01-01), misprints found (1 byte) and the window count for the guarantee (1 byte); milestone and feat plants met but not yet given; total sessions; current and longest streak; the last session's day (for the comeback feat); and settings. All of it fits easily in NVS.
+Kept on the device: per-session records for the current and last month, plus one summary per day for the year (sessions, minutes, goal met). The year needs at most 366 day summaries. Also kept: for each of the 32 plants, times grown (2 bytes), first found date (2 bytes, days since 2026-01-01), misprints found (1 byte) and the window count for the guarantee (1 byte); milestone and feat plants met but not yet given; total sessions; current and longest streak; the last session's day (for the comeback feat); and settings. All of it fits easily in NVS.
 
 Year totals (sessions, hours, longest streak, most-found plant) are kept for good, one small record per year, so old years can still be opened. Times are stored in local time using the time zone from settings, so the hours plants and the day boundary stay right without Wi-Fi.
 

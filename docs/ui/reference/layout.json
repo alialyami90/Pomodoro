@@ -196,7 +196,7 @@
     "y": 194,
     "w": 96.4,
     "h": 36,
-    "text": "plants 11/24",
+    "text": "plants 11/32",
     "font": "IBM Plex Mono 600 12px",
     "color": "#2F52A0",
     "border": "1px solid #2F52A0",
@@ -1192,7 +1192,7 @@
     "y": 147,
     "w": 160,
     "h": 13,
-    "text": "12 OF 24 PLANTS FOUND",
+    "text": "12 OF 32 PLANTS FOUND",
     "font": "IBM Plex Mono 400 10px",
     "color": "#2F52A0",
     "letter": "0.2px"
@@ -3694,7 +3694,7 @@
     "y": 15.5,
     "w": 135.6,
     "h": 13,
-    "text": "PLANTS 11/24",
+    "text": "PLANTS 11/32",
     "font": "IBM Plex Mono 600 10px",
     "color": "#2F52A0",
     "letter": "0.6px"
@@ -3935,7 +3935,7 @@
    },
    {
     "tag": "span",
-    "x": 137.5,
+    "x": 132.5,
     "y": 230,
     "w": 5,
     "h": 5,
@@ -3945,7 +3945,7 @@
    },
    {
     "tag": "span",
-    "x": 147.5,
+    "x": 142.5,
     "y": 230,
     "w": 5,
     "h": 5,
@@ -3954,7 +3954,7 @@
    },
    {
     "tag": "span",
-    "x": 157.5,
+    "x": 152.5,
     "y": 230,
     "w": 5,
     "h": 5,
@@ -3963,7 +3963,7 @@
    },
    {
     "tag": "span",
-    "x": 167.5,
+    "x": 162.5,
     "y": 230,
     "w": 5,
     "h": 5,
@@ -3972,7 +3972,16 @@
    },
    {
     "tag": "span",
-    "x": 177.5,
+    "x": 172.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 182.5,
     "y": 230,
     "w": 5,
     "h": 5,
@@ -4013,7 +4022,7 @@
     "y": 15.5,
     "w": 135.6,
     "h": 13,
-    "text": "PLANTS 11/24",
+    "text": "PLANTS 11/32",
     "font": "IBM Plex Mono 600 10px",
     "color": "#2F52A0",
     "letter": "0.6px"
@@ -4072,11 +4081,11 @@
    },
    {
     "tag": "span",
-    "x": 42,
+    "x": 30,
     "y": 112,
-    "w": 36,
+    "w": 60,
     "h": 12,
-    "text": "GINKGO",
+    "text": "FIDDLEHEAD",
     "font": "IBM Plex Mono 600 10px",
     "color": "#2F52A0"
    },
@@ -4086,7 +4095,7 @@
     "y": 124,
     "w": 12,
     "h": 12,
-    "text": "×1",
+    "text": "×3",
     "font": "IBM Plex Mono 400 10px",
     "color": "#2F52A0"
    },
@@ -4096,51 +4105,32 @@
     "y": 60,
     "w": 96,
     "h": 80,
-    "border": "1px dashed #2F52A0"
-   },
-   {
-    "tag": "span",
-    "x": 152.6,
-    "y": 67,
-    "w": 14.8,
-    "h": 36,
-    "text": "?",
-    "font": "Fraunces 400 30px",
-    "color": "#2F52A0"
-   },
-   {
-    "tag": "span",
-    "x": 129,
-    "y": 103,
-    "w": 62,
-    "h": 6,
     "border": "1px solid #2F52A0"
    },
    {
-    "tag": "span",
-    "x": 130,
-    "y": 104,
-    "w": 37.8,
-    "h": 4,
-    "bg": "#2F52A0"
+    "tag": "svg",
+    "x": 142,
+    "y": 65,
+    "w": 36,
+    "h": 47
    },
    {
     "tag": "span",
-    "x": 124,
+    "x": 142,
     "y": 112,
-    "w": 72,
+    "w": 36,
     "h": 12,
-    "text": "100 SESSIONS",
+    "text": "GINKGO",
     "font": "IBM Plex Mono 600 10px",
     "color": "#2F52A0"
    },
    {
     "tag": "span",
-    "x": 142,
+    "x": 154,
     "y": 124,
-    "w": 36,
+    "w": 12,
     "h": 12,
-    "text": "63/100",
+    "text": "×1",
     "font": "IBM Plex Mono 400 10px",
     "color": "#2F52A0"
    },
@@ -4155,7 +4145,7 @@
    {
     "tag": "span",
     "x": 252.6,
-    "y": 88,
+    "y": 67,
     "w": 14.8,
     "h": 36,
     "text": "?",
@@ -4164,12 +4154,38 @@
    },
    {
     "tag": "span",
+    "x": 229,
+    "y": 103,
+    "w": 62,
+    "h": 6,
+    "border": "1px solid #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 230,
+    "y": 104,
+    "w": 37.8,
+    "h": 4,
+    "bg": "#2F52A0"
+   },
+   {
+    "tag": "span",
     "x": 224,
-    "y": 124,
+    "y": 112,
     "w": 72,
     "h": 12,
-    "text": "250 SESSIONS",
+    "text": "100 SESSIONS",
     "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 242,
+    "y": 124,
+    "w": 36,
+    "h": 12,
+    "text": "63/100",
+    "font": "IBM Plex Mono 400 10px",
     "color": "#2F52A0"
    },
    {
@@ -4196,7 +4212,7 @@
     "y": 208,
     "w": 72,
     "h": 12,
-    "text": "500 SESSIONS",
+    "text": "250 SESSIONS",
     "font": "IBM Plex Mono 600 10px",
     "color": "#2F52A0"
    },
@@ -4220,7 +4236,35 @@
    },
    {
     "tag": "span",
-    "x": 121,
+    "x": 124,
+    "y": 208,
+    "w": 72,
+    "h": 12,
+    "text": "500 SESSIONS",
+    "font": "IBM Plex Mono 600 10px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "div",
+    "x": 212,
+    "y": 144,
+    "w": 96,
+    "h": 80,
+    "border": "1px dashed #2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 252.6,
+    "y": 172,
+    "w": 14.8,
+    "h": 36,
+    "text": "?",
+    "font": "Fraunces 400 30px",
+    "color": "#2F52A0"
+   },
+   {
+    "tag": "span",
+    "x": 221,
     "y": 208,
     "w": 78,
     "h": 12,
@@ -4230,7 +4274,7 @@
    },
    {
     "tag": "span",
-    "x": 137.5,
+    "x": 132.5,
     "y": 230,
     "w": 5,
     "h": 5,
@@ -4239,7 +4283,7 @@
    },
    {
     "tag": "span",
-    "x": 147.5,
+    "x": 142.5,
     "y": 230,
     "w": 5,
     "h": 5,
@@ -4248,7 +4292,7 @@
    },
    {
     "tag": "span",
-    "x": 157.5,
+    "x": 152.5,
     "y": 230,
     "w": 5,
     "h": 5,
@@ -4257,7 +4301,16 @@
    },
    {
     "tag": "span",
-    "x": 167.5,
+    "x": 162.5,
+    "y": 230,
+    "w": 5,
+    "h": 5,
+    "border": "1px solid #2F52A0",
+    "radius": "50%"
+   },
+   {
+    "tag": "span",
+    "x": 172.5,
     "y": 230,
     "w": 5,
     "h": 5,
@@ -4267,7 +4320,7 @@
    },
    {
     "tag": "span",
-    "x": 177.5,
+    "x": 182.5,
     "y": 230,
     "w": 5,
     "h": 5,
@@ -5151,7 +5204,7 @@
     "y": 12,
     "w": 164,
     "h": 13,
-    "text": "HELLO",
+    "text": "WAITING FOR A PHONE",
     "font": "IBM Plex Mono 600 10px",
     "color": "#2F52A0",
     "letter": "0.6px"
@@ -5172,7 +5225,7 @@
     "y": 121,
     "w": 164,
     "h": 33.8,
-    "text": "To set the clock, join this Wi-Fi from your phone:",
+    "text": "Join this Wi-Fi on your phone; a page opens:",
     "font": "Fraunces 400 13px",
     "color": "#2F52A0"
    },
@@ -5233,7 +5286,7 @@
     "y": 15.5,
     "w": 135.6,
     "h": 13,
-    "text": "DEVICE · 2 OF 2",
+    "text": "DEVICE · BATTERY 82%",
     "font": "IBM Plex Mono 600 10px",
     "color": "#2F52A0",
     "letter": "0.6px"

@@ -63,7 +63,7 @@ lv_obj_set_style_image_recolor_opa(img, LV_OPA_COVER, 0);
 
 Also: `herb_img_ready_outline` (retired 2026-12-08: Ready now shows an empty sheet and a seed dot; was Ready's placeholder: the focus flower dotted, 90 x 117 frame; the real species stays a surprise), and `herb_img_leaf_line` / `herb_img_leaf_fill` (the Week folio leaf, 26 x 14).
 
-Total image data is about 235 KB of flash.
+Total image data is about 235 KB of flash for the nine plants. With all 32 plants (23 new drawings, line and fill masks at four sizes, and the todo masks removed) expect roughly 550 to 750 KB, well inside the 16 MB flash.
 
 ## Fonts
 

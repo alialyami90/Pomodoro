@@ -40,9 +40,9 @@ Filled: bg blue, label paper. Outline: border 1.5 → 2 px blue (or the screen's
 **Start timer** is the only orange button: height 48, radius 24, bg orange, label `fr_sb_20` overprint.
 Pressed state for every control: bg (or border and label) turns overprint for 120 ms (`LV_STATE_PRESSED` style + a 120 ms transition).
 
-**Header button.** "‹ timer", "‹ today", "‹ back", "‹" and "›": an outline pill 24 px tall, radius 12, 1.5 → 2 px border, label `mono_sb_12`, padding 0 10 (the arrows are 28 wide). `lv_obj_set_ext_click_area(btn, 6)` grows the touch area to at least 44 x 36. Page arrows are 32 wide and 12 px apart (‹ at x 232, › at x 276), so `lv_obj_set_ext_click_area(btn, 6)` gives each a 44 x 36 area with no overlap; titles are right-aligned to end at x 226. The ‹ › pair turns pages exactly like a swipe; on the first page ‹ is drawn at 40% opacity and does nothing (same for › on the last).
+**Header button.** "‹ timer", "‹ today", "‹ back", "‹" and "›": an outline pill 24 px tall, radius 12, 1.5 → 2 px border, label `mono_sb_12`, padding 0 10 (the arrows are 32 wide). `lv_obj_set_ext_click_area(btn, 6)` grows the touch area to at least 44 x 36. Page arrows are 32 wide and 12 px apart (‹ at x 232, › at x 276), so `lv_obj_set_ext_click_area(btn, 6)` gives each a 44 x 36 area with no overlap; titles are right-aligned to end at x 226. The ‹ › pair turns pages exactly like a swipe; on the first page ‹ is drawn at 40% opacity and does nothing (same for › on the last).
 
-**Ready's button row.** Three outline pills, 36 tall, at y 194, x 12 to 308 with 6 px gaps (each about 94 wide, padding 0 4): "history", "plants 11/24" (found / total), "settings". The unseen dot sits 5 px right of "history" inside the pill.
+**Ready's button row.** Three outline pills, 36 tall, at y 194, x 12 to 308 with 6 px gaps (each about 94 wide, padding 0 4): "history", "plants 11/32" (found / total), "settings". The unseen dot sits 5 px right of "history" inside the pill.
 
 **Round stepper.** 36 x 36, radius 18. Minus: outline blue, glyph `fr_r_22` "−" blue. Plus: filled blue, glyph "+" paper. Holding repeats 4 steps per second (`LV_EVENT_LONG_PRESSED_REPEAT`, `lv_indev_set_long_press_repeat_time(indev, 250)`). The value sits between them in `fr_sb_22` overprint, unit in `mono_r_10`.
 
@@ -52,7 +52,7 @@ Pressed state for every control: bg (or border and label) turns overprint for 12
 
 **Unseen dot.** 5 x 5 orange circle, 5 px right of the "history" label inside its button, vertically centred on the text. Shown while a History summary is waiting. On Ready (clock not set) a dot of the same look follows "CLOCK NOT SET" in the header: that one is the clock warning, not the unseen-summary dot, which stays on "history".
 
-**Pager dots.** History (4) and Plants (5) only, not Settings: 5 x 5 circles, 5 px apart, centred, bottom edge at y 235. Current page filled, others a 1 px ring, in the screen's text ink.
+**Pager dots.** History (4) and Plants (6) only, not Settings: 5 x 5 circles, 5 px apart, centred, bottom edge at y 235. Current page filled, others a 1 px ring, in the screen's text ink.
 
 **Scale bar.** One 3 px wide tick per minute of the focus setting, spread across the full 160 px text column (first at x 148, last ending at x 308, step = 157 / (ticks − 1)), bottoms aligned. Every 5th is 10 px tall, the rest 6. Done ticks blue, the rest tint (not faint: faint was 1.6 : 1). With long focus settings, if the step would fall under 4 px, use one tick per 2 minutes (and so on); the 5th-tick rule then counts ticks.
 
@@ -139,7 +139,7 @@ From Ali's critique (`/mnt/project-files/ui-review/critique-2026-12-08.md`, issu
 2. No dotted outline: Ready shows an empty sheet and a seed; Focus shows only what has been drawn and no name ("NAMED AT THE END"); the name is the break title. Unfinished sessions show only their strokes. The `todo` masks and the Ready outline are retired.
 3. Focus header right is "ENDS 11:07" instead of the date; the session number shows once. The scale spans the text column with 3 px ticks, and the remaining ticks use the new tint ink.
 4. Stop is a plain tap with a question, replacing the hidden 1 s hold on "end".
-5. Collection: 24 plants in five tiers, picking rules, misprints and paw prints, and two new screens (Plants: common, Plants: milestones). The species page left History, so History has four pages.
+5. Collection: 32 plants in five tiers (Ali's choice), picking rules, misprints and paw prints, and two new screens (Plants: common, Plants: milestones). The species page left History, so History has four pages.
 6. The tap rule: header text is never a link. Ready has a history / plants / settings button row and shows the time of day; every other screen has a "‹ timer" header button and ‹ › page buttons. "+N MORE" and Device "CHANGE ›" became pills; all steppers and toggles are 36 px.
 7. The bell rings at focus end; the thunk goes with the stamp; the ink and stamp replay when the screen is woken during the break, if it was asleep at zero; New plant stays until tapped and shows the break countdown.
 8. Sessions done before the clock is set are saved and re-dated, not dropped.
