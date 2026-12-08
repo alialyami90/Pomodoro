@@ -7,8 +7,8 @@ Every box is in screen pixels from the top-left of the 320 x 240 landscape scree
 rounded to 0.1 px; round to whole pixels in LVGL. Text boxes are the CSS line box: place an LVGL label at
 the same x and y, with the same font, and it lines up within 1 px (LVGL line height = font line height).
 Fonts are the `herb_font_*` names in `firmware/src/ui/assets/herb_fonts.h`. Inks are the five tokens.
-Plates (svg rows) are the frame the `herb_plate_images` masks go into. `hit` marks a link whose touch
-area must be enlarged to at least 44 x 36 px (`lv_obj_set_ext_click_area`), or the whole row.
+Plates (svg rows) are the frame the `herb_plate_images` masks go into. `hit` marks a small header button
+(24 px drawn) whose touch area must be enlarged to at least 44 x 36 px (`lv_obj_set_ext_click_area`).
 
 Read `docs/ui/build-notes.md` first for the rules these tables follow.
 
@@ -21,34 +21,38 @@ Home. Idle, after a break, at power-on. Ground: **paper**. Source: `docs/ui/mock
 | Element | x | y | w | h | Font | Ink | Fill / border | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
-| TUE 8 DEC › | 12 | 10 | 72.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px; hit 44x36 |
-| (box) | 88.6 | 14 | 5 | 5 |  |  | orange | radius 50% |
-| SETTINGS › | 242 | 10 | 66 | 13 | mono_sb_10 | blue |  | letter space 0.6px; hit 44x36 |
-| (box) | 12 | 36 | 118 | 170 |  |  | 1px dashed blue |  |
-| (plate frame) | 26 | 54 | 90 | 117 |  |  |  |  |
-| PLATE 04 | 47 | 175 | 48 | 13 | mono_sb_10 | blue |  |  |
-| What will grow next? | 142 | 42 | 166 | 50.4 | fr_i_24 | blue |  |  |
-| 25 min focus, then 5 off. | 142 | 100.4 | 166 | 14 | mono_r_10 | blue |  |  |
-| Start drawing | 142 | 122.4 | 166 | 48 | fr_sb_20 | overprint | orange | radius 24px; button |
-| 8 boxes, every 18 px | 142 | 180.4 | 140 | 18 |  |  |  | each 14 wide; heights 18, bottoms aligned; 3 orange, then 5 1px solid blue |
+| TUE 8 DEC | 12 | 10 | 59.4 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| 10:42 AM | 255.2 | 10 | 52.8 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| (box) | 12 | 36 | 104 | 112 |  |  | 1px dashed blue |  |
+| (plate frame) | 34 | 52 | 60 | 78 |  |  |  |  |
+| SESSION 4 | 37 | 130 | 54 | 13 | mono_sb_10 | blue |  |  |
+| 8 boxes, every 13 px | 12 | 152 | 101 | 14 |  |  |  | each 10 wide; heights 14, bottoms aligned; 3 orange, then 5 1px solid blue |
+| 3 OF 8 TODAY | 12 | 170 | 104 | 13 | mono_sb_10 | blue |  |  |
+| What will grow next? | 128 | 38 | 180 | 48 | fr_i_24 | blue |  |  |
+| 25 min focus, then 5 off. | 128 | 92 | 180 | 14 | mono_r_10 | blue |  |  |
+| Start timer | 128 | 112 | 180 | 48 | fr_sb_20 | overprint | orange | radius 24px; button |
+| 3 sessions to something new. | 128 | 166 | 180 | 16.9 | fr_r_13 | blue |  |  |
+| history | 12 | 194 | 93.8 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| plants 11/24 | 111.8 | 194 | 96.4 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| settings | 214.2 | 194 | 93.8 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
 
 ## Focus
 
-During focus (skip appears only in the last 5 minutes; see press-it-early). Ground: **paper**. Source: `docs/ui/mockups/HerbFlow.dc.html`.
+During focus (finish appears beside pause only in the last 5 minutes; see finish-early). Ground: **paper**. Source: `docs/ui/mockups/HerbFlow.dc.html`.
 
 ![Focus](reference/focus@2x.png)
 
 | Element | x | y | w | h | Font | Ink | Fill / border | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
-| PLATE 04 · DRAWING | 12 | 10 | 118.8 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| TUE 8 DEC | 248.6 | 10 | 59.4 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| FOCUS · SESSION 4 | 12 | 10 | 112.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| ENDS 11:07 | 242 | 10 | 66 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
 | (plate frame) | 13 | 43.5 | 124 | 161 |  |  |  |  |
-| Filix patientia | 148 | 38 | 160 | 18.9 | fr_i_18 | blue |  |  |
-| PATIENCE FERN · NO. 4 | 148 | 59.9 | 160 | 13 | mono_r_10 | blue |  | letter space 0.2px |
-| 07:18 | 151 | 81.9 | 137.8 | 60 | fr_sb_60 | orange |  | letter space -1.8px |
-| 07:18 | 148 | 79.9 | 160 | 60 | fr_sb_60 | blue |  | letter space -1.8px |
-| 25 boxes, every 4 px | 148 | 142.9 | 98 | 10 |  |  |  | each 2 wide; heights 6/10, bottoms aligned; 18 blue, then 7 faint |
+| Something is growing. | 148 | 38 | 160 | 37.8 | fr_i_18 | blue |  |  |
+| NAMED AT THE END | 148 | 78.8 | 160 | 13 | mono_r_10 | blue |  | letter space 0.2px |
+| 07:18 | 151 | 100.8 | 137.8 | 60 | fr_sb_60 | orange |  | letter space -1.8px |
+| 07:18 | 148 | 98.8 | 160 | 60 | fr_sb_60 | blue |  | letter space -1.8px |
+| 25 boxes, every 6.5 px | 148 | 161.8 | 160 | 10 |  |  |  | each 3 wide; heights 6/10, bottoms aligned; 18 blue, then 7 tint |
 | pause | 148 | 178 | 70 | 36 | mono_sb_12 | paper | blue, 1px solid blue | radius 18px; button |
 
 ## Paused
@@ -60,571 +64,654 @@ After pause. Ground: **paper**. Source: `docs/ui/mockups/HerbFlow.dc.html`.
 | Element | x | y | w | h | Font | Ink | Fill / border | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
-| PLATE 04 · PAUSED | 12 | 10 | 112.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| PAUSED · SESSION 4 | 12 | 10 | 118.8 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
 | TUE 8 DEC | 248.6 | 10 | 59.4 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
 | (plate frame) | 13 | 43.5 | 124 | 161 |  |  |  | opacity 45% |
-| Ink drying… | 148 | 38 | 160 | 18.9 | fr_i_18 | blue |  |  |
-| PAUSED 2 MIN AGO | 148 | 59.9 | 160 | 13 | mono_r_10 | blue |  | letter space 0.2px |
+| Paused | 148 | 38 | 160 | 18.9 | fr_i_18 | blue |  |  |
+| STOPS IN 28 MIN IF LEFT | 148 | 59.9 | 160 | 13 | mono_r_10 | blue |  | letter space 0.2px |
 | 07:18 | 151 | 81.9 | 137.8 | 60 | fr_sb_60 | orange |  | opacity 45%; letter space -1.8px |
 | 07:18 | 148 | 79.9 | 160 | 60 | fr_sb_60 | blue |  | opacity 45%; letter space -1.8px |
-| 25 boxes, every 4 px | 148 | 142.9 | 98 | 10 |  |  |  | each 2 wide; heights 6/10, bottoms aligned; 18 blue, then 7 faint |
+| 25 boxes, every 6.5 px | 148 | 142.9 | 160 | 10 |  |  |  | each 3 wide; heights 6/10, bottoms aligned; 18 blue, then 7 tint |
 | resume | 148 | 178 | 77.2 | 36 | mono_sb_12 | paper | blue, 1px solid blue | radius 18px; button |
-| end | 231.2 | 178 | 55.6 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| stop | 231.2 | 178 | 62.8 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
 
-## Press it early?
+## Stop this session?
 
-Tap skip in the last 5 minutes of focus. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
+Tap stop on Paused. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
 
-![Press it early?](reference/press-it-early@2x.png)
+![Stop this session?](reference/stop-this-session@2x.png)
 
 | Element | x | y | w | h | Font | Ink | Fill / border | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
-| PLATE 04 · DRAWING | 12 | 10 | 118.8 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| PAUSED · SESSION 4 | 12 | 10 | 118.8 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
 | TUE 8 DEC | 248.6 | 10 | 59.4 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| (plate frame) | 13 | 43.5 | 124 | 161 |  |  |  | opacity 50% |
-| Press it early? | 148 | 40 | 160 | 23.1 | fr_sbi_22 | blue |  |  |
-| 4 minutes left. It still counts. | 148 | 69.1 | 160 | 37.8 | fr_r_14 | blue |  |  |
-| keep drawing | 148 | 136 | 160 | 36 | mono_sb_12 | paper | blue, 1px solid blue | radius 18px; button |
-| press it now | 148 | 178 | 160 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| (plate frame) | 13 | 43.5 | 124 | 161 |  |  |  | opacity 45% |
+| Stop this session? | 148 | 40 | 160 | 46.2 | fr_sbi_22 | blue |  |  |
+| 18 minutes in. It stays on today's page but won't count. | 148 | 92.2 | 160 | 56.7 | fr_r_14 | blue |  |  |
+| keep going | 148 | 154.9 | 160 | 36 | mono_sb_12 | paper | blue, 1px solid blue | radius 18px; button |
+| stop | 148 | 196.9 | 160 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
 
-## New species
+## Finish early?
 
-Between focus and break, first time a species is drawn. Ground: **paper**. Source: `docs/ui/mockups/HerbFlow.dc.html`.
+Tap finish in the last 5 minutes of focus. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
 
-![New species](reference/new-species@2x.png)
+![Finish early?](reference/finish-early@2x.png)
 
 | Element | x | y | w | h | Font | Ink | Fill / border | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
-| NEW SPECIMEN | 12 | 10 | 79.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| COLLECTION 9 / 9 | 202.4 | 10 | 105.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| FOCUS · SESSION 4 | 12 | 10 | 112.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| ENDS 11:07 | 242 | 10 | 66 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| (plate frame) | 13 | 43.5 | 124 | 161 |  |  |  | opacity 50% |
+| Finish early? | 148 | 40 | 160 | 23.1 | fr_sbi_22 | blue |  |  |
+| 4 minutes left. It still counts. | 148 | 69.1 | 160 | 37.8 | fr_r_14 | blue |  |  |
+| keep going | 148 | 136 | 160 | 36 | mono_sb_12 | paper | blue, 1px solid blue | radius 18px; button |
+| finish now | 148 | 178 | 160 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+
+## New plant
+
+Between focus and break, the first time a plant is found. Stays until tapped. Ground: **paper**. Source: `docs/ui/mockups/HerbFlow.dc.html`.
+
+![New plant](reference/new-plant@2x.png)
+
+| Element | x | y | w | h | Font | Ink | Fill / border | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
+| NEW PLANT | 12 | 10 | 59.4 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| BREAK 04:12 | 235.4 | 10 | 72.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
 | (box) | 27 | 54 | 104 | 104 |  |  | 2px solid orange | radius 50% |
 | (plate frame) | 13 | 43.5 | 124 | 161 |  |  |  |  |
-| Nepeta cataria | 148 | 38 | 160 | 23.1 | fr_sbi_22 | blue |  |  |
-| CATNIP · THE RARE ONE | 148 | 65.1 | 160 | 13 | mono_r_10 | blue |  | letter space 0.2px |
-| Found on a 7-day streak. Every cat you know will approve. | 148 | 86.1 | 160 | 52.6 | fr_r_13 | blue |  |  |
-| add to herbarium | 148 | 174 | 160 | 40 | mono_sb_12 | paper | blue | radius 20px; button |
+| Catnip | 148 | 38 | 160 | 23.1 | fr_sbi_22 | blue |  |  |
+| Nepeta cataria | 148 | 65.1 | 160 | 19.8 | fr_i_18 | blue |  |  |
+| FEAT · 7-DAY STREAK | 148 | 88.9 | 160 | 13 | mono_sb_10 | blue |  | letter space 0.2px |
+| Every cat you know will approve. | 148 | 107.9 | 160 | 35.1 | fr_r_13 | blue |  |  |
+| 12 OF 24 PLANTS FOUND | 148 | 147 | 160 | 13 | mono_r_10 | blue |  | letter space 0.2px |
+| add to collection | 148 | 174 | 160 | 40 | mono_sb_12 | paper | blue, 1px solid blue | radius 20px; button |
 
-## Pressed + short break
+## Short break
 
-Focus finished; short break running. Ground: **blue**. Source: `docs/ui/mockups/HerbFlow.dc.html`.
+Focus finished; short break running. The title is the plant's name. Ground: **blue**. Source: `docs/ui/mockups/HerbFlow.dc.html`.
 
-![Pressed + short break](reference/pressed-short-break@2x.png)
+![Short break](reference/short-break@2x.png)
 
 | Element | x | y | w | h | Font | Ink | Fill / border | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | (plate frame) | 16 | 39.5 | 124 | 161 |  |  |  |  |
 | NO. 4 / 11:35 / 8 DEC | 86 | 156 | 64 | 64 | mono_sb_10 | orange | 2px solid orange | radius 50%; rotated -14° |
-| Pressed. | 154 | 18 | 154 | 34 | fr_sbi_34 | paper |  |  |
-| Five minutes off the page. Look out a window. | 154 | 58 | 154 | 56.7 | fr_r_14 | paper |  |  |
-| 04:12 | 157 | 124.7 | 98.5 | 40 | fr_sb_40 | orange |  | letter space -1.2px |
-| 04:12 | 154 | 122.7 | 154 | 40 | fr_sb_40 | paper |  | letter space -1.2px |
+| Patience fern | 154 | 18 | 154 | 23.1 | fr_sbi_22 | paper |  |  |
+| SESSION DONE | 154 | 45.1 | 154 | 13 | mono_sb_10 | paper |  | letter space 0.2px |
+| Five-minute break. Look out a window. | 154 | 66.1 | 154 | 37.8 | fr_r_14 | paper |  |  |
+| 04:12 | 157 | 111.9 | 98.5 | 40 | fr_sb_40 | orange |  | letter space -1.2px |
+| 04:12 | 154 | 109.9 | 154 | 40 | fr_sb_40 | paper |  | letter space -1.2px |
 | skip break → | 154 | 194 | 120.4 | 36 | mono_sb_12 | paper | 1px solid paper | radius 18px; button |
 
 ## Long break
 
-After every Nth plate. Ground: **orange**. Source: `docs/ui/mockups/HerbFlow.dc.html`.
+After every Nth session. Ground: **orange**. Source: `docs/ui/mockups/HerbFlow.dc.html`.
 
 ![Long break](reference/long-break@2x.png)
 
 | Element | x | y | w | h | Font | Ink | Fill / border | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Long break. | 12 | 10 | 182.7 | 34 | fr_sbi_34 | overprint |  |  |
-| 14:32 | 230.5 | 12 | 80.5 | 34 | fr_sb_34 | paper |  | letter space -1.02px |
-| 14:32 | 227.5 | 10 | 80.5 | 34 | fr_sb_34 | overprint |  | letter space -1.02px |
-| Four plates bound into a folio. Go for a walk. | 12 | 52 | 296 | 18 | fr_r_14 | overprint |  |  |
-| (box) | 12 | 82 | 66 | 96 |  |  | paper |  |
-| (plate frame) | 19 | 93 | 52 | 68 |  |  |  |  |
-| NO. 1 | 30 | 161 | 30 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 86 | 82 | 66 | 96 |  |  | paper |  |
-| (plate frame) | 93 | 93 | 52 | 68 |  |  |  |  |
-| NO. 2 | 104 | 161 | 30 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 160 | 82 | 66 | 96 |  |  | paper |  |
-| (plate frame) | 167 | 93 | 52 | 68 |  |  |  |  |
-| NO. 3 | 178 | 161 | 30 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 234 | 82 | 66 | 96 |  |  | paper |  |
-| (plate frame) | 241 | 93 | 52 | 68 |  |  |  |  |
-| NO. 4 | 252 | 161 | 30 | 13 | mono_sb_10 | blue |  |  |
-| skip break → | 12 | 194 | 120.4 | 36 | mono_sb_12 | overprint | 1px solid overprint | radius 18px; button |
+| Long break. | 12 | 10 | 296 | 34 | fr_sbi_34 | overprint |  |  |
+| Four sessions done. Go for a walk. | 12 | 49 | 296 | 18 | fr_r_14 | overprint |  |  |
+| NEW: PATIENCE FERN | 12 | 72 | 296 | 13 | mono_sb_10 | overprint |  |  |
+| (box) | 12 | 92 | 66 | 92 |  |  | paper |  |
+| (plate frame) | 19 | 99 | 52 | 68 |  |  |  |  |
+| NO. 1 | 30 | 167 | 30 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 86 | 92 | 66 | 92 |  |  | paper |  |
+| (plate frame) | 93 | 99 | 52 | 68 |  |  |  |  |
+| NO. 2 | 104 | 167 | 30 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 160 | 92 | 66 | 92 |  |  | paper |  |
+| (plate frame) | 167 | 99 | 52 | 68 |  |  |  |  |
+| NO. 3 | 178 | 167 | 30 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 234 | 92 | 66 | 92 |  |  | paper |  |
+| (plate frame) | 241 | 99 | 52 | 68 |  |  |  |  |
+| NO. 4 | 252 | 167 | 30 | 13 | mono_sb_10 | blue |  |  |
+| 14:32 | 15 | 197 | 80.5 | 34 | fr_sb_34 | paper |  | letter space -1.02px |
+| 14:32 | 12 | 195 | 80.5 | 34 | fr_sb_34 | overprint |  | letter space -1.02px |
+| skip break → | 187.6 | 194 | 120.4 | 36 | mono_sb_12 | overprint | 1px solid overprint | radius 18px; button |
 
-## End of day
+## Today
 
-Wrap-up page 1 of 5: Day. Ground: **paper**. Source: `docs/ui/mockups/HerbWraps.dc.html`.
+History page 1 of 4, from "history" on Ready. Ground: **paper**. Source: `docs/ui/mockups/HerbWraps.dc.html`.
 
-![End of day](reference/end-of-day@2x.png)
-
-| Element | x | y | w | h | Font | Ink | Fill / border | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
-| ‹ READY | 12 | 10 | 46.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px; hit 44x36 |
-| HERBARIUM · TUE 8 DEC | 169.4 | 10 | 138.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| (box) | 12 | 36 | 46 | 88 |  |  | 1px solid blue |  |
-| (plate frame) | 15 | 55 | 40 | 52 |  |  |  |  |
-| 09:02 | 20 | 107 | 30 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 62 | 36 | 46 | 88 |  |  | 1px solid blue |  |
-| (plate frame) | 65 | 55 | 40 | 52 |  |  |  |  |
-| 09:32 | 70 | 107 | 30 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 112 | 36 | 46 | 88 |  |  | 1px solid blue |  |
-| (plate frame) | 115 | 55 | 40 | 52 |  |  |  |  |
-| 10:40 | 120 | 107 | 30 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 162 | 36 | 46 | 88 |  |  | 1px solid blue |  |
-| (plate frame) | 165 | 55 | 40 | 52 |  |  |  |  |
-| 11:10 | 170 | 107 | 30 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 12 | 128 | 46 | 88 |  |  | 1px solid blue |  |
-| (plate frame) | 15 | 147 | 40 | 52 |  |  |  |  |
-| 14:05 | 20 | 199 | 30 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 62 | 128 | 46 | 88 |  |  | 1px solid blue |  |
-| (plate frame) | 65 | 147 | 40 | 52 |  |  |  |  |
-| 15:30 | 70 | 199 | 30 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 112 | 128 | 46 | 88 |  |  | 1px dashed blue |  |
-| — | 132 | 199 | 6 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 162 | 128 | 46 | 88 |  |  | 1px dashed blue |  |
-| — | 182 | 199 | 6 | 13 | mono_sb_10 | blue |  |  |
-| 6 | 218 | 36 | 90 | 46.8 | fr_sb_52 | orange |  |  |
-| /8 | 249.6 | 55 | 26.4 | 29 | fr_sb_24 | blue |  |  |
-| PLATES DRAWN | 218 | 86.8 | 90 | 15 | mono_r_10 | blue |  |  |
-| 2H 30M FOCUSED / STREAK 12 DAYS / 4 SPECIES | 218 | 105.8 | 90 | 53 | mono_r_10 | blue | 1px solid blue |  |
-| 5 boxes, every 10.0 px | 137.5 | 230 | 45.0 | 5 |  |  |  | each 5 wide; heights 5, bottoms aligned; 1 blue, then 4 1px solid blue |
-
-## Unfinished sketch
-
-Day page with a sketch (plate ended early). Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
-
-![Unfinished sketch](reference/unfinished-sketch@2x.png)
+![Today](reference/today@2x.png)
 
 | Element | x | y | w | h | Font | Ink | Fill / border | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
-| ‹ READY | 12 | 10 | 46.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px; hit 44x36 |
-| HERBARIUM · TUE 8 DEC | 169.4 | 10 | 138.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| (box) | 12 | 36 | 46 | 88 |  |  | 1px solid blue |  |
-| (plate frame) | 15 | 55 | 40 | 52 |  |  |  |  |
-| 09:02 | 20 | 107 | 30 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 62 | 36 | 46 | 88 |  |  | 1px solid blue |  |
-| (plate frame) | 65 | 55 | 40 | 52 |  |  |  |  |
-| 09:32 | 70 | 107 | 30 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 112 | 36 | 46 | 88 |  |  | 1px solid blue |  |
-| (plate frame) | 115 | 55 | 40 | 52 |  |  |  |  |
-| 11:10 | 120 | 107 | 30 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 162 | 36 | 46 | 88 |  |  | 1px solid blue |  |
-| (plate frame) | 165 | 55 | 40 | 52 |  |  |  |  |
-| 14:05 | 170 | 107 | 30 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 12 | 128 | 46 | 88 |  |  | 1px solid blue |  |
-| (plate frame) | 15 | 147 | 40 | 52 |  |  |  |  |
-| 15:30 | 20 | 199 | 30 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 62 | 128 | 46 | 88 |  |  | 1px dashed blue |  |
-| — | 82 | 199 | 6 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 112 | 128 | 46 | 88 |  |  | 1px dashed blue |  |
-| — | 132 | 199 | 6 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 162 | 128 | 46 | 88 |  |  | 1px dotted blue |  |
-| (plate frame) | 165 | 147 | 40 | 52 |  |  |  |  |
-| 10:40 | 170 | 199 | 30 | 13 | mono_sb_10 | blue |  |  |
-| 5 | 218 | 36 | 90 | 46.8 | fr_sb_52 | orange |  |  |
-| /8 | 247.9 | 55 | 26.4 | 29 | fr_sb_24 | blue |  |  |
-| PLATES DRAWN | 218 | 86.8 | 90 | 15 | mono_r_10 | blue |  |  |
-| +1 SKETCH | 218 | 105.8 | 90 | 90.6 | mono_r_10 | blue | 1px solid blue |  |
-| Sketches stay in the book but never count. | 218 | 128.8 | 90 | 67.6 | fr_r_13 | blue |  |  |
+| (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
+| ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| TODAY · TUE 8 DEC | 90.4 | 15.5 | 149.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| ‹ | 246 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| › | 280 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| (box) | 12 | 47 | 46 | 78 |  |  | 1px solid blue |  |
+| (plate frame) | 15 | 56 | 40 | 52 |  |  |  |  |
+| 09:02 | 20 | 108 | 30 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 62 | 47 | 46 | 78 |  |  | 1px solid blue |  |
+| (plate frame) | 65 | 56 | 40 | 52 |  |  |  |  |
+| 09:32 | 70 | 108 | 30 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 112 | 47 | 46 | 78 |  |  | 1px solid blue |  |
+| (plate frame) | 115 | 56 | 40 | 52 |  |  |  |  |
+| 10:40 | 120 | 108 | 30 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 162 | 47 | 46 | 78 |  |  | 1px solid blue |  |
+| (plate frame) | 165 | 56 | 40 | 52 |  |  |  |  |
+| 11:10 | 170 | 108 | 30 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 12 | 129 | 46 | 78 |  |  | 1px solid blue |  |
+| (plate frame) | 15 | 138 | 40 | 52 |  |  |  |  |
+| 14:05 | 20 | 190 | 30 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 62 | 129 | 46 | 78 |  |  | 1px solid blue |  |
+| (plate frame) | 65 | 138 | 40 | 52 |  |  |  |  |
+| 15:30 | 70 | 190 | 30 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 112 | 129 | 46 | 78 |  |  | 1px dashed blue |  |
+| — | 132 | 190 | 6 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 162 | 129 | 46 | 78 |  |  | 1px dashed blue |  |
+| — | 182 | 190 | 6 | 13 | mono_sb_10 | blue |  |  |
+| 6 | 218 | 47 | 90 | 46.8 | fr_sb_52 | orange |  |  |
+| /8 | 249.6 | 66 | 26.4 | 29 | fr_sb_24 | blue |  |  |
+| SESSIONS DONE | 218 | 97.8 | 90 | 15 | mono_r_10 | blue |  |  |
+| 2H 30M FOCUSED / STREAK 12 DAYS / 4 KINDS OF PLANT | 218 | 116.8 | 90 | 69 | mono_r_10 | blue | 1px solid blue |  |
+| (box) | 142.5 | 230 | 5 | 5 |  |  | blue, 1px solid blue | radius 50% |
+| (box) | 152.5 | 230 | 5 | 5 |  |  | 1px solid blue | radius 50% |
+| (box) | 162.5 | 230 | 5 | 5 |  |  | 1px solid blue | radius 50% |
+| (box) | 172.5 | 230 | 5 | 5 |  |  | 1px solid blue | radius 50% |
 
-## Day page two (+N more)
+## Unfinished session
 
-Day page 2 when there are more plates than cells. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
+Today page with an unfinished session. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
 
-![Day page two (+N more)](reference/day-page-two-n-more@2x.png)
-
-| Element | x | y | w | h | Font | Ink | Fill / border | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
-| ‹ HERBARIUM | 12 | 10 | 72.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px; hit 44x36 |
-| PAGE 2 OF 2 | 235.4 | 10 | 72.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| (box) | 12 | 36 | 46 | 88 |  |  | 1px solid blue |  |
-| (plate frame) | 15 | 55 | 40 | 52 |  |  |  |  |
-| 18:40 | 20 | 107 | 30 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 62 | 36 | 46 | 88 |  |  | 1px solid blue |  |
-| (plate frame) | 65 | 55 | 40 | 52 |  |  |  |  |
-| 19:15 | 70 | 107 | 30 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 112 | 36 | 46 | 88 |  |  | 1px solid blue |  |
-| (plate frame) | 115 | 55 | 40 | 52 |  |  |  |  |
-| 19:50 | 120 | 107 | 30 | 13 | mono_sb_10 | blue |  |  |
-| 11 | 218 | 36 | 90 | 46.8 | fr_sb_52 | orange |  |  |
-| PLATES TODAY | 218 | 86.8 | 90 | 15 | mono_r_10 | blue |  |  |
-| Three past the goal. A very full page. | 218 | 105.8 | 90 | 55.7 | fr_r_13 | blue | 1px solid blue |  |
-
-## Plate detail
-
-Tap a plate in a wrap-up. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
-
-![Plate detail](reference/plate-detail@2x.png)
+![Unfinished session](reference/unfinished-session@2x.png)
 
 | Element | x | y | w | h | Font | Ink | Fill / border | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
-| ‹ DAY | 12 | 10 | 33 | 13 | mono_sb_10 | blue |  | letter space 0.6px; hit 44x36 |
-| PLATE 4 OF 6 | 228.8 | 10 | 79.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| (plate frame) | 16 | 43.5 | 124 | 161 |  |  |  |  |
-| NO. 4 / 11:35 / 8 DEC | 94 | 152 | 58 | 58 | mono_sb_10 | orange | paper, 2px solid orange | radius 50%; rotated -14° |
-| Filix patientia | 154 | 38 | 154 | 23.1 | fr_sbi_22 | blue |  |  |
-| PATIENCE FERN | 154 | 65.1 | 154 | 13 | mono_r_10 | blue |  | letter space 0.2px |
-| 11:10 – 11:35 / 25 MIN FOCUS / 12TH FERN SO FAR | 154 | 86.1 | 154 | 57 | mono_r_10 | blue | 1px solid blue |  |
-| ‹ prev | 154 | 178 | 73.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
-| next › | 233.2 | 178 | 73.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
+| ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| TODAY · TUE 8 DEC | 90.4 | 15.5 | 149.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| ‹ | 246 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| › | 280 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| (box) | 12 | 47 | 46 | 78 |  |  | 1px solid blue |  |
+| (plate frame) | 15 | 56 | 40 | 52 |  |  |  |  |
+| 09:02 | 20 | 108 | 30 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 62 | 47 | 46 | 78 |  |  | 1px solid blue |  |
+| (plate frame) | 65 | 56 | 40 | 52 |  |  |  |  |
+| 09:32 | 70 | 108 | 30 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 112 | 47 | 46 | 78 |  |  | 1px solid blue |  |
+| (plate frame) | 115 | 56 | 40 | 52 |  |  |  |  |
+| 11:10 | 120 | 108 | 30 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 162 | 47 | 46 | 78 |  |  | 1px solid blue |  |
+| (plate frame) | 165 | 56 | 40 | 52 |  |  |  |  |
+| 14:05 | 170 | 108 | 30 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 12 | 129 | 46 | 78 |  |  | 1px solid blue |  |
+| (plate frame) | 15 | 138 | 40 | 52 |  |  |  |  |
+| 15:30 | 20 | 190 | 30 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 62 | 129 | 46 | 78 |  |  | 1px dashed blue |  |
+| — | 82 | 190 | 6 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 112 | 129 | 46 | 78 |  |  | 1px dashed blue |  |
+| — | 132 | 190 | 6 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 162 | 129 | 46 | 78 |  |  | 1px dotted blue |  |
+| (plate frame) | 165 | 138 | 40 | 52 |  |  |  |  |
+| 10:40 | 170 | 190 | 30 | 13 | mono_sb_10 | blue |  |  |
+| 5 | 218 | 47 | 90 | 46.8 | fr_sb_52 | orange |  |  |
+| /8 | 247.9 | 66 | 26.4 | 29 | fr_sb_24 | blue |  |  |
+| SESSIONS DONE | 218 | 97.8 | 90 | 15 | mono_r_10 | blue |  |  |
+| +1 UNFINISHED | 218 | 116.8 | 90 | 56.8 | mono_r_10 | blue | 1px solid blue |  |
+| Kept, but it doesn't count. | 218 | 139.8 | 90 | 33.8 | fr_r_13 | blue |  |  |
+| (box) | 142.5 | 230 | 5 | 5 |  |  | blue, 1px solid blue | radius 50% |
+| (box) | 152.5 | 230 | 5 | 5 |  |  | 1px solid blue | radius 50% |
+| (box) | 162.5 | 230 | 5 | 5 |  |  | 1px solid blue | radius 50% |
+| (box) | 172.5 | 230 | 5 | 5 |  |  | 1px solid blue | radius 50% |
 
-## Week wrap-up
+## Today page two (+N more)
 
-Wrap-up page 2 of 5: Week. Ground: **paper**. Source: `docs/ui/mockups/HerbWraps.dc.html`.
+Today page 2 when there are more sessions than cells. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
 
-![Week wrap-up](reference/week-wrap-up@2x.png)
-
-| Element | x | y | w | h | Font | Ink | Fill / border | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
-| ‹ READY | 12 | 10 | 46.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px; hit 44x36 |
-| FOLIO · NOV 29 – DEC 5 | 162.8 | 10 | 145.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| (box) | 12 | 36 | 296 | 151 |  |  | bottom 1px solid blue |  |
-| (plate frame) | 18 | 172 | 26 | 14 |  |  |  |  |
-| (plate frame) | 18 | 157 | 26 | 14 |  |  |  |  |
-| (plate frame) | 18 | 142 | 26 | 14 |  |  |  |  |
-| (plate frame) | 18 | 127 | 26 | 14 |  |  |  |  |
-| (plate frame) | 18 | 112 | 26 | 14 |  |  |  |  |
-| 5 | 27.2 | 95 | 7.6 | 16 | fr_sb_13 | blue |  |  |
-| (plate frame) | 61 | 172 | 26 | 14 |  |  |  |  |
-| (plate frame) | 61 | 157 | 26 | 14 |  |  |  |  |
-| (plate frame) | 61 | 142 | 26 | 14 |  |  |  |  |
-| (plate frame) | 61 | 127 | 26 | 14 |  |  |  |  |
-| (plate frame) | 61 | 112 | 26 | 14 |  |  |  |  |
-| (plate frame) | 61 | 97 | 26 | 14 |  |  |  |  |
-| 6 | 70 | 80 | 8.1 | 16 | fr_sb_13 | blue |  |  |
-| (plate frame) | 104 | 172 | 26 | 14 |  |  |  |  |
-| (plate frame) | 104 | 157 | 26 | 14 |  |  |  |  |
-| (plate frame) | 104 | 142 | 26 | 14 |  |  |  |  |
-| (plate frame) | 104 | 127 | 26 | 14 |  |  |  |  |
-| (plate frame) | 104 | 112 | 26 | 14 |  |  |  |  |
-| (plate frame) | 104 | 97 | 26 | 14 |  |  |  |  |
-| (plate frame) | 104 | 82 | 26 | 14 |  |  |  |  |
-| 7 | 113.6 | 65 | 6.9 | 16 | fr_sb_13 | blue |  |  |
-| (plate frame) | 147 | 172 | 26 | 14 |  |  |  |  |
-| (plate frame) | 147 | 157 | 26 | 14 |  |  |  |  |
-| (plate frame) | 147 | 142 | 26 | 14 |  |  |  |  |
-| (plate frame) | 147 | 127 | 26 | 14 |  |  |  |  |
-| (plate frame) | 147 | 112 | 26 | 14 |  |  |  |  |
-| (plate frame) | 147 | 97 | 26 | 14 |  |  |  |  |
-| (plate frame) | 147 | 82 | 26 | 14 |  |  |  |  |
-| (plate frame) | 147 | 67 | 26 | 14 |  |  |  |  |
-| 11 | 153.9 | 50 | 12.2 | 16 | fr_sb_13 | blue |  |  |
-| (plate frame) | 190 | 172 | 26 | 14 |  |  |  |  |
-| (plate frame) | 190 | 157 | 26 | 14 |  |  |  |  |
-| (plate frame) | 190 | 142 | 26 | 14 |  |  |  |  |
-| (plate frame) | 190 | 127 | 26 | 14 |  |  |  |  |
-| (plate frame) | 190 | 112 | 26 | 14 |  |  |  |  |
-| (plate frame) | 190 | 97 | 26 | 14 |  |  |  |  |
-| (plate frame) | 190 | 82 | 26 | 14 |  |  |  |  |
-| (plate frame) | 190 | 67 | 26 | 14 |  |  |  |  |
-| 8 | 199 | 50 | 8 | 16 | fr_sb_13 | blue |  |  |
-| (plate frame) | 233 | 172 | 26 | 14 |  |  |  |  |
-| (plate frame) | 233 | 157 | 26 | 14 |  |  |  |  |
-| (plate frame) | 233 | 142 | 26 | 14 |  |  |  |  |
-| 3 | 242.3 | 125 | 7.4 | 16 | fr_sb_13 | blue |  |  |
-| (plate frame) | 276 | 172 | 26 | 14 |  |  |  |  |
-| (plate frame) | 276 | 157 | 26 | 14 |  |  |  |  |
-| (plate frame) | 276 | 142 | 26 | 14 |  |  |  |  |
-| (plate frame) | 276 | 127 | 26 | 14 |  |  |  |  |
-| (plate frame) | 276 | 112 | 26 | 14 |  |  |  |  |
-| 5 | 285.2 | 95 | 7.6 | 16 | fr_sb_13 | blue |  |  |
-| S | 26 | 190 | 6 | 13 | mono_sb_10 | blue |  |  |
-| M | 69.7 | 190 | 6 | 13 | mono_sb_10 | blue |  |  |
-| T | 113.3 | 190 | 6 | 13 | mono_sb_10 | blue |  |  |
-| W | 157 | 190 | 6 | 13 | mono_sb_10 | blue |  |  |
-| T | 200.7 | 190 | 6 | 13 | mono_sb_10 | blue |  |  |
-| F | 244.3 | 190 | 6 | 13 | mono_sb_10 | blue |  |  |
-| S | 288 | 190 | 6 | 13 | mono_sb_10 | blue |  |  |
-| 41 PLATES · 17H 5M | 12 | 211 | 108 | 13 | mono_sb_10 | blue |  |  |
-| BEST: WEDNESDAY | 218 | 211 | 90 | 13 | mono_sb_10 | blue |  |  |
-| 5 boxes, every 10.0 px | 137.5 | 230 | 45.0 | 5 |  |  |  | each 5 wide; heights 5, bottoms aligned; 1 1px solid blue, then 1 blue, then 3 1px solid blue |
-
-## Month wrap-up
-
-Wrap-up page 3 of 5: Month. Ground: **paper**. Source: `docs/ui/mockups/HerbWraps.dc.html`.
-
-![Month wrap-up](reference/month-wrap-up@2x.png)
+![Today page two (+N more)](reference/today-page-two-n-more@2x.png)
 
 | Element | x | y | w | h | Font | Ink | Fill / border | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
-| ‹ READY | 12 | 10 | 46.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px; hit 44x36 |
-| FLORA · NOVEMBER · 24 OF 30 | 129.8 | 10 | 178.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| S | 12 | 34 | 31.4 | 13 | mono_sb_10 | blue |  |  |
-| M | 43.4 | 34 | 31.4 | 13 | mono_sb_10 | blue |  |  |
-| T | 74.8 | 34 | 31.4 | 13 | mono_sb_10 | blue |  |  |
-| W | 106.3 | 34 | 31.4 | 13 | mono_sb_10 | blue |  |  |
-| T | 137.7 | 34 | 31.4 | 13 | mono_sb_10 | blue |  |  |
-| F | 169.1 | 34 | 31.4 | 13 | mono_sb_10 | blue |  |  |
-| S | 200.6 | 34 | 31.4 | 13 | mono_sb_10 | blue |  |  |
-| 1 | 13 | 47 | 6 | 13 | mono_r_10 | blue |  |  |
-| (box) | 31 | 68 | 0 | 0 |  |  | orange | radius 50% |
-| (box) | 33 | 66.5 | 2 | 2 |  |  | 1px solid blue | radius 50% |
-| 2 | 44.7 | 47 | 6 | 13 | mono_r_10 | blue |  |  |
-| (box) | 55.2 | 60.5 | 15 | 15 |  |  | orange | radius 50% |
-| (box) | 57.2 | 59 | 15 | 15 |  |  | 1px solid blue | radius 50% |
-| 3 | 76.4 | 47 | 6 | 13 | mono_r_10 | blue |  |  |
-| (box) | 85.4 | 59 | 18 | 18 |  |  | orange | radius 50% |
-| (box) | 87.4 | 57.5 | 18 | 18 |  |  | 1px solid blue | radius 50% |
-| 4 | 108.1 | 47 | 6 | 13 | mono_r_10 | blue |  |  |
-| (box) | 120.1 | 62 | 12 | 12 |  |  | orange | radius 50% |
-| (box) | 122.1 | 60.5 | 12 | 12 |  |  | 1px solid blue | radius 50% |
-| 5 | 139.8 | 47 | 6 | 13 | mono_r_10 | blue |  |  |
-| (box) | 157.8 | 68 | 0 | 0 |  |  | orange | radius 50% |
-| (box) | 159.8 | 66.5 | 2 | 2 |  |  | 1px solid blue | radius 50% |
-| 6 | 171.6 | 47 | 6 | 13 | mono_r_10 | blue |  |  |
-| (box) | 185.1 | 63.5 | 9 | 9 |  |  | orange | radius 50% |
-| (box) | 187.1 | 62 | 9 | 9 |  |  | 1px solid blue | radius 50% |
-| 7 | 203.3 | 47 | 6 | 13 | mono_r_10 | blue |  |  |
-| (box) | 213.8 | 60.5 | 15 | 15 |  |  | orange | radius 50% |
-| (box) | 215.8 | 59 | 15 | 15 |  |  | 1px solid blue | radius 50% |
-| 8 | 13 | 81 | 6 | 13 | mono_r_10 | blue |  |  |
-| (box) | 22 | 93 | 18 | 18 |  |  | orange | radius 50% |
-| (box) | 24 | 91.5 | 18 | 18 |  |  | 1px solid blue | radius 50% |
-| 9 | 44.7 | 81 | 6 | 13 | mono_r_10 | blue |  |  |
-| (box) | 55.2 | 94.5 | 15 | 15 |  |  | orange | radius 50% |
-| (box) | 57.2 | 93 | 15 | 15 |  |  | 1px solid blue | radius 50% |
-| 10 | 76.4 | 81 | 12 | 13 | mono_r_10 | blue |  |  |
-| (box) | 94.4 | 102 | 0 | 0 |  |  | orange | radius 50% |
-| (box) | 96.4 | 100.5 | 2 | 2 |  |  | 1px solid blue | radius 50% |
-| 11 | 108.1 | 81 | 12 | 13 | mono_r_10 | blue |  |  |
-| (box) | 120.1 | 96 | 12 | 12 |  |  | orange | radius 50% |
-| (box) | 122.1 | 94.5 | 12 | 12 |  |  | 1px solid blue | radius 50% |
-| 12 | 139.8 | 81 | 12 | 13 | mono_r_10 | blue |  |  |
-| (box) | 148.8 | 93 | 18 | 18 |  |  | orange | radius 50% |
-| (box) | 150.8 | 91.5 | 18 | 18 |  |  | 1px solid blue | radius 50% |
-| 13 | 171.6 | 81 | 12 | 13 | mono_r_10 | blue |  |  |
-| (box) | 182.1 | 94.5 | 15 | 15 |  |  | orange | radius 50% |
-| (box) | 184.1 | 93 | 15 | 15 |  |  | 1px solid blue | radius 50% |
-| 14 | 203.3 | 81 | 12 | 13 | mono_r_10 | blue |  |  |
-| (box) | 216.8 | 97.5 | 9 | 9 |  |  | orange | radius 50% |
-| (box) | 218.8 | 96 | 9 | 9 |  |  | 1px solid blue | radius 50% |
-| 15 | 13 | 115 | 12 | 13 | mono_r_10 | blue |  |  |
+| (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
+| ‹ today | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| TODAY · PAGE 2 OF 2 | 90.4 | 15.5 | 217.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| (box) | 12 | 47 | 46 | 78 |  |  | 1px solid blue |  |
+| (plate frame) | 15 | 56 | 40 | 52 |  |  |  |  |
+| 18:40 | 20 | 108 | 30 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 62 | 47 | 46 | 78 |  |  | 1px solid blue |  |
+| (plate frame) | 65 | 56 | 40 | 52 |  |  |  |  |
+| 19:15 | 70 | 108 | 30 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 112 | 47 | 46 | 78 |  |  | 1px solid blue |  |
+| (plate frame) | 115 | 56 | 40 | 52 |  |  |  |  |
+| 19:50 | 120 | 108 | 30 | 13 | mono_sb_10 | blue |  |  |
+| 11 | 218 | 47 | 90 | 46.8 | fr_sb_52 | orange |  |  |
+| SESSIONS TODAY | 218 | 97.8 | 90 | 15 | mono_r_10 | blue |  |  |
+| Three past the goal. A very full page. | 218 | 116.8 | 90 | 55.7 | fr_r_13 | blue | 1px solid blue |  |
+
+## Session detail
+
+Tap a plant in History or Plants. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
+
+![Session detail](reference/session-detail@2x.png)
+
+| Element | x | y | w | h | Font | Ink | Fill / border | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
+| ‹ today | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| SESSION 4 OF 6 | 90.4 | 15.5 | 217.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| (plate frame) | 16 | 52.5 | 124 | 161 |  |  |  |  |
+| NO. 4 / 11:35 / 8 DEC | 94 | 159 | 58 | 58 | mono_sb_10 | orange | paper, 2px solid orange | radius 50%; rotated -14° |
+| Patience fern | 154 | 49 | 154 | 23.1 | fr_sbi_22 | blue |  |  |
+| Filix patientia | 154 | 76.1 | 154 | 19.8 | fr_i_18 | blue |  |  |
+| 11:10 – 11:35 / 25 MIN FOCUS / 12TH FERN SO FAR | 154 | 101.9 | 154 | 53 | mono_r_10 | blue | 1px solid blue |  |
+| ‹ prev | 154 | 185 | 73.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| next › | 233.2 | 185 | 73.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+
+## Week
+
+History page 2 of 4. Ground: **paper**. Source: `docs/ui/mockups/HerbWraps.dc.html`.
+
+![Week](reference/week@2x.png)
+
+| Element | x | y | w | h | Font | Ink | Fill / border | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
+| ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| WEEK · NOV 29 – DEC 5 | 90.4 | 15.5 | 149.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| ‹ | 246 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| › | 280 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| (box) | 12 | 47 | 296 | 133 |  |  | bottom 1px solid blue |  |
+| (plate frame) | 18 | 165 | 26 | 14 |  |  |  |  |
+| (plate frame) | 18 | 150 | 26 | 14 |  |  |  |  |
+| (plate frame) | 18 | 135 | 26 | 14 |  |  |  |  |
+| (plate frame) | 18 | 120 | 26 | 14 |  |  |  |  |
+| (plate frame) | 18 | 105 | 26 | 14 |  |  |  |  |
+| 5 | 27.2 | 88 | 7.6 | 16 | fr_sb_13 | blue |  |  |
+| (plate frame) | 61 | 165 | 26 | 14 |  |  |  |  |
+| (plate frame) | 61 | 150 | 26 | 14 |  |  |  |  |
+| (plate frame) | 61 | 135 | 26 | 14 |  |  |  |  |
+| (plate frame) | 61 | 120 | 26 | 14 |  |  |  |  |
+| (plate frame) | 61 | 105 | 26 | 14 |  |  |  |  |
+| (plate frame) | 61 | 90 | 26 | 14 |  |  |  |  |
+| 6 | 70 | 73 | 8.1 | 16 | fr_sb_13 | blue |  |  |
+| (plate frame) | 104 | 165 | 26 | 14 |  |  |  |  |
+| (plate frame) | 104 | 150 | 26 | 14 |  |  |  |  |
+| (plate frame) | 104 | 135 | 26 | 14 |  |  |  |  |
+| (plate frame) | 104 | 120 | 26 | 14 |  |  |  |  |
+| (plate frame) | 104 | 105 | 26 | 14 |  |  |  |  |
+| (plate frame) | 104 | 90 | 26 | 14 |  |  |  |  |
+| (plate frame) | 104 | 75 | 26 | 14 |  |  |  |  |
+| 7 | 113.6 | 58 | 6.9 | 16 | fr_sb_13 | blue |  |  |
+| (plate frame) | 147 | 165 | 26 | 14 |  |  |  |  |
+| (plate frame) | 147 | 150 | 26 | 14 |  |  |  |  |
+| (plate frame) | 147 | 135 | 26 | 14 |  |  |  |  |
+| (plate frame) | 147 | 120 | 26 | 14 |  |  |  |  |
+| (plate frame) | 147 | 105 | 26 | 14 |  |  |  |  |
+| (plate frame) | 147 | 90 | 26 | 14 |  |  |  |  |
+| (plate frame) | 147 | 75 | 26 | 14 |  |  |  |  |
+| (plate frame) | 147 | 60 | 26 | 14 |  |  |  |  |
+| 11 | 153.9 | 43 | 12.2 | 16 | fr_sb_13 | blue |  |  |
+| (plate frame) | 190 | 165 | 26 | 14 |  |  |  |  |
+| (plate frame) | 190 | 150 | 26 | 14 |  |  |  |  |
+| (plate frame) | 190 | 135 | 26 | 14 |  |  |  |  |
+| (plate frame) | 190 | 120 | 26 | 14 |  |  |  |  |
+| (plate frame) | 190 | 105 | 26 | 14 |  |  |  |  |
+| (plate frame) | 190 | 90 | 26 | 14 |  |  |  |  |
+| (plate frame) | 190 | 75 | 26 | 14 |  |  |  |  |
+| (plate frame) | 190 | 60 | 26 | 14 |  |  |  |  |
+| 8 | 199 | 43 | 8 | 16 | fr_sb_13 | blue |  |  |
+| (plate frame) | 233 | 165 | 26 | 14 |  |  |  |  |
+| (plate frame) | 233 | 150 | 26 | 14 |  |  |  |  |
+| (plate frame) | 233 | 135 | 26 | 14 |  |  |  |  |
+| 3 | 242.3 | 118 | 7.4 | 16 | fr_sb_13 | blue |  |  |
+| (plate frame) | 276 | 165 | 26 | 14 |  |  |  |  |
+| (plate frame) | 276 | 150 | 26 | 14 |  |  |  |  |
+| (plate frame) | 276 | 135 | 26 | 14 |  |  |  |  |
+| (plate frame) | 276 | 120 | 26 | 14 |  |  |  |  |
+| (plate frame) | 276 | 105 | 26 | 14 |  |  |  |  |
+| 5 | 285.2 | 88 | 7.6 | 16 | fr_sb_13 | blue |  |  |
+| S | 26 | 183 | 6 | 13 | mono_sb_10 | blue |  |  |
+| M | 69.7 | 183 | 6 | 13 | mono_sb_10 | blue |  |  |
+| T | 113.3 | 183 | 6 | 13 | mono_sb_10 | blue |  |  |
+| W | 157 | 183 | 6 | 13 | mono_sb_10 | blue |  |  |
+| T | 200.7 | 183 | 6 | 13 | mono_sb_10 | blue |  |  |
+| F | 244.3 | 183 | 6 | 13 | mono_sb_10 | blue |  |  |
+| S | 288 | 183 | 6 | 13 | mono_sb_10 | blue |  |  |
+| 41 SESSIONS · 17H 5M | 12 | 204 | 120 | 13 | mono_sb_10 | blue |  |  |
+| BEST: WEDNESDAY | 218 | 204 | 90 | 13 | mono_sb_10 | blue |  |  |
+| (box) | 142.5 | 230 | 5 | 5 |  |  | 1px solid blue | radius 50% |
+| (box) | 152.5 | 230 | 5 | 5 |  |  | blue, 1px solid blue | radius 50% |
+| (box) | 162.5 | 230 | 5 | 5 |  |  | 1px solid blue | radius 50% |
+| (box) | 172.5 | 230 | 5 | 5 |  |  | 1px solid blue | radius 50% |
+
+## Month
+
+History page 3 of 4. Ground: **paper**. Source: `docs/ui/mockups/HerbWraps.dc.html`.
+
+![Month](reference/month@2x.png)
+
+| Element | x | y | w | h | Font | Ink | Fill / border | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
+| ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| MONTH · NOVEMBER | 90.4 | 15.5 | 149.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| ‹ | 246 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| › | 280 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| S | 12 | 45 | 31.4 | 13 | mono_sb_10 | blue |  |  |
+| M | 43.4 | 45 | 31.4 | 13 | mono_sb_10 | blue |  |  |
+| T | 74.8 | 45 | 31.4 | 13 | mono_sb_10 | blue |  |  |
+| W | 106.3 | 45 | 31.4 | 13 | mono_sb_10 | blue |  |  |
+| T | 137.7 | 45 | 31.4 | 13 | mono_sb_10 | blue |  |  |
+| F | 169.1 | 45 | 31.4 | 13 | mono_sb_10 | blue |  |  |
+| S | 200.6 | 45 | 31.4 | 13 | mono_sb_10 | blue |  |  |
+| 1 | 13 | 58 | 6 | 13 | mono_r_10 | blue |  |  |
+| (box) | 31 | 76 | 0 | 0 |  |  | orange | radius 50% |
+| (box) | 33 | 74.5 | 2 | 2 |  |  | 1px solid blue | radius 50% |
+| 2 | 44.7 | 58 | 6 | 13 | mono_r_10 | blue |  |  |
+| (box) | 55.2 | 68.5 | 15 | 15 |  |  | orange | radius 50% |
+| (box) | 57.2 | 67 | 15 | 15 |  |  | 1px solid blue | radius 50% |
+| 3 | 76.4 | 58 | 6 | 13 | mono_r_10 | blue |  |  |
+| (box) | 85.4 | 67 | 18 | 18 |  |  | orange | radius 50% |
+| (box) | 87.4 | 65.5 | 18 | 18 |  |  | 1px solid blue | radius 50% |
+| 4 | 108.1 | 58 | 6 | 13 | mono_r_10 | blue |  |  |
+| (box) | 120.1 | 70 | 12 | 12 |  |  | orange | radius 50% |
+| (box) | 122.1 | 68.5 | 12 | 12 |  |  | 1px solid blue | radius 50% |
+| 5 | 139.8 | 58 | 6 | 13 | mono_r_10 | blue |  |  |
+| (box) | 157.8 | 76 | 0 | 0 |  |  | orange | radius 50% |
+| (box) | 159.8 | 74.5 | 2 | 2 |  |  | 1px solid blue | radius 50% |
+| 6 | 171.6 | 58 | 6 | 13 | mono_r_10 | blue |  |  |
+| (box) | 185.1 | 71.5 | 9 | 9 |  |  | orange | radius 50% |
+| (box) | 187.1 | 70 | 9 | 9 |  |  | 1px solid blue | radius 50% |
+| 7 | 203.3 | 58 | 6 | 13 | mono_r_10 | blue |  |  |
+| (box) | 213.8 | 68.5 | 15 | 15 |  |  | orange | radius 50% |
+| (box) | 215.8 | 67 | 15 | 15 |  |  | 1px solid blue | radius 50% |
+| 8 | 13 | 88 | 6 | 13 | mono_r_10 | blue |  |  |
+| (box) | 22 | 97 | 18 | 18 |  |  | orange | radius 50% |
+| (box) | 24 | 95.5 | 18 | 18 |  |  | 1px solid blue | radius 50% |
+| 9 | 44.7 | 88 | 6 | 13 | mono_r_10 | blue |  |  |
+| (box) | 55.2 | 98.5 | 15 | 15 |  |  | orange | radius 50% |
+| (box) | 57.2 | 97 | 15 | 15 |  |  | 1px solid blue | radius 50% |
+| 10 | 76.4 | 88 | 12 | 13 | mono_r_10 | blue |  |  |
+| (box) | 94.4 | 106 | 0 | 0 |  |  | orange | radius 50% |
+| (box) | 96.4 | 104.5 | 2 | 2 |  |  | 1px solid blue | radius 50% |
+| 11 | 108.1 | 88 | 12 | 13 | mono_r_10 | blue |  |  |
+| (box) | 120.1 | 100 | 12 | 12 |  |  | orange | radius 50% |
+| (box) | 122.1 | 98.5 | 12 | 12 |  |  | 1px solid blue | radius 50% |
+| 12 | 139.8 | 88 | 12 | 13 | mono_r_10 | blue |  |  |
+| (box) | 148.8 | 97 | 18 | 18 |  |  | orange | radius 50% |
+| (box) | 150.8 | 95.5 | 18 | 18 |  |  | 1px solid blue | radius 50% |
+| 13 | 171.6 | 88 | 12 | 13 | mono_r_10 | blue |  |  |
+| (box) | 182.1 | 98.5 | 15 | 15 |  |  | orange | radius 50% |
+| (box) | 184.1 | 97 | 15 | 15 |  |  | 1px solid blue | radius 50% |
+| 14 | 203.3 | 88 | 12 | 13 | mono_r_10 | blue |  |  |
+| (box) | 216.8 | 101.5 | 9 | 9 |  |  | orange | radius 50% |
+| (box) | 218.8 | 100 | 9 | 9 |  |  | 1px solid blue | radius 50% |
+| 15 | 13 | 118 | 12 | 13 | mono_r_10 | blue |  |  |
 | (box) | 31 | 136 | 0 | 0 |  |  | orange | radius 50% |
 | (box) | 33 | 134.5 | 2 | 2 |  |  | 1px solid blue | radius 50% |
-| 16 | 44.7 | 115 | 12 | 13 | mono_r_10 | blue |  |  |
+| 16 | 44.7 | 118 | 12 | 13 | mono_r_10 | blue |  |  |
 | (box) | 56.7 | 130 | 12 | 12 |  |  | orange | radius 50% |
 | (box) | 58.7 | 128.5 | 12 | 12 |  |  | 1px solid blue | radius 50% |
-| 17 | 76.4 | 115 | 12 | 13 | mono_r_10 | blue |  |  |
+| 17 | 76.4 | 118 | 12 | 13 | mono_r_10 | blue |  |  |
 | (box) | 86.9 | 128.5 | 15 | 15 |  |  | orange | radius 50% |
 | (box) | 88.9 | 127 | 15 | 15 |  |  | 1px solid blue | radius 50% |
-| 18 | 108.1 | 115 | 12 | 13 | mono_r_10 | blue |  |  |
+| 18 | 108.1 | 118 | 12 | 13 | mono_r_10 | blue |  |  |
 | (box) | 117.1 | 127 | 18 | 18 |  |  | orange | radius 50% |
 | (box) | 119.1 | 125.5 | 18 | 18 |  |  | 1px solid blue | radius 50% |
-| 19 | 139.8 | 115 | 12 | 13 | mono_r_10 | blue |  |  |
+| 19 | 139.8 | 118 | 12 | 13 | mono_r_10 | blue |  |  |
 | (box) | 148.8 | 127 | 18 | 18 |  |  | orange | radius 50% |
 | (box) | 150.8 | 125.5 | 18 | 18 |  |  | 1px solid blue | radius 50% |
-| 20 | 171.6 | 115 | 12 | 13 | mono_r_10 | blue |  |  |
+| 20 | 171.6 | 118 | 12 | 13 | mono_r_10 | blue |  |  |
 | (box) | 183.6 | 130 | 12 | 12 |  |  | orange | radius 50% |
 | (box) | 185.6 | 128.5 | 12 | 12 |  |  | 1px solid blue | radius 50% |
-| 21 | 203.3 | 115 | 12 | 13 | mono_r_10 | blue |  |  |
+| 21 | 203.3 | 118 | 12 | 13 | mono_r_10 | blue |  |  |
 | (box) | 221.3 | 136 | 0 | 0 |  |  | orange | radius 50% |
 | (box) | 223.3 | 134.5 | 2 | 2 |  |  | 1px solid blue | radius 50% |
-| 22 | 13 | 149 | 12 | 13 | mono_r_10 | blue |  |  |
-| (box) | 26.5 | 165.5 | 9 | 9 |  |  | orange | radius 50% |
-| (box) | 28.5 | 164 | 9 | 9 |  |  | 1px solid blue | radius 50% |
-| 23 | 44.7 | 149 | 12 | 13 | mono_r_10 | blue |  |  |
-| (box) | 55.2 | 162.5 | 15 | 15 |  |  | orange | radius 50% |
-| (box) | 57.2 | 161 | 15 | 15 |  |  | 1px solid blue | radius 50% |
-| 24 | 76.4 | 149 | 12 | 13 | mono_r_10 | blue |  |  |
-| (box) | 88.4 | 164 | 12 | 12 |  |  | orange | radius 50% |
-| (box) | 90.4 | 162.5 | 12 | 12 |  |  | 1px solid blue | radius 50% |
-| 25 | 108.1 | 149 | 12 | 13 | mono_r_10 | blue |  |  |
-| (box) | 118.6 | 162.5 | 15 | 15 |  |  | orange | radius 50% |
-| (box) | 120.6 | 161 | 15 | 15 |  |  | 1px solid blue | radius 50% |
-| 26 | 139.8 | 149 | 12 | 13 | mono_r_10 | blue |  |  |
-| (box) | 148.8 | 161 | 18 | 18 |  |  | orange | radius 50% |
-| (box) | 150.8 | 159.5 | 18 | 18 |  |  | 1px solid blue | radius 50% |
-| 27 | 171.6 | 149 | 12 | 13 | mono_r_10 | blue |  |  |
-| (box) | 189.6 | 170 | 0 | 0 |  |  | orange | radius 50% |
-| (box) | 191.6 | 168.5 | 2 | 2 |  |  | 1px solid blue | radius 50% |
-| 28 | 203.3 | 149 | 12 | 13 | mono_r_10 | blue |  |  |
-| (box) | 215.3 | 164 | 12 | 12 |  |  | orange | radius 50% |
-| (box) | 217.3 | 162.5 | 12 | 12 |  |  | 1px solid blue | radius 50% |
-| 29 | 13 | 183 | 12 | 13 | mono_r_10 | blue |  |  |
-| (box) | 23.5 | 196.5 | 15 | 15 |  |  | orange | radius 50% |
-| (box) | 25.5 | 195 | 15 | 15 |  |  | 1px solid blue | radius 50% |
-| 30 | 44.7 | 183 | 12 | 13 | mono_r_10 | blue |  |  |
-| (box) | 53.7 | 195 | 18 | 18 |  |  | orange | radius 50% |
-| (box) | 55.7 | 193.5 | 18 | 18 |  |  | 1px solid blue | radius 50% |
-| 142 | 242 | 44 | 66 | 32.4 | fr_sb_36 | orange |  |  |
-| PLATES / 59 HOURS | 242 | 80.4 | 66 | 30 | mono_r_10 | blue |  |  |
-| +18% VS OCT / NEW: 2 / SPECIES | 242 | 114.4 | 66 | 50 | mono_r_10 | blue | 1px solid blue |  |
-| 5 boxes, every 10.0 px | 137.5 | 230 | 45.0 | 5 |  |  |  | each 5 wide; heights 5, bottoms aligned; 2 1px solid blue, then 1 blue, then 2 1px solid blue |
+| 22 | 13 | 148 | 12 | 13 | mono_r_10 | blue |  |  |
+| (box) | 26.5 | 161.5 | 9 | 9 |  |  | orange | radius 50% |
+| (box) | 28.5 | 160 | 9 | 9 |  |  | 1px solid blue | radius 50% |
+| 23 | 44.7 | 148 | 12 | 13 | mono_r_10 | blue |  |  |
+| (box) | 55.2 | 158.5 | 15 | 15 |  |  | orange | radius 50% |
+| (box) | 57.2 | 157 | 15 | 15 |  |  | 1px solid blue | radius 50% |
+| 24 | 76.4 | 148 | 12 | 13 | mono_r_10 | blue |  |  |
+| (box) | 88.4 | 160 | 12 | 12 |  |  | orange | radius 50% |
+| (box) | 90.4 | 158.5 | 12 | 12 |  |  | 1px solid blue | radius 50% |
+| 25 | 108.1 | 148 | 12 | 13 | mono_r_10 | blue |  |  |
+| (box) | 118.6 | 158.5 | 15 | 15 |  |  | orange | radius 50% |
+| (box) | 120.6 | 157 | 15 | 15 |  |  | 1px solid blue | radius 50% |
+| 26 | 139.8 | 148 | 12 | 13 | mono_r_10 | blue |  |  |
+| (box) | 148.8 | 157 | 18 | 18 |  |  | orange | radius 50% |
+| (box) | 150.8 | 155.5 | 18 | 18 |  |  | 1px solid blue | radius 50% |
+| 27 | 171.6 | 148 | 12 | 13 | mono_r_10 | blue |  |  |
+| (box) | 189.6 | 166 | 0 | 0 |  |  | orange | radius 50% |
+| (box) | 191.6 | 164.5 | 2 | 2 |  |  | 1px solid blue | radius 50% |
+| 28 | 203.3 | 148 | 12 | 13 | mono_r_10 | blue |  |  |
+| (box) | 215.3 | 160 | 12 | 12 |  |  | orange | radius 50% |
+| (box) | 217.3 | 158.5 | 12 | 12 |  |  | 1px solid blue | radius 50% |
+| 29 | 13 | 178 | 12 | 13 | mono_r_10 | blue |  |  |
+| (box) | 23.5 | 188.5 | 15 | 15 |  |  | orange | radius 50% |
+| (box) | 25.5 | 187 | 15 | 15 |  |  | 1px solid blue | radius 50% |
+| 30 | 44.7 | 178 | 12 | 13 | mono_r_10 | blue |  |  |
+| (box) | 53.7 | 187 | 18 | 18 |  |  | orange | radius 50% |
+| (box) | 55.7 | 185.5 | 18 | 18 |  |  | 1px solid blue | radius 50% |
+| 142 | 242 | 55 | 66 | 32.4 | fr_sb_36 | orange |  |  |
+| SESSIONS / 59 HOURS | 242 | 91.4 | 66 | 30 | mono_r_10 | blue |  |  |
+| +18% VS OCT / 2 NEW / PLANTS | 242 | 125.4 | 66 | 50 | mono_r_10 | blue | 1px solid blue |  |
+| (box) | 142.5 | 230 | 5 | 5 |  |  | 1px solid blue | radius 50% |
+| (box) | 152.5 | 230 | 5 | 5 |  |  | 1px solid blue | radius 50% |
+| (box) | 162.5 | 230 | 5 | 5 |  |  | blue, 1px solid blue | radius 50% |
+| (box) | 172.5 | 230 | 5 | 5 |  |  | 1px solid blue | radius 50% |
 
-## Year wrap-up
+## Year
 
-Wrap-up page 4 of 5: Year. Ground: **orange**. Source: `docs/ui/mockups/HerbWraps.dc.html`.
+History page 4 of 4. Ground: **orange**. Source: `docs/ui/mockups/HerbWraps.dc.html`.
 
-![Year wrap-up](reference/year-wrap-up@2x.png)
-
-| Element | x | y | w | h | Font | Ink | Fill / border | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid overprint |  |
-| ‹ READY | 12 | 10 | 46.2 | 13 | mono_sb_10 | overprint |  | letter space 0.6px; hit 44x36 |
-| INDEX · 2026 | 228.8 | 10 | 79.2 | 13 | mono_sb_10 | overprint |  | letter space 0.6px |
-| Flora of 2026 | 12 | 34 | 150 | 22 | fr_sbi_22 | overprint |  |  |
-| 1,312 | 15 | 66 | 127.7 | 60 | fr_sb_60 | paper |  | letter space -1.8px |
-| 1,312 | 12 | 64 | 150 | 60 | fr_sb_60 | overprint |  | letter space -1.8px |
-| PLATES PRESSED / 547 HOURS | 12 | 128 | 150 | 28 | mono_sb_10 | overprint |  |  |
-| MOST DRAWN / / LONGEST STREAK 31 DAYS | 12 | 167.4 | 150 | 56.6 | mono_sb_10 | overprint | 1px solid overprint |  |
-| Filix patientia | 12 | 186.4 | 113.8 | 23 | fr_i_18 | overprint |  |  |
-| January | 174 | 39.5 | 42 | 14 | mono_r_10 | overprint |  |  |
-| (box) | 220 | 45.5 | 72 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
-| 72 | 296 | 39.5 | 12 | 14 | mono_r_10 | overprint |  |  |
-| February | 174 | 54.5 | 48 | 14 | mono_r_10 | overprint |  |  |
-| (box) | 226 | 60.5 | 66 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
-| 88 | 296 | 54.5 | 12 | 14 | mono_r_10 | overprint |  |  |
-| March | 174 | 69.5 | 30 | 14 | mono_r_10 | overprint |  |  |
-| (box) | 208 | 75.5 | 78 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
-| 101 | 290 | 69.5 | 18 | 14 | mono_r_10 | overprint |  |  |
-| April | 174 | 84.5 | 30 | 14 | mono_r_10 | overprint |  |  |
-| (box) | 208 | 90.5 | 84 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
-| 95 | 296 | 84.5 | 12 | 14 | mono_r_10 | overprint |  |  |
-| May | 174 | 99.5 | 18 | 14 | mono_r_10 | overprint |  |  |
-| (box) | 196 | 105.5 | 90 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
-| 110 | 290 | 99.5 | 18 | 14 | mono_r_10 | overprint |  |  |
-| June | 174 | 114.5 | 24 | 14 | mono_r_10 | overprint |  |  |
-| (box) | 202 | 120.5 | 90 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
-| 84 | 296 | 114.5 | 12 | 14 | mono_r_10 | overprint |  |  |
-| July | 174 | 129.5 | 24 | 14 | mono_r_10 | overprint |  |  |
-| (box) | 202 | 135.5 | 90 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
-| 79 | 296 | 129.5 | 12 | 14 | mono_r_10 | overprint |  |  |
-| August | 174 | 144.5 | 36 | 14 | mono_r_10 | overprint |  |  |
-| (box) | 214 | 150.5 | 72 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
-| 102 | 290 | 144.5 | 18 | 14 | mono_r_10 | overprint |  |  |
-| September | 174 | 159.5 | 54 | 14 | mono_r_10 | overprint |  |  |
-| (box) | 232 | 165.5 | 54 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
-| 131 | 290 | 159.5 | 18 | 14 | mono_r_10 | overprint |  |  |
-| October | 174 | 174.5 | 42 | 14 | mono_sb_10 | overprint |  |  |
-| (box) | 220 | 180.5 | 66 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
-| 148 | 290 | 174.5 | 18 | 14 | mono_sb_10 | overprint |  |  |
-| November | 174 | 189.5 | 48 | 14 | mono_r_10 | overprint |  |  |
-| (box) | 226 | 195.5 | 60 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
-| 142 | 290 | 189.5 | 18 | 14 | mono_r_10 | overprint |  |  |
-| December | 174 | 204.5 | 48 | 14 | mono_r_10 | overprint |  |  |
-| (box) | 226 | 210.5 | 60 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
-| 120 | 290 | 204.5 | 18 | 14 | mono_r_10 | overprint |  |  |
-| 5 boxes, every 10.0 px | 137.5 | 230 | 45.0 | 5 |  |  |  | each 5 wide; heights 5, bottoms aligned; 3 1px solid overprint, then 1 overprint, then 1 1px solid overprint |
-
-## Species collection
-
-Wrap-up page 5 of 5: Species. Ground: **paper**. Source: `docs/ui/mockups/HerbWraps.dc.html`.
-
-![Species collection](reference/species-collection@2x.png)
+![Year](reference/year@2x.png)
 
 | Element | x | y | w | h | Font | Ink | Fill / border | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
-| ‹ READY | 12 | 10 | 46.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px; hit 44x36 |
-| SPECIES · 8 OF 9 FOUND | 162.8 | 10 | 145.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| (box) | 12 | 34 | 56 | 93 |  |  | 1px solid blue |  |
-| (plate frame) | 22 | 54 | 36 | 47 |  |  |  |  |
-| Pomodorus focalis | 14.5 | 101 | 51.1 | 22 | fr_i_10 | blue |  |  |
-| (box) | 72 | 34 | 56 | 93 |  |  | 1px solid blue |  |
-| (plate frame) | 82 | 54 | 36 | 47 |  |  |  |  |
-| Filix patientia | 77 | 101 | 46 | 22 | fr_i_10 | blue |  |  |
-| (box) | 132 | 34 | 56 | 93 |  |  | 1px solid blue |  |
-| (plate frame) | 142 | 54 | 36 | 47 |  |  |  |  |
-| Tulipa matutina | 137 | 101 | 46 | 22 | fr_i_10 | blue |  |  |
-| (box) | 192 | 34 | 56 | 93 |  |  | 1px solid blue |  |
-| (plate frame) | 202 | 54 | 36 | 47 |  |  |  |  |
-| Monstera studiosa | 197 | 101 | 46 | 22 | fr_i_10 | blue |  |  |
-| (box) | 252 | 34 | 56 | 93 |  |  | 1px solid blue |  |
-| (plate frame) | 262 | 54 | 36 | 47 |  |  |  |  |
-| Bellis brevis | 257 | 101 | 46 | 22 | fr_i_10 | blue |  |  |
-| (box) | 12 | 131 | 56 | 93 |  |  | 1px solid blue |  |
-| (plate frame) | 22 | 151 | 36 | 47 |  |  |  |  |
-| Lavandula quieta | 16.4 | 198 | 47.2 | 22 | fr_i_10 | blue |  |  |
-| (box) | 72 | 131 | 56 | 93 |  |  | 1px solid blue |  |
-| (plate frame) | 82 | 151 | 36 | 47 |  |  |  |  |
-| Ginkgo memoria | 77 | 198 | 46 | 22 | fr_i_10 | blue |  |  |
-| (box) | 132 | 131 | 56 | 93 |  |  | 1px solid blue |  |
-| (plate frame) | 142 | 151 | 36 | 47 |  |  |  |  |
-| Typha felina | 137 | 198 | 46 | 22 | fr_i_10 | blue |  |  |
-| (box) | 192 | 131 | 56 | 93 |  |  | 1px dashed blue |  |
-| ? | 212.6 | 156 | 14.8 | 42 | fr_r_30 | blue |  |  |
-| 7-day streak | 197 | 198 | 46 | 22 | fr_i_10 | blue |  |  |
-| 5 boxes, every 10.0 px | 137.5 | 230 | 45.0 | 5 |  |  |  | each 5 wide; heights 5, bottoms aligned; 4 1px solid blue, then 1 blue |
+| (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid overprint |  |
+| ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | overprint | 1px solid overprint | radius 12px; hit 44x36; button |
+| YEAR · 2026 | 90.4 | 15.5 | 149.6 | 13 | mono_sb_10 | overprint |  | letter space 0.6px |
+| ‹ | 246 | 10 | 28 | 24 | mono_sb_12 | overprint | 1px solid overprint | radius 12px; hit 44x36; button |
+| › | 280 | 10 | 28 | 24 | mono_sb_12 | overprint | 1px solid overprint | radius 12px; hit 44x36; button |
+| Flora of 2026 | 12 | 45 | 150 | 22 | fr_sbi_22 | overprint |  |  |
+| 1,312 | 15 | 77 | 127.7 | 60 | fr_sb_60 | paper |  | letter space -1.8px |
+| 1,312 | 12 | 75 | 150 | 60 | fr_sb_60 | overprint |  | letter space -1.8px |
+| SESSIONS DONE / 547 HOURS | 12 | 139 | 150 | 28 | mono_sb_10 | overprint |  |  |
+| MOST FOUND / / LONGEST STREAK 31 DAYS | 12 | 171 | 150 | 56.6 | mono_sb_10 | overprint | 1px solid overprint |  |
+| Patience fern | 12 | 190 | 106.1 | 23 | fr_i_18 | overprint |  |  |
+| January | 174 | 58.3 | 42 | 13 | mono_r_10 | overprint |  |  |
+| (box) | 220 | 64.3 | 72 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| 72 | 296 | 58.3 | 12 | 13 | mono_r_10 | overprint |  |  |
+| February | 174 | 71.3 | 48 | 13 | mono_r_10 | overprint |  |  |
+| (box) | 226 | 77.3 | 66 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| 88 | 296 | 71.3 | 12 | 13 | mono_r_10 | overprint |  |  |
+| March | 174 | 84.3 | 30 | 13 | mono_r_10 | overprint |  |  |
+| (box) | 208 | 90.3 | 78 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| 101 | 290 | 84.3 | 18 | 13 | mono_r_10 | overprint |  |  |
+| April | 174 | 97.3 | 30 | 13 | mono_r_10 | overprint |  |  |
+| (box) | 208 | 103.3 | 84 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| 95 | 296 | 97.3 | 12 | 13 | mono_r_10 | overprint |  |  |
+| May | 174 | 110.3 | 18 | 13 | mono_r_10 | overprint |  |  |
+| (box) | 196 | 116.3 | 90 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| 110 | 290 | 110.3 | 18 | 13 | mono_r_10 | overprint |  |  |
+| June | 174 | 123.3 | 24 | 13 | mono_r_10 | overprint |  |  |
+| (box) | 202 | 129.3 | 90 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| 84 | 296 | 123.3 | 12 | 13 | mono_r_10 | overprint |  |  |
+| July | 174 | 136.3 | 24 | 13 | mono_r_10 | overprint |  |  |
+| (box) | 202 | 142.3 | 90 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| 79 | 296 | 136.3 | 12 | 13 | mono_r_10 | overprint |  |  |
+| August | 174 | 149.3 | 36 | 13 | mono_r_10 | overprint |  |  |
+| (box) | 214 | 155.3 | 72 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| 102 | 290 | 149.3 | 18 | 13 | mono_r_10 | overprint |  |  |
+| September | 174 | 162.3 | 54 | 13 | mono_r_10 | overprint |  |  |
+| (box) | 232 | 168.3 | 54 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| 131 | 290 | 162.3 | 18 | 13 | mono_r_10 | overprint |  |  |
+| October | 174 | 175.3 | 42 | 13 | mono_sb_10 | overprint |  |  |
+| (box) | 220 | 181.3 | 66 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| 148 | 290 | 175.3 | 18 | 13 | mono_sb_10 | overprint |  |  |
+| November | 174 | 188.3 | 48 | 13 | mono_r_10 | overprint |  |  |
+| (box) | 226 | 194.3 | 60 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| 142 | 290 | 188.3 | 18 | 13 | mono_r_10 | overprint |  |  |
+| December | 174 | 201.3 | 48 | 13 | mono_r_10 | overprint |  |  |
+| (box) | 226 | 207.3 | 60 | 1 |  |  | bottom 1px dotted overprint | matrix(1, 0, 0, 1, 0, -3) |
+| 120 | 290 | 201.3 | 18 | 13 | mono_r_10 | overprint |  |  |
+| (box) | 142.5 | 230 | 5 | 5 |  |  | 1px solid overprint | radius 50% |
+| (box) | 152.5 | 230 | 5 | 5 |  |  | 1px solid overprint | radius 50% |
+| (box) | 162.5 | 230 | 5 | 5 |  |  | 1px solid overprint | radius 50% |
+| (box) | 172.5 | 230 | 5 | 5 |  |  | overprint, 1px solid overprint | radius 50% |
+
+## Plants: common
+
+Plants page 1 of 5, from "plants" on Ready (common tier). Ground: **paper**. Source: `docs/ui/mockups/HerbWraps.dc.html`.
+
+![Plants: common](reference/plants-common@2x.png)
+
+| Element | x | y | w | h | Font | Ink | Fill / border | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
+| ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| PLANTS 11/24 | 90.4 | 15.5 | 149.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| ‹ | 246 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| › | 280 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| COMMON · ANY SESSION | 12 | 43 | 296 | 13 | mono_sb_10 | blue |  | letter space 0.2px |
+| (box) | 12 | 60 | 96 | 80 |  |  | 1px solid blue |  |
+| (plate frame) | 42 | 65 | 36 | 47 |  |  |  |  |
+| FOCUS FLOWER | 24 | 112 | 72 | 12 | mono_sb_10 | blue |  |  |
+| ×41 | 51 | 124 | 18 | 12 | mono_r_10 | blue |  |  |
+| (box) | 112 | 60 | 96 | 80 |  |  | 1px solid blue |  |
+| (plate frame) | 142 | 65 | 36 | 47 |  |  |  |  |
+| FERN | 148 | 112 | 24 | 12 | mono_sb_10 | blue |  |  |
+| ×37 | 151 | 124 | 18 | 12 | mono_r_10 | blue |  |  |
+| (box) | 212 | 60 | 96 | 80 |  |  | 1px solid blue |  |
+| (plate frame) | 242 | 65 | 36 | 47 |  |  |  |  |
+| STUDY LEAF | 230 | 112 | 60 | 12 | mono_sb_10 | blue |  |  |
+| ×22 | 251 | 124 | 18 | 12 | mono_r_10 | blue |  |  |
+| (box) | 12 | 144 | 96 | 80 |  |  | 1px solid blue |  |
+| (plate frame) | 42 | 149 | 36 | 47 |  |  |  |  |
+| DAISY | 45 | 196 | 30 | 12 | mono_sb_10 | blue |  |  |
+| ×19 | 51 | 208 | 18 | 12 | mono_r_10 | blue |  |  |
+| (box) | 112 | 144 | 96 | 80 |  |  | 1px dashed blue |  |
+| ? | 152.6 | 172 | 14.8 | 36 | fr_r_30 | blue |  |  |
+| ANY SESSION | 127 | 208 | 66 | 12 | mono_sb_10 | blue |  |  |
+| (box) | 212 | 144 | 96 | 80 |  |  | 1px dashed blue |  |
+| ? | 252.6 | 172 | 14.8 | 36 | fr_r_30 | blue |  |  |
+| ANY SESSION | 227 | 208 | 66 | 12 | mono_sb_10 | blue |  |  |
+| 5 boxes, every 10.0 px | 137.5 | 230 | 45.0 | 5 |  |  |  | each 5 wide; heights 5, bottoms aligned; 1 blue, then 4 1px solid blue |
+
+## Plants: milestones
+
+Plants page 4 of 5 (milestones tier). Pages 2, 3 and 5 (hours and days, seasons, feats) use the same layout. Ground: **paper**. Source: `docs/ui/mockups/HerbWraps.dc.html`.
+
+![Plants: milestones](reference/plants-milestones@2x.png)
+
+| Element | x | y | w | h | Font | Ink | Fill / border | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
+| ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| PLANTS 11/24 | 90.4 | 15.5 | 149.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| ‹ | 246 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| › | 280 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| MILESTONES · TOTAL SESSIONS | 12 | 43 | 296 | 13 | mono_sb_10 | blue |  | letter space 0.2px |
+| (box) | 12 | 60 | 96 | 80 |  |  | 1px solid blue |  |
+| (plate frame) | 42 | 65 | 36 | 47 |  |  |  |  |
+| GINKGO | 42 | 112 | 36 | 12 | mono_sb_10 | blue |  |  |
+| ×1 | 54 | 124 | 12 | 12 | mono_r_10 | blue |  |  |
+| (box) | 112 | 60 | 96 | 80 |  |  | 1px dashed blue |  |
+| ? | 152.6 | 67 | 14.8 | 36 | fr_r_30 | blue |  |  |
+| (box) | 129 | 103 | 62 | 6 |  |  | 1px solid blue |  |
+| (box) | 130 | 104 | 37.8 | 4 |  |  | blue |  |
+| 100 SESSIONS | 124 | 112 | 72 | 12 | mono_sb_10 | blue |  |  |
+| 63/100 | 142 | 124 | 36 | 12 | mono_r_10 | blue |  |  |
+| (box) | 212 | 60 | 96 | 80 |  |  | 1px dashed blue |  |
+| ? | 252.6 | 88 | 14.8 | 36 | fr_r_30 | blue |  |  |
+| 250 SESSIONS | 224 | 124 | 72 | 12 | mono_sb_10 | blue |  |  |
+| (box) | 12 | 144 | 96 | 80 |  |  | 1px dashed blue |  |
+| ? | 52.6 | 172 | 14.8 | 36 | fr_r_30 | blue |  |  |
+| 500 SESSIONS | 24 | 208 | 72 | 12 | mono_sb_10 | blue |  |  |
+| (box) | 112 | 144 | 96 | 80 |  |  | 1px dashed blue |  |
+| ? | 152.6 | 172 | 14.8 | 36 | fr_r_30 | blue |  |  |
+| 1000 SESSIONS | 121 | 208 | 78 | 12 | mono_sb_10 | blue |  |  |
+| 5 boxes, every 10.0 px | 137.5 | 230 | 45.0 | 5 |  |  |  | each 5 wide; heights 5, bottoms aligned; 3 1px solid blue, then 1 blue, then 1 1px solid blue |
 
 ## Settings
 
-Settings page 1 of 2: Timings. Ground: **paper**. Source: `docs/ui/mockups/HerbSystem.dc.html`.
+Settings page 1 of 2: Timings, from "settings" on Ready. Ground: **paper**. Source: `docs/ui/mockups/HerbSystem.dc.html`.
 
 ![Settings](reference/settings@2x.png)
 
 | Element | x | y | w | h | Font | Ink | Fill / border | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
-| ‹ READY | 12 | 10 | 46.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px; hit 44x36 |
-| TIMINGS · 1 OF 2 | 202.4 | 10 | 105.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| (box) | 12 | 36 | 142 | 60 |  |  | bottom 1px solid faint |  |
-| FOCUS | 12 | 36 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| − | 12 | 52 | 38 | 38 | fr_r_22 | blue | 1px solid blue | radius 19px; button |
-| 25 | 57.8 | 57 | 50.4 | 28 | fr_sb_22 | overprint |  |  |
-| min | 84.2 | 69 | 24 | 13 | mono_r_10 | overprint |  |  |
-| + | 116 | 52 | 38 | 38 | fr_r_22 | paper | blue | radius 19px; button |
-| (box) | 166 | 36 | 142 | 60 |  |  | bottom 1px solid faint |  |
-| SHORT BREAK | 166 | 36 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| − | 166 | 52 | 38 | 38 | fr_r_22 | blue | 1px solid blue | radius 19px; button |
-| 5 | 218.6 | 57 | 36.9 | 28 | fr_sb_22 | overprint |  |  |
-| min | 231.4 | 69 | 24 | 13 | mono_r_10 | overprint |  |  |
-| + | 270 | 52 | 38 | 38 | fr_r_22 | paper | blue | radius 19px; button |
-| (box) | 12 | 102 | 142 | 60 |  |  | bottom 1px solid faint |  |
-| LONG BREAK | 12 | 102 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| − | 12 | 118 | 38 | 38 | fr_r_22 | blue | 1px solid blue | radius 19px; button |
-| 15 | 59.5 | 123 | 47.1 | 28 | fr_sb_22 | overprint |  |  |
-| min | 82.5 | 135 | 24 | 13 | mono_r_10 | overprint |  |  |
-| + | 116 | 118 | 38 | 38 | fr_r_22 | paper | blue | radius 19px; button |
-| (box) | 166 | 102 | 142 | 60 |  |  | bottom 1px solid faint |  |
-| LONG BREAK EVERY | 166 | 102 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| − | 166 | 118 | 38 | 38 | fr_r_22 | blue | 1px solid blue | radius 19px; button |
-| 4th | 218.9 | 123 | 36.2 | 28 | fr_sb_22 | overprint |  |  |
-| + | 270 | 118 | 38 | 38 | fr_r_22 | paper | blue | radius 19px; button |
-| (box) | 12 | 168 | 142 | 60 |  |  | bottom 1px solid faint |  |
-| DAILY GOAL | 12 | 168 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| − | 12 | 184 | 38 | 38 | fr_r_22 | blue | 1px solid blue | radius 19px; button |
-| 8 | 55.3 | 189 | 55.5 | 28 | fr_sb_22 | overprint |  |  |
-| plates | 68.8 | 201 | 42 | 13 | mono_r_10 | overprint |  |  |
-| + | 116 | 184 | 38 | 38 | fr_r_22 | paper | blue | radius 19px; button |
-| (box) | 166 | 168 | 142 | 60 |  |  | bottom 1px solid faint |  |
-| CHIME | 166 | 168 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| soft | 166 | 189 | 40.7 | 28 | fr_sb_22 | overprint |  |  |
-| change › | 220.4 | 185 | 87.6 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
+| ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| TIMINGS · 1 OF 2 | 90.4 | 15.5 | 149.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| ‹ | 246 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| › | 280 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| (box) | 12 | 45 | 142 | 58 |  |  | bottom 1px solid faint |  |
+| FOCUS | 12 | 45 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| − | 12 | 61 | 36 | 36 | fr_r_22 | blue | 1px solid blue | radius 18px; button |
+| 25 | 57.8 | 65 | 50.4 | 28 | fr_sb_22 | overprint |  |  |
+| min | 84.2 | 77 | 24 | 13 | mono_r_10 | overprint |  |  |
+| + | 118 | 61 | 36 | 36 | fr_r_22 | paper | blue | radius 18px; button |
+| (box) | 166 | 45 | 142 | 58 |  |  | bottom 1px solid faint |  |
+| SHORT BREAK | 166 | 45 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| − | 166 | 61 | 36 | 36 | fr_r_22 | blue | 1px solid blue | radius 18px; button |
+| 5 | 218.6 | 65 | 36.9 | 28 | fr_sb_22 | overprint |  |  |
+| min | 231.4 | 77 | 24 | 13 | mono_r_10 | overprint |  |  |
+| + | 272 | 61 | 36 | 36 | fr_r_22 | paper | blue | radius 18px; button |
+| (box) | 12 | 106 | 142 | 58 |  |  | bottom 1px solid faint |  |
+| LONG BREAK | 12 | 106 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| − | 12 | 122 | 36 | 36 | fr_r_22 | blue | 1px solid blue | radius 18px; button |
+| 15 | 59.5 | 126 | 47.1 | 28 | fr_sb_22 | overprint |  |  |
+| min | 82.5 | 138 | 24 | 13 | mono_r_10 | overprint |  |  |
+| + | 118 | 122 | 36 | 36 | fr_r_22 | paper | blue | radius 18px; button |
+| (box) | 166 | 106 | 142 | 58 |  |  | bottom 1px solid faint |  |
+| LONG BREAK EVERY | 166 | 106 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| − | 166 | 122 | 36 | 36 | fr_r_22 | blue | 1px solid blue | radius 18px; button |
+| 4th | 218.9 | 126 | 36.2 | 28 | fr_sb_22 | overprint |  |  |
+| + | 272 | 122 | 36 | 36 | fr_r_22 | paper | blue | radius 18px; button |
+| (box) | 12 | 167 | 142 | 58 |  |  | bottom 1px solid faint |  |
+| DAILY GOAL | 12 | 167 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| − | 12 | 183 | 36 | 36 | fr_r_22 | blue | 1px solid blue | radius 18px; button |
+| 8 | 76.3 | 187 | 13.5 | 28 | fr_sb_22 | overprint |  |  |
+| + | 118 | 183 | 36 | 36 | fr_r_22 | paper | blue | radius 18px; button |
+| (box) | 166 | 167 | 142 | 58 |  |  | bottom 1px solid faint |  |
+| SOUND | 166 | 167 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| soft | 166 | 187 | 40.7 | 28 | fr_sb_22 | overprint |  |  |
+| change | 234.8 | 183 | 73.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
 
-## Settings page two: Device
+## Settings: device
 
 Settings page 2 of 2: Device. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
 
-![Settings page two: Device](reference/settings-page-two-device@2x.png)
+![Settings: device](reference/settings-device@2x.png)
 
 | Element | x | y | w | h | Font | Ink | Fill / border | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
-| ‹ READY | 12 | 10 | 46.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px; hit 44x36 |
-| DEVICE · 2 OF 2 | 209 | 10 | 99 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| (box) | 12 | 28 | 296 | 39 |  |  | bottom 1px solid faint | hit row |
-| WI-FI | 12 | 40.5 | 32 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| home-net | 192.7 | 38 | 115.3 | 18 | fr_r_14 | blue |  |  |
-| CHANGE › | 260 | 42 | 48 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 12 | 67 | 296 | 39 |  |  | bottom 1px solid faint | hit row |
-| TIME ZONE | 12 | 79.5 | 57.6 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| Riyadh, UTC+3 | 158.6 | 77 | 149.4 | 18 | fr_r_14 | blue |  |  |
-| CHANGE › | 260 | 81 | 48 | 13 | mono_sb_10 | blue |  |  |
-| (box) | 12 | 106 | 296 | 39 |  |  | bottom 1px solid faint |  |
-| CLOCK | 12 | 118.5 | 32 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| (box) | 192.4 | 107 | 115.6 | 36 |  |  | 1px solid blue | radius 18px |
-| 12 H | 193.4 | 108 | 56.8 | 34 | mono_sb_12 | paper | blue |  |
-| 24 H | 250.2 | 108 | 56.8 | 34 | mono_sb_12 | blue |  |  |
-| (box) | 12 | 145 | 296 | 39 |  |  | bottom 1px solid faint |  |
-| BRIGHTNESS | 12 | 157.5 | 64 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| − | 142 | 145 | 38 | 38 | fr_r_22 | blue | 1px solid blue | radius 19px; button |
-| 7 boxes, every 11 px | 188 | 152 | 74 | 24 |  |  |  | each 8 wide; heights 6/9/12/15/18/21/24, bottoms aligned; 5 blue, then 2 faint |
-| + | 270 | 145 | 38 | 38 | fr_r_22 | paper | blue | radius 19px; button |
-| Swipe for timings. | 12 | 202 | 110.2 | 16 | fr_r_13 | blue |  |  |
-| hold 3 s to reset | 155.6 | 192 | 152.4 | 36 | mono_sb_12 | overprint | 1px solid overprint | radius 18px; button |
+| (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
+| ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| DEVICE · 2 OF 2 | 90.4 | 15.5 | 149.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| ‹ | 246 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| › | 280 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| (box) | 12 | 39 | 296 | 39 |  |  | bottom 1px solid faint |  |
+| WI-FI | 12 | 51.5 | 32 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| home-net | 162.6 | 49 | 64.2 | 18 | fr_r_14 | blue |  |  |
+| change | 234.8 | 40 | 73.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| (box) | 12 | 78 | 296 | 39 |  |  | bottom 1px solid faint |  |
+| TIME ZONE | 12 | 90.5 | 57.6 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| Riyadh, UTC+3 | 128.5 | 88 | 98.3 | 18 | fr_r_14 | blue |  |  |
+| change | 234.8 | 79 | 73.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| (box) | 12 | 117 | 296 | 39 |  |  | bottom 1px solid faint |  |
+| CLOCK | 12 | 129.5 | 32 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| (box) | 192.4 | 118 | 115.6 | 36 |  |  | 1px solid blue | radius 18px |
+| 12 H | 193.4 | 119 | 56.8 | 34 | mono_sb_12 | paper | blue |  |
+| 24 H | 250.2 | 119 | 56.8 | 34 | mono_sb_12 | blue |  |  |
+| (box) | 12 | 156 | 296 | 39 |  |  | bottom 1px solid faint |  |
+| BRIGHTNESS | 12 | 168.5 | 64 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| − | 146 | 157 | 36 | 36 | fr_r_22 | blue | 1px solid blue | radius 18px; button |
+| 7 boxes, every 11 px | 190 | 163 | 74 | 24 |  |  |  | each 8 wide; heights 6/9/12/15/18/21/24, bottoms aligned; 5 blue, then 2 faint |
+| + | 272 | 157 | 36 | 36 | fr_r_22 | paper | blue | radius 18px; button |
+| ERASE ALL HISTORY | 12 | 207.5 | 108.8 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| hold 3 s | 220.4 | 196 | 87.6 | 36 | mono_sb_12 | overprint | 1px solid overprint | radius 18px; button |
 
 ## Welcome and Wi-Fi setup
 
@@ -635,51 +722,51 @@ First power-on. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
 | Element | x | y | w | h | Font | Ink | Fill / border | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | (plate frame) | 16 | 47 | 112 | 146 |  |  |  |  |
-| HELLO · STEP 1 OF 2 | 144 | 16 | 164 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| A herbarium, one plate at a time. | 144 | 35 | 164 | 69.3 | fr_sbi_22 | blue |  |  |
-| To learn the time, join this Wi-Fi from your phone: | 144 | 110.3 | 164 | 35.1 | fr_r_13 | blue |  |  |
-| herbarium-setup | 144 | 151.4 | 164 | 27 | mono_sb_12 | blue | 1px solid blue |  |
-| set time by hand | 144 | 192 | 145.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| HELLO | 144 | 16 | 164 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| A focus timer that grows a plant each session. | 144 | 35 | 164 | 92.4 | fr_sbi_22 | blue |  |  |
+| To set the clock, join this Wi-Fi from your phone: | 144 | 133.4 | 164 | 35.1 | fr_r_13 | blue |  |  |
+| herbarium-setup | 144 | 174.5 | 164 | 27 | mono_sb_12 | blue | 1px solid blue |  |
+| set time by hand | 144 | 207.5 | 145.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
 
 ## Set the time
 
-By-hand clock: from "set time by hand" on Welcome or "CLOCK NOT SET ›" on Ready. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
+By-hand clock: from "set time by hand" on Welcome or "set clock to save" on Ready. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
 
 ![Set the time](reference/set-the-time@2x.png)
 
 | Element | x | y | w | h | Font | Ink | Fill / border | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
-| ‹ READY | 12 | 10 | 46.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px; hit 44x36 |
-| SET THE TIME | 228.8 | 10 | 79.2 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| (box) | 12 | 36 | 142 | 60 |  |  | bottom 1px solid faint |  |
-| DAY | 12 | 36 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| − | 12 | 52 | 38 | 38 | fr_r_22 | blue | 1px solid blue | radius 19px; button |
-| 9 | 76.2 | 57 | 13.6 | 28 | fr_sb_22 | overprint |  |  |
-| + | 116 | 52 | 38 | 38 | fr_r_22 | paper | blue | radius 19px; button |
-| (box) | 166 | 36 | 142 | 60 |  |  | bottom 1px solid faint |  |
-| MONTH | 166 | 36 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| − | 166 | 52 | 38 | 38 | fr_r_22 | blue | 1px solid blue | radius 19px; button |
-| Dec | 216.7 | 57 | 40.6 | 28 | fr_sb_22 | overprint |  |  |
-| + | 270 | 52 | 38 | 38 | fr_r_22 | paper | blue | radius 19px; button |
-| (box) | 12 | 102 | 142 | 60 |  |  | bottom 1px solid faint |  |
-| YEAR | 12 | 102 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| − | 12 | 118 | 38 | 38 | fr_r_22 | blue | 1px solid blue | radius 19px; button |
-| 2026 | 55.3 | 123 | 55.4 | 28 | fr_sb_22 | overprint |  |  |
-| + | 116 | 118 | 38 | 38 | fr_r_22 | paper | blue | radius 19px; button |
-| (box) | 166 | 102 | 142 | 60 |  |  | bottom 1px solid faint |  |
-| HOUR | 166 | 102 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| − | 166 | 118 | 38 | 38 | fr_r_22 | blue | 1px solid blue | radius 19px; button |
-| 9 | 221.2 | 123 | 31.6 | 28 | fr_sb_22 | overprint |  |  |
-| pm | 234.8 | 135 | 18 | 13 | mono_r_10 | overprint |  |  |
-| + | 270 | 118 | 38 | 38 | fr_r_22 | paper | blue | radius 19px; button |
-| (box) | 12 | 168 | 142 | 60 |  |  | bottom 1px solid faint |  |
-| MINUTE | 12 | 168 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| − | 12 | 184 | 38 | 38 | fr_r_22 | blue | 1px solid blue | radius 19px; button |
-| 05 | 69.2 | 189 | 27.7 | 28 | fr_sb_22 | overprint |  |  |
-| + | 116 | 184 | 38 | 38 | fr_r_22 | paper | blue | radius 19px; button |
-| Wi-Fi can fix it later. | 166 | 168 | 142 | 16 | fr_r_13 | blue |  |  |
-| set clock | 166 | 190 | 142 | 36 | mono_sb_12 | paper | blue, 1px solid blue | radius 18px; button |
+| (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
+| ‹ back | 12 | 10 | 65.2 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| SET THE TIME | 83.2 | 15.5 | 224.8 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| (box) | 12 | 45 | 142 | 58 |  |  | bottom 1px solid faint |  |
+| DAY | 12 | 45 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| − | 12 | 61 | 36 | 36 | fr_r_22 | blue | 1px solid blue | radius 18px; button |
+| 9 | 76.2 | 65 | 13.6 | 28 | fr_sb_22 | overprint |  |  |
+| + | 118 | 61 | 36 | 36 | fr_r_22 | paper | blue | radius 18px; button |
+| (box) | 166 | 45 | 142 | 58 |  |  | bottom 1px solid faint |  |
+| MONTH | 166 | 45 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| − | 166 | 61 | 36 | 36 | fr_r_22 | blue | 1px solid blue | radius 18px; button |
+| Dec | 216.7 | 65 | 40.6 | 28 | fr_sb_22 | overprint |  |  |
+| + | 272 | 61 | 36 | 36 | fr_r_22 | paper | blue | radius 18px; button |
+| (box) | 12 | 106 | 142 | 58 |  |  | bottom 1px solid faint |  |
+| YEAR | 12 | 106 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| − | 12 | 122 | 36 | 36 | fr_r_22 | blue | 1px solid blue | radius 18px; button |
+| 2026 | 55.3 | 126 | 55.4 | 28 | fr_sb_22 | overprint |  |  |
+| + | 118 | 122 | 36 | 36 | fr_r_22 | paper | blue | radius 18px; button |
+| (box) | 166 | 106 | 142 | 58 |  |  | bottom 1px solid faint |  |
+| HOUR | 166 | 106 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| − | 166 | 122 | 36 | 36 | fr_r_22 | blue | 1px solid blue | radius 18px; button |
+| 9 | 221.2 | 126 | 31.6 | 28 | fr_sb_22 | overprint |  |  |
+| pm | 234.8 | 138 | 18 | 13 | mono_r_10 | overprint |  |  |
+| + | 272 | 122 | 36 | 36 | fr_r_22 | paper | blue | radius 18px; button |
+| (box) | 12 | 167 | 142 | 60 |  |  | bottom 1px solid faint |  |
+| MINUTE | 12 | 167 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| − | 12 | 183 | 36 | 36 | fr_r_22 | blue | 1px solid blue | radius 18px; button |
+| 05 | 69.2 | 187 | 27.7 | 28 | fr_sb_22 | overprint |  |  |
+| + | 118 | 183 | 36 | 36 | fr_r_22 | paper | blue | radius 18px; button |
+| Wi-Fi can fix it later. | 166 | 167 | 142 | 16 | fr_r_13 | blue |  |  |
+| set clock | 166 | 189 | 142 | 36 | mono_sb_12 | paper | blue, 1px solid blue | radius 18px; button |
 
 ## Ready (clock not set)
 
@@ -690,13 +777,17 @@ Ready while the clock has never been set. Ground: **paper**. Source: `docs/ui/mo
 | Element | x | y | w | h | Font | Ink | Fill / border | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | (box) | 12 | 10 | 296 | 18 |  |  | bottom 1px solid blue |  |
-| TUE 8 DEC › | 12 | 10 | 72.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px; hit 44x36 |
-| SETTINGS › | 242 | 10 | 66 | 13 | mono_sb_10 | blue |  | letter space 0.6px; hit 44x36 |
-| (box) | 12 | 36 | 118 | 170 |  |  | 1px dashed blue |  |
-| (plate frame) | 26 | 54 | 90 | 117 |  |  |  |  |
-| PLATE 05 | 47 | 175 | 48 | 13 | mono_sb_10 | blue |  |  |
-| What will grow next? | 142 | 42 | 166 | 50.4 | fr_i_24 | blue |  |  |
-| CLOCK NOT SET › | 142 | 100.4 | 96 | 13 | mono_sb_10 | blue |  | letter space 0.4px; hit 44x36 |
-| (box) | 242 | 104.4 | 5 | 5 |  |  | orange | radius 50% |
-| Start drawing | 142 | 122.4 | 166 | 48 | fr_sb_20 | overprint | orange | radius 24px; button |
-| 8 boxes, every 18 px | 142 | 180.4 | 140 | 18 |  |  |  | each 14 wide; heights 18, bottoms aligned; 4 orange, then 4 1px solid blue |
+| CLOCK NOT SET | 12 | 10 | 95.8 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| (box) | 102.8 | 14 | 5 | 5 |  |  | orange | radius 50% |
+| --:-- | 275 | 10 | 33 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| (box) | 12 | 36 | 104 | 112 |  |  | 1px dashed blue |  |
+| (plate frame) | 34 | 52 | 60 | 78 |  |  |  |  |
+| SESSION 5 | 37 | 130 | 54 | 13 | mono_sb_10 | blue |  |  |
+| 8 boxes, every 13 px | 12 | 152 | 101 | 14 |  |  |  | each 10 wide; heights 14, bottoms aligned; 4 orange, then 4 1px solid blue |
+| 4 OF 8 TODAY | 12 | 170 | 104 | 13 | mono_sb_10 | blue |  |  |
+| What will grow next? | 128 | 38 | 180 | 48 | fr_i_24 | blue |  |  |
+| set clock to save › | 128 | 92 | 166.8 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| Start timer | 128 | 134 | 180 | 48 | fr_sb_20 | overprint | orange | radius 24px; button |
+| history | 12 | 194 | 93.8 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| plants 11/24 | 111.8 | 194 | 96.4 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| settings | 214.2 | 194 | 93.8 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |

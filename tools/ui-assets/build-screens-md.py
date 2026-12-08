@@ -11,29 +11,31 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 LAYOUT = os.path.join(ROOT, 'docs/ui/reference/layout.json')
 OUT = os.path.join(ROOT, 'docs/ui/screens.md')
 
-INKS = {'#F6F1E6': 'paper', '#2F52A0': 'blue', '#FF6A2B': 'orange', '#1E2F5C': 'overprint', '#C9C2B2': 'faint'}
+INKS = {'#F6F1E6': 'paper', '#2F52A0': 'blue', '#FF6A2B': 'orange', '#1E2F5C': 'overprint', '#C9C2B2': 'faint', '#758AB9': 'tint'}
 
 # Screen order and the one-line role of each, as in docs/ui-spec.md.
 ORDER = [
     ('ready', 'Home. Idle, after a break, at power-on.'),
-    ('focus', 'During focus (skip appears only in the last 5 minutes; see press-it-early).'),
+    ('focus', 'During focus (finish appears beside pause only in the last 5 minutes; see finish-early).'),
     ('paused', 'After pause.'),
-    ('press-it-early', 'Tap skip in the last 5 minutes of focus.'),
-    ('new-species', 'Between focus and break, first time a species is drawn.'),
-    ('pressed-short-break', 'Focus finished; short break running.'),
-    ('long-break', 'After every Nth plate.'),
-    ('end-of-day', 'Wrap-up page 1 of 5: Day.'),
-    ('unfinished-sketch', 'Day page with a sketch (plate ended early).'),
-    ('day-page-two-n-more', 'Day page 2 when there are more plates than cells.'),
-    ('plate-detail', 'Tap a plate in a wrap-up.'),
-    ('week-wrap-up', 'Wrap-up page 2 of 5: Week.'),
-    ('month-wrap-up', 'Wrap-up page 3 of 5: Month.'),
-    ('year-wrap-up', 'Wrap-up page 4 of 5: Year.'),
-    ('species-collection', 'Wrap-up page 5 of 5: Species.'),
-    ('settings', 'Settings page 1 of 2: Timings.'),
-    ('settings-page-two-device', 'Settings page 2 of 2: Device.'),
+    ('stop-this-session', 'Tap stop on Paused.'),
+    ('finish-early', 'Tap finish in the last 5 minutes of focus.'),
+    ('new-plant', 'Between focus and break, the first time a plant is found. Stays until tapped.'),
+    ('short-break', 'Focus finished; short break running. The title is the plant\'s name.'),
+    ('long-break', 'After every Nth session.'),
+    ('today', 'History page 1 of 4, from "history" on Ready.'),
+    ('unfinished-session', 'Today page with an unfinished session.'),
+    ('today-page-two-n-more', 'Today page 2 when there are more sessions than cells.'),
+    ('session-detail', 'Tap a plant in History or Plants.'),
+    ('week', 'History page 2 of 4.'),
+    ('month', 'History page 3 of 4.'),
+    ('year', 'History page 4 of 4.'),
+    ('plants-common', 'Plants page 1 of 5, from "plants" on Ready (common tier).'),
+    ('plants-milestones', 'Plants page 4 of 5 (milestones tier). Pages 2, 3 and 5 (hours and days, seasons, feats) use the same layout.'),
+    ('settings', 'Settings page 1 of 2: Timings, from "settings" on Ready.'),
+    ('settings-device', 'Settings page 2 of 2: Device.'),
     ('welcome-and-wi-fi-setup', 'First power-on.'),
-    ('set-the-time', 'By-hand clock: from "set time by hand" on Welcome or "CLOCK NOT SET ›" on Ready.'),
+    ('set-the-time', 'By-hand clock: from "set time by hand" on Welcome or "set clock to save" on Ready.'),
     ('ready-clock-not-set', 'Ready while the clock has never been set.'),
 ]
 
@@ -108,8 +110,8 @@ def main():
            'rounded to 0.1 px; round to whole pixels in LVGL. Text boxes are the CSS line box: place an LVGL label at',
            'the same x and y, with the same font, and it lines up within 1 px (LVGL line height = font line height).',
            'Fonts are the `herb_font_*` names in `firmware/src/ui/assets/herb_fonts.h`. Inks are the five tokens.',
-           'Plates (svg rows) are the frame the `herb_plate_images` masks go into. `hit` marks a link whose touch',
-           'area must be enlarged to at least 44 x 36 px (`lv_obj_set_ext_click_area`), or the whole row.', '',
+           'Plates (svg rows) are the frame the `herb_plate_images` masks go into. `hit` marks a small header button',
+           '(24 px drawn) whose touch area must be enlarged to at least 44 x 36 px (`lv_obj_set_ext_click_area`).', '',
            'Read `docs/ui/build-notes.md` first for the rules these tables follow.', '']
     known = [k for k, _ in ORDER]
     for k in [k for k in L if k not in known]:
