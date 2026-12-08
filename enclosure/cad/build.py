@@ -22,8 +22,8 @@ OUT = HERE.parent
 G = 9.81e-3  # N per gram
 
 # ---- masses of bought parts (grams) ----
-BOARD_G = 35.0      # MEASURE: Waveshare 2.8" board incl. glass
-BATTERY_G = 38.0    # ~2000 mAh pouch
+BOARD_G = 38.0      # MEASURE. Estimate for the Waveshare 2.8" board incl. glass and touch panel
+BATTERY_G = 30.0    # LP604050, ~1500 mAh
 SPEAKER_G = 4.0
 STEEL_DENSITY = 7.85e-3   # g / mm^3
 PLA_DENSITY = 1.24e-3
@@ -88,12 +88,16 @@ class Report:
 
 
 def run_checks(p: fb.Params, parts: dict, R: Report):
+    R("Estimated (not measured) inputs: board_stack %.1f, usb_z %.1f, usb_side %+d, button_holes %s, "
+      "screen_offset %s, board weight %.0f g, usb_socket %s" % (p.board_stack, p.usb_z, p.usb_side, p.button_holes,
+                                                              p.screen_offset, BOARD_G, p.usb_socket))
     R(f"Half thickness {p.half_t:.1f} mm (needed for lid: {p.lid_needed:.1f}); "
       f"closed size {p.width:.0f} x {p.depth + p.spine_foot_back:.0f} x {p.top + p.relief * 3 - p.desk:.1f} mm "
       f"(incl. feet and cover relief)")
     base = ["P1_base_shell", "P2_back_cover", "P5_lower_spine", "P7_contents_inlay"]
     lid = list(fb.LID_PARTS)
-    dummies_base = {"ballast": fb.ballast_dummy(p), "battery": fb.battery_dummy(p), "speaker": fb.speaker_dummy(p)}
+    dummies_base = {"ballast": fb.ballast_dummy(p), "under_plate": fb.under_plate_dummy(p),
+                    "battery": fb.battery_dummy(p), "speaker": fb.speaker_dummy(p)}
     dummies_lid = {"board": fb.board_dummy(p)}
 
     # 1) closed-state interference, every pair
@@ -159,6 +163,10 @@ def run_checks(p: fb.Params, parts: dict, R: Report):
     steel = STEEL_DENSITY * bx * by * bz
     c = dummies_base["ballast"].val().Center()
     items.append((steel, c.y, c.z, "ballast"))
+    ux, uy, uz = p.under_plate
+    plate = STEEL_DENSITY * ux * uy * uz
+    c = dummies_base["under_plate"].val().Center()
+    items.append((plate, c.y, c.z, "under_plate"))
     c = dummies_base["battery"].val().Center()
     items.append((BATTERY_G, c.y, c.z, "battery"))
     c = dummies_base["speaker"].val().Center()
@@ -173,7 +181,7 @@ def run_checks(p: fb.Params, parts: dict, R: Report):
     pivot_y = p.axis[0] + p.spine_foot_back - p.spine_corner_r
     pivot_z = p.desk
     R(f"total {M:.0f} g (lid side {lid_m:.0f} g, CoG {lid_cy - p.axis[0]:+.1f} mm from axis); "
-      f"ballast {steel:.0f} g; book CoG y={cy:.1f}; rear tipping edge y={pivot_y:.1f}")
+      f"ballast {steel:.0f} + {plate:.0f} g; book CoG y={cy:.1f}; rear tipping edge y={pivot_y:.1f}")
     restoring = M * G * (pivot_y - cy)  # N*mm
     # push into the screen, normal to the lid face, at two heights
     a = math.radians(p.stop_angle)
@@ -249,6 +257,8 @@ def export(p: fb.Params, parts: dict, R: Report):
     for k, tag in (("P5_lower_spine", "P5"), ("P8_upper_spine", "P8")):
         cq.exporters.export(parts[k].union(fb.print_fin(p, tag)), str(stl / f"{k}_with_fin.stl"),
                             tolerance=0.02, angularTolerance=0.1)
+    # 2D template for the printed contents card (outline + speaker dots), 1:1 in mm
+    cq.exporters.export(cq.Workplane("XY").add(fb.p7_inlay(p).faces(">Z").val()), str(stl / "P7_contents_card_template.dxf"))
     # hinge test piece: the first 40 mm of both spine halves (end knuckles + stop face)
     cut = fb.box(-1, 40, -50, 200, -50, 100)
     for k, tag in (("P5_lower_spine", "T1_hinge_test_lower"), ("P8_upper_spine", "T2_hinge_test_upper")):
@@ -267,6 +277,7 @@ def export(p: fb.Params, parts: dict, R: Report):
         asm.add(fb.open_lid(fb.board_dummy(p), p, ang), name="board_ref", color=cq.Color(0.1, 0.1, 0.1))
         asm.add(fb.ballast_dummy(p), name="ballast_ref", color=cq.Color(0.5, 0.5, 0.5))
         asm.add(fb.battery_dummy(p), name="battery_ref", color=cq.Color(0.6, 0.6, 0.65))
+        asm.add(fb.under_plate_dummy(p), name="under_plate_ref", color=cq.Color(0.5, 0.5, 0.5))
         asm.export(str(step / f"flora_of_focus_{name}.step"))
     R(f"exported {len(parts)} part STLs, 4 cover layer STLs and closed/open assembly STEPs")
 
@@ -389,6 +400,7 @@ def render(p: fb.Params, parts: dict):
         dy = 30 if k in ("P5_lower_spine", "P8_upper_spine") else 0
         shapes.append((s.translate((0, dy, off[k])), col(k)))
     shapes.append((fb.ballast_dummy(p).translate((0, 0, -12)), (0.55, 0.55, 0.58)))
+    shapes.append((fb.under_plate_dummy(p).translate((0, 0, -12)), (0.55, 0.55, 0.58)))
     shapes.append((fb.battery_dummy(p).translate((0, 0, -12)), (0.72, 0.72, 0.78)))
     shapes.append((fb.board_dummy(p).translate((0, 0, 45)), (0.15, 0.15, 0.15)))
     draw(rd / "exploded.png", shapes, 24, -35, "Exploded (closed orientation)", size=(1400, 1400))
