@@ -31,7 +31,21 @@ class DevicePlatform : public app::Platform {
   core::LocalTime localNow() override { return services::clockLocalNow(); }
   uint32_t random() override { return esp_random(); }
   void play(app::Sound s) override { services::soundPlay(s, settings->chime, lidClosed); }
-  void setBacklight(uint8_t pct) override { board::displaySetBacklight(pct); }
+  void setBacklight(uint8_t pct) override {
+    // Screen off = panel asleep too (review F2), not just the backlight.
+    if (pct == 0 && !panelAsleep) {
+      board::displaySetBacklight(0);
+      board::displaySleep(true);
+      panelAsleep = true;
+      return;
+    }
+    if (pct > 0 && panelAsleep) {
+      board::displaySleep(false);
+      panelAsleep = false;
+    }
+    board::displaySetBacklight(pct);
+  }
+  bool panelAsleep = false;
   void savePlate(const core::History& h, const core::Plate& p, int deh) override { storage.savePlate(h, p, deh); }
   void savePending(const core::PendingPlate& p) override { storage.savePending(p); }
   void clearPending() override { storage.clearPending(); }
@@ -126,6 +140,29 @@ bool keyArmed = false;
 bool keyHeld = false;
 uint32_t keyDownMs = 0;
 
+// Light sleep while the screen is dark (review F2). Skipped while a sound
+// plays, the radio is on, or USB is connected (sleep drops the serial log).
+uint32_t pinWokeMs = 0;
+bool pinWoke = false;
+constexpr uint32_t kMaxSleepMs = 60000;   // day change, 9 PM wrap-ups, daily sync: a minute late is fine
+constexpr uint32_t kAfterPinWakeMs = 300;  // let the lid debounce / the tap land before sleeping again
+
+void maybeLightSleep() {
+  if (!theApp->screenOff()) return;
+  if (services::soundBusy() || services::wifiBusy() || board::powerUsbConnected()) return;
+  if (pinWoke && ::millis() - pinWokeMs < kAfterPinWakeMs) return;
+  uint32_t ms = theApp->msUntilDue();
+  if (ms > kMaxSleepMs) ms = kMaxSleepMs;
+  if (ms < 20) return;
+  // Asleep on Ready a tap wakes the screen; with the lid closed only the lid does.
+  const bool touchWakes = !lidClosed;
+  pinWoke = board::powerLightSleep(ms, lidClosed, touchWakes);
+  if (pinWoke) {
+    pinWokeMs = ::millis();
+    board::touchKick();
+  }
+}
+
 void pollPowerKey() {
   const bool down = board::powerKeyDown();
   if (!down) {
@@ -150,6 +187,7 @@ void pollPowerKey() {
 
 void setup() {
   board::powerBegin();  // first: on battery the board turns off without it (review F1)
+  setCpuFrequencyMhz(80);  // review F2: SPI, I2S and Wi-Fi all run at 80 MHz
   Serial.begin(115200);
   delay(100);
   Serial.printf("Flora of Focus booting on %s, battery %d mV\n", board::kName, board::batteryMillivolts());
@@ -199,5 +237,6 @@ void loop() {
     theApp->onLid(closed);
   }
   const uint32_t wait = lv_timer_handler();
+  maybeLightSleep();
   delay(wait < 5 ? wait : 5);
 }

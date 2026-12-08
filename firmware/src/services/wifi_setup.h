@@ -13,6 +13,8 @@ void wifiBegin();
 void wifiStartSetup();
 void wifiStopSetup();
 bool wifiSetupActive();
+// True while the radio is in use (portal, scan, join or sync): no light sleep then.
+bool wifiBusy();
 // Call from loop(): serves the portal, joins the network, syncs the clock.
 void wifiPoll();
 // Saved network name, "" when not set.

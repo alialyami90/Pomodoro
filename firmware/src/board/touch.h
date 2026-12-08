@@ -10,5 +10,8 @@ enum class TouchChip : uint8_t { None, Cst328, Cst3530 };
 TouchChip touchBegin();
 // True while a finger is down; x, y in landscape screen pixels.
 bool touchRead(int16_t& x, int16_t& y);
+// Read the chip on the next touchRead() even without an INT edge (after a
+// light-sleep wake, where the edge that woke us was used up).
+void touchKick();
 
 }  // namespace board

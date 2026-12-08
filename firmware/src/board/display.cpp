@@ -1,6 +1,7 @@
 #include "display.h"
 
 #define LGFX_USE_V1
+#include <Arduino.h>
 #include <LovyanGFX.hpp>
 
 #include "board.h"
@@ -80,6 +81,15 @@ void displayPush(int x, int y, int w, int h, const uint16_t* px) {
   // big-endian, so let LovyanGFX swap while it streams.
   lcd.writePixels(reinterpret_cast<const lgfx::rgb565_t*>(px), w * h);
   lcd.endWrite();
+}
+
+void displaySleep(bool sleep) {
+  if (sleep) {
+    lcd.sleep();
+  } else {
+    lcd.wakeup();
+    delay(5);  // ST7789: 5 ms after sleep-out before the next command
+  }
 }
 
 void displaySetBacklight(uint8_t percent) {
