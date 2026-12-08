@@ -6,9 +6,10 @@ change the mockup in `docs/ui/mockups/`, then run `render-mockups.js` and this s
 Every box is in screen pixels from the top-left of the 320 x 240 landscape screen (x, y, width, height),
 rounded to 0.1 px; round to whole pixels in LVGL. Text boxes are the CSS line box: place an LVGL label at
 the same x and y, with the same font, and it lines up within 1 px (LVGL line height = font line height).
-Fonts are the `herb_font_*` names in `firmware/src/ui/assets/herb_fonts.h`. Inks are the five tokens.
+Fonts are the `herb_font_*` names in `firmware/src/ui/assets/herb_fonts.h`. Inks are the six tokens.
 Plates (svg rows) are the frame the `herb_plate_images` masks go into. `hit` marks a small header button
-(24 px drawn) whose touch area must be enlarged to at least 44 x 36 px (`lv_obj_set_ext_click_area`).
+(24 px drawn) whose touch area must be enlarged to 44 x 36 px: `lv_obj_set_ext_click_area(btn, 6)` on the 32 px
+page arrows (placed 12 px apart, so the areas do not overlap), and on "‹ timer" (already wider than 44).
 
 Read `docs/ui/build-notes.md` first for the rules these tables follow.
 
@@ -183,9 +184,9 @@ History page 1 of 4, from "history" on Ready. Ground: **paper**. Source: `docs/u
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
 | ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
-| TODAY · TUE 8 DEC | 90.4 | 15.5 | 149.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| ‹ | 246 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
-| › | 280 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| TODAY · TUE 8 DEC | 90.4 | 15.5 | 135.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| ‹ | 232 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; opacity 40%; hit 44x36; button |
+| › | 276 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
 | (box) | 12 | 47 | 46 | 78 |  |  | 1px solid blue |  |
 | (plate frame) | 15 | 56 | 40 | 52 |  |  |  |  |
 | 09:02 | 20 | 108 | 30 | 13 | mono_sb_10 | blue |  |  |
@@ -227,9 +228,9 @@ Today page with an unfinished session. Ground: **paper**. Source: `docs/ui/mocku
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
 | ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
-| TODAY · TUE 8 DEC | 90.4 | 15.5 | 149.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| ‹ | 246 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
-| › | 280 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| TODAY · TUE 8 DEC | 90.4 | 15.5 | 135.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| ‹ | 232 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; opacity 40%; hit 44x36; button |
+| › | 276 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
 | (box) | 12 | 47 | 46 | 78 |  |  | 1px solid blue |  |
 | (plate frame) | 15 | 56 | 40 | 52 |  |  |  |  |
 | 09:02 | 20 | 108 | 30 | 13 | mono_sb_10 | blue |  |  |
@@ -288,7 +289,7 @@ Today page 2 when there are more sessions than cells. Ground: **paper**. Source:
 
 ## Session detail
 
-Tap a plant in History or Plants. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
+Tap a plant on the Today page. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
 
 ![Session detail](reference/session-detail@2x.png)
 
@@ -305,6 +306,22 @@ Tap a plant in History or Plants. Ground: **paper**. Source: `docs/ui/mockups/He
 | ‹ prev | 154 | 185 | 73.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
 | next › | 233.2 | 185 | 73.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
 
+## Plant card
+
+Tap a found plant on Plants. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
+
+![Plant card](reference/plant-card@2x.png)
+
+| Element | x | y | w | h | Font | Ink | Fill / border | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
+| ‹ plants | 12 | 10 | 79.6 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| PLANTS · COMMON | 97.6 | 15.5 | 210.4 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| (plate frame) | 16 | 52.5 | 124 | 161 |  |  |  |  |
+| Patience fern | 154 | 49 | 154 | 23.1 | fr_sbi_22 | blue |  |  |
+| Filix patientia | 154 | 76.1 | 154 | 19.8 | fr_i_18 | blue |  |  |
+| FOUND IN ANY SESSION / GROWN 37 TIMES / FIRST FOUND 9 DEC / NO MISPRINT YET | 154 | 101.9 | 154 | 69 | mono_r_10 | blue | 1px solid blue |  |
+
 ## Week
 
 History page 2 of 4. Ground: **paper**. Source: `docs/ui/mockups/HerbWraps.dc.html`.
@@ -315,9 +332,9 @@ History page 2 of 4. Ground: **paper**. Source: `docs/ui/mockups/HerbWraps.dc.ht
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
 | ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
-| WEEK · NOV 29 – DEC 5 | 90.4 | 15.5 | 149.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| ‹ | 246 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
-| › | 280 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| WEEK · NOV 29–DEC 5 | 90.4 | 15.5 | 135.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| ‹ | 232 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| › | 276 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
 | (box) | 12 | 47 | 296 | 133 |  |  | bottom 1px solid blue |  |
 | (plate frame) | 18 | 165 | 26 | 14 |  |  |  |  |
 | (plate frame) | 18 | 150 | 26 | 14 |  |  |  |  |
@@ -392,9 +409,9 @@ History page 3 of 4. Ground: **paper**. Source: `docs/ui/mockups/HerbWraps.dc.ht
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
 | ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
-| MONTH · NOVEMBER | 90.4 | 15.5 | 149.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| ‹ | 246 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
-| › | 280 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| MONTH · NOVEMBER | 90.4 | 15.5 | 135.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| ‹ | 232 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| › | 276 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
 | S | 12 | 45 | 31.4 | 13 | mono_sb_10 | blue |  |  |
 | M | 43.4 | 45 | 31.4 | 13 | mono_sb_10 | blue |  |  |
 | T | 74.8 | 45 | 31.4 | 13 | mono_sb_10 | blue |  |  |
@@ -510,9 +527,9 @@ History page 4 of 4. Ground: **orange**. Source: `docs/ui/mockups/HerbWraps.dc.h
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid overprint |  |
 | ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | overprint | 1px solid overprint | radius 12px; hit 44x36; button |
-| YEAR · 2026 | 90.4 | 15.5 | 149.6 | 13 | mono_sb_10 | overprint |  | letter space 0.6px |
-| ‹ | 246 | 10 | 28 | 24 | mono_sb_12 | overprint | 1px solid overprint | radius 12px; hit 44x36; button |
-| › | 280 | 10 | 28 | 24 | mono_sb_12 | overprint | 1px solid overprint | radius 12px; hit 44x36; button |
+| YEAR · 2026 | 90.4 | 15.5 | 135.6 | 13 | mono_sb_10 | overprint |  | letter space 0.6px |
+| ‹ | 232 | 10 | 32 | 24 | mono_sb_12 | overprint | 1px solid overprint | radius 12px; hit 44x36; button |
+| › | 276 | 10 | 32 | 24 | mono_sb_12 | overprint | 1px solid overprint | radius 12px; hit 44x36; button |
 | Flora of 2026 | 12 | 45 | 150 | 22 | fr_sbi_22 | overprint |  |  |
 | 1,312 | 15 | 77 | 127.7 | 60 | fr_sb_60 | paper |  | letter space -1.8px |
 | 1,312 | 12 | 75 | 150 | 60 | fr_sb_60 | overprint |  | letter space -1.8px |
@@ -570,9 +587,9 @@ Plants page 1 of 5, from "plants" on Ready (common tier). Ground: **paper**. Sou
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
 | ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
-| PLANTS 11/24 | 90.4 | 15.5 | 149.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| ‹ | 246 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
-| › | 280 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| PLANTS 11/24 | 90.4 | 15.5 | 135.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| ‹ | 232 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; opacity 40%; hit 44x36; button |
+| › | 276 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
 | COMMON · ANY SESSION | 12 | 43 | 296 | 13 | mono_sb_10 | blue |  | letter space 0.2px |
 | (box) | 12 | 60 | 96 | 80 |  |  | 1px solid blue |  |
 | (plate frame) | 42 | 65 | 36 | 47 |  |  |  |  |
@@ -608,9 +625,9 @@ Plants page 4 of 5 (milestones tier). Pages 2, 3 and 5 (hours and days, seasons,
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
 | ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
-| PLANTS 11/24 | 90.4 | 15.5 | 149.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| ‹ | 246 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
-| › | 280 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| PLANTS 11/24 | 90.4 | 15.5 | 135.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| ‹ | 232 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| › | 276 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
 | MILESTONES · TOTAL SESSIONS | 12 | 43 | 296 | 13 | mono_sb_10 | blue |  | letter space 0.2px |
 | (box) | 12 | 60 | 96 | 80 |  |  | 1px solid blue |  |
 | (plate frame) | 42 | 65 | 36 | 47 |  |  |  |  |
@@ -643,9 +660,9 @@ Settings page 1 of 2: Timings, from "settings" on Ready. Ground: **paper**. Sour
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
 | ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
-| TIMINGS · 1 OF 2 | 90.4 | 15.5 | 149.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| ‹ | 246 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
-| › | 280 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| TIMINGS · 1 OF 2 | 90.4 | 15.5 | 135.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| ‹ | 232 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; opacity 40%; hit 44x36; button |
+| › | 276 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
 | (box) | 12 | 45 | 142 | 58 |  |  | bottom 1px solid faint |  |
 | FOCUS | 12 | 45 | 142 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
 | − | 12 | 61 | 36 | 36 | fr_r_22 | blue | 1px solid blue | radius 18px; button |
@@ -689,29 +706,29 @@ Settings page 2 of 2: Device. Ground: **paper**. Source: `docs/ui/mockups/HerbEx
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | (box) | 12 | 10 | 296 | 29 |  |  | bottom 1px solid blue |  |
 | ‹ timer | 12 | 10 | 72.4 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
-| DEVICE · 2 OF 2 | 90.4 | 15.5 | 149.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| ‹ | 246 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
-| › | 280 | 10 | 28 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
-| (box) | 12 | 39 | 296 | 39 |  |  | bottom 1px solid faint |  |
-| WI-FI | 12 | 51.5 | 32 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| home-net | 162.6 | 49 | 64.2 | 18 | fr_r_14 | blue |  |  |
-| change | 234.8 | 40 | 73.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
-| (box) | 12 | 78 | 296 | 39 |  |  | bottom 1px solid faint |  |
-| TIME ZONE | 12 | 90.5 | 57.6 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| Riyadh, UTC+3 | 128.5 | 88 | 98.3 | 18 | fr_r_14 | blue |  |  |
-| change | 234.8 | 79 | 73.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
-| (box) | 12 | 117 | 296 | 39 |  |  | bottom 1px solid faint |  |
-| CLOCK | 12 | 129.5 | 32 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| (box) | 192.4 | 118 | 115.6 | 36 |  |  | 1px solid blue | radius 18px |
-| 12 H | 193.4 | 119 | 56.8 | 34 | mono_sb_12 | paper | blue |  |
-| 24 H | 250.2 | 119 | 56.8 | 34 | mono_sb_12 | blue |  |  |
-| (box) | 12 | 156 | 296 | 39 |  |  | bottom 1px solid faint |  |
-| BRIGHTNESS | 12 | 168.5 | 64 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| − | 146 | 157 | 36 | 36 | fr_r_22 | blue | 1px solid blue | radius 18px; button |
-| 7 boxes, every 11 px | 190 | 163 | 74 | 24 |  |  |  | each 8 wide; heights 6/9/12/15/18/21/24, bottoms aligned; 5 blue, then 2 faint |
-| + | 272 | 157 | 36 | 36 | fr_r_22 | paper | blue | radius 18px; button |
-| ERASE ALL HISTORY | 12 | 207.5 | 108.8 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
-| hold 3 s | 220.4 | 196 | 87.6 | 36 | mono_sb_12 | overprint | 1px solid overprint | radius 18px; button |
+| DEVICE · 2 OF 2 | 90.4 | 15.5 | 135.6 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| ‹ | 232 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| › | 276 | 10 | 32 | 24 | mono_sb_12 | blue | 1px solid blue | radius 12px; hit 44x36; button |
+| (box) | 12 | 43 | 296 | 39 |  |  | bottom 1px solid faint |  |
+| WI-FI | 12 | 55.5 | 32 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| home-net | 162.6 | 53 | 64.2 | 18 | fr_r_14 | blue |  |  |
+| change | 234.8 | 44 | 73.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| (box) | 12 | 82 | 296 | 39 |  |  | bottom 1px solid faint |  |
+| TIME ZONE | 12 | 94.5 | 57.6 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| Riyadh, UTC+3 | 128.5 | 92 | 98.3 | 18 | fr_r_14 | blue |  |  |
+| change | 234.8 | 83 | 73.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| (box) | 12 | 121 | 296 | 39 |  |  | bottom 1px solid faint |  |
+| CLOCK | 12 | 133.5 | 32 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| (box) | 192.4 | 122 | 115.6 | 36 |  |  | 1px solid blue | radius 18px |
+| 12 H | 193.4 | 123 | 56.8 | 34 | mono_sb_12 | paper | blue |  |
+| 24 H | 250.2 | 123 | 56.8 | 34 | mono_sb_12 | blue |  |  |
+| (box) | 12 | 160 | 296 | 39 |  |  | bottom 1px solid faint |  |
+| BRIGHTNESS | 12 | 172.5 | 64 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| − | 146 | 161 | 36 | 36 | fr_r_22 | blue | 1px solid blue | radius 18px; button |
+| 7 boxes, every 11 px | 190 | 167 | 74 | 24 |  |  |  | each 8 wide; heights 6/9/12/15/18/21/24, bottoms aligned; 5 blue, then 2 faint |
+| + | 272 | 161 | 36 | 36 | fr_r_22 | paper | blue | radius 18px; button |
+| ERASE ALL HISTORY | 12 | 211.5 | 108.8 | 13 | mono_sb_10 | blue |  | letter space 0.4px |
+| hold 3 s | 220.4 | 200 | 87.6 | 36 | mono_sb_12 | overprint | 1px solid overprint | radius 18px; button |
 
 ## Welcome and Wi-Fi setup
 
@@ -722,11 +739,11 @@ First power-on. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
 | Element | x | y | w | h | Font | Ink | Fill / border | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | (plate frame) | 16 | 47 | 112 | 146 |  |  |  |  |
-| HELLO | 144 | 16 | 164 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
-| A focus timer that grows a plant each session. | 144 | 35 | 164 | 92.4 | fr_sbi_22 | blue |  |  |
-| To set the clock, join this Wi-Fi from your phone: | 144 | 133.4 | 164 | 35.1 | fr_r_13 | blue |  |  |
-| herbarium-setup | 144 | 174.5 | 164 | 27 | mono_sb_12 | blue | 1px solid blue |  |
-| set time by hand | 144 | 207.5 | 145.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
+| HELLO | 144 | 12 | 164 | 13 | mono_sb_10 | blue |  | letter space 0.6px |
+| A focus timer that grows a plant each session. | 144 | 29 | 164 | 88 | fr_sbi_22 | blue |  |  |
+| To set the clock, join this Wi-Fi from your phone: | 144 | 121 | 164 | 33.8 | fr_r_13 | blue |  |  |
+| herbarium-setup | 144 | 158.8 | 164 | 23 | mono_sb_12 | blue | 1px solid blue |  |
+| set time by hand | 144 | 192 | 145.2 | 36 | mono_sb_12 | blue | 1px solid blue | radius 18px; button |
 
 ## Set the time
 

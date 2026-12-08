@@ -40,7 +40,7 @@ Filled: bg blue, label paper. Outline: border 1.5 → 2 px blue (or the screen's
 **Start timer** is the only orange button: height 48, radius 24, bg orange, label `fr_sb_20` overprint.
 Pressed state for every control: bg (or border and label) turns overprint for 120 ms (`LV_STATE_PRESSED` style + a 120 ms transition).
 
-**Header button.** "‹ timer", "‹ today", "‹ back", "‹" and "›": an outline pill 24 px tall, radius 12, 1.5 → 2 px border, label `mono_sb_12`, padding 0 10 (the arrows are 28 wide). `lv_obj_set_ext_click_area(btn, 6)` grows the touch area to at least 44 x 36. The ‹ › pair turns pages exactly like a swipe; on the first page ‹ is drawn at 40% and does nothing (same for › on the last).
+**Header button.** "‹ timer", "‹ today", "‹ back", "‹" and "›": an outline pill 24 px tall, radius 12, 1.5 → 2 px border, label `mono_sb_12`, padding 0 10 (the arrows are 28 wide). `lv_obj_set_ext_click_area(btn, 6)` grows the touch area to at least 44 x 36. Page arrows are 32 wide and 12 px apart (‹ at x 232, › at x 276), so `lv_obj_set_ext_click_area(btn, 6)` gives each a 44 x 36 area with no overlap; titles are right-aligned to end at x 226. The ‹ › pair turns pages exactly like a swipe; on the first page ‹ is drawn at 40% opacity and does nothing (same for › on the last).
 
 **Ready's button row.** Three outline pills, 36 tall, at y 194, x 12 to 308 with 6 px gaps (each about 94 wide, padding 0 4): "history", "plants 11/24" (found / total), "settings". The unseen dot sits 5 px right of "history" inside the pill.
 
@@ -50,7 +50,7 @@ Pressed state for every control: bg (or border and label) turns overprint for 12
 
 **Text from outside.** The Wi-Fi name and the time-zone label come from the phone setup and can hold characters the fonts lack (the fonts are Latin only). Before showing them, replace any glyph the font does not have with `?` (`lv_font_get_glyph_dsc` returns false) and cut to fit with `LV_LABEL_LONG_DOT`.
 
-**Unseen dot.** 5 x 5 orange circle, 5 px right of the "history" label inside its button, vertically centred on the text. Shown while a History summary is waiting. On Ready (clock not set) it sits after "CLOCK NOT SET" in the header.
+**Unseen dot.** 5 x 5 orange circle, 5 px right of the "history" label inside its button, vertically centred on the text. Shown while a History summary is waiting. On Ready (clock not set) a dot of the same look follows "CLOCK NOT SET" in the header: that one is the clock warning, not the unseen-summary dot, which stays on "history".
 
 **Pager dots.** History (4) and Plants (5) only, not Settings: 5 x 5 circles, 5 px apart, centred, bottom edge at y 235. Current page filled, others a 1 px ring, in the screen's text ink.
 
@@ -70,13 +70,17 @@ Pressed state for every control: bg (or border and label) turns overprint for 12
 
 **Week leaves.** `herb_img_leaf_fill` (orange on goal-met days, paper otherwise) under `herb_img_leaf_line` (blue), stacked upward with 1 px gaps; at most 8 per day, the count above is the real number.
 
+**"+3" on Today.** When a day has more sessions than cells, the 8th cell (x 162, y 129, 46 x 78) holds an outline pill 40 x 36, radius 18, `mono_sb_12` "+N", centred horizontally with its bottom 3 px above the time label; it opens Today page two.
+
+**Not drawn yet** (come with the new plant drawings): the misprint corner mark on a Plants cell and the paw print beside the stamp.
+
 **Goal boxes on Ready.** Under the seed sheet: one per session of the daily goal, 14 tall, 3 px apart, in a 104 px row from x 12 at y 152; width = min(10, (104 − 3 × (goal − 1)) / goal), so 12 boxes still fit (about 6 px each). All boxes have a 1.5 → 2 px blue outline; finished sessions are filled orange inside it. "3 OF 8 TODAY" (`mono_sb_10`) sits under them. When the goal is met, the last box carries a tiny stamp ring.
 
 **Near-milestone line.** "3 sessions to something new." in `fr_r_13` under Start timer, only when the next milestone plant is 5 or fewer sessions away.
 
 ## Plates
 
-See `docs/ui/assets.md`. Blue strokes grow by length during focus (one step per minute, 600 ms fade) as `lv_line`s; nothing marks the strokes still to come. At the end, swap to the `line` mask and slide the `fill` mask in. Check on the device that the swap from `lv_line`s to the mask does not visibly jump; if it does, keep the lines and only add the fill. On the blue break screen the same masks are recoloured paper (lines) and orange (fill). A misprint recolours them the other way: lines orange, fill blue (paper lines and blue fill on the break).
+See `docs/ui/assets.md`. Blue strokes grow by length during focus (one step per minute, 600 ms fade) as `lv_line`s; nothing marks the strokes still to come. At the end, swap to the `line` mask and slide the `fill` mask in. Check on the device that the swap from `lv_line`s to the mask does not visibly jump; if it does, keep the lines and only add the fill. On the blue break screen the same masks are recoloured paper (lines) and orange (fill). A misprint recolours them the other way: lines orange, fill blue on paper; on the blue break, lines orange and fill paper (blue fill would vanish); on orange cards, lines overprint and fill paper.
 
 Ready shows no plant at all, only the seed. The plant is picked at Start and named only on the break (or New plant). Unfinished sessions are drawn as the strokes they got, as `lv_line`s, with no outline of the rest. `herb_img_ready_outline` and the `todo` masks are no longer used; the asset PR that adds the new plants removes them.
 
@@ -88,8 +92,8 @@ Ready shows no plant at all, only the seed. The plant is picked at Start and nam
 | Focus tick (each minute) | newest stroke piece fades 0 → 100%; one scale tick turns blue | 600 ms, ease out |
 | Pause / resume | plate and digits 100% ⇄ 45% | 300 ms, ease in-out |
 | Focus ends | bell; screen cuts to blue; fill mask slides from (−3, −2) to its place; stamp drops in with the thunk | fill 300 ms ease out, then stamp 250 ms overshoot; about 600 ms in all |
-| Break: first touch or lid-open | the fill and stamp replay once (fill hidden, then the same 600 ms); that touch does nothing else | once per break |
-| New plant | plate scales 90% → 100%; orange ring slides 6 px into place; stays until "add to collection" | 400 ms ease out |
+| Break: waking touch or lid-open | only if the screen was dimmed or the lid closed when focus ended: the fill and stamp replay once (fill hidden, then the same 600 ms); that touch only wakes, as always | once per break |
+| New plant | plate scales 90% → 100%; orange ring slides 6 px into place; stays until "add to collection" (at break end: bell, header "BREAK OVER", the button goes to Ready) | 400 ms ease out |
 | Break last 10 s | digits opacity 100 → 60 → 100 once a second | 1 s loop, ease in-out |
 | Long break | four cards slide up 12 px and fade in, 80 ms apart | 250 ms each, ease out |
 | History page open | cells or dots appear in order, 40 ms apart | 150 ms fade each |
@@ -137,6 +141,7 @@ From Ali's critique (`/mnt/project-files/ui-review/critique-2026-12-08.md`, issu
 4. Stop is a plain tap with a question, replacing the hidden 1 s hold on "end".
 5. Collection: 24 plants in five tiers, picking rules, misprints and paw prints, and two new screens (Plants: common, Plants: milestones). The species page left History, so History has four pages.
 6. The tap rule: header text is never a link. Ready has a history / plants / settings button row and shows the time of day; every other screen has a "‹ timer" header button and ‹ › page buttons. "+N MORE" and Device "CHANGE ›" became pills; all steppers and toggles are 36 px.
-7. The bell rings at focus end; the thunk goes with the stamp; the ink and stamp replay on the first touch or lid-open during the break; New plant stays until tapped and shows the break countdown.
+7. The bell rings at focus end; the thunk goes with the stamp; the ink and stamp replay when the screen is woken during the break, if it was asleep at zero; New plant stays until tapped and shows the break countdown.
 8. Sessions done before the clock is set are saved and re-dated, not dropped.
 9. Ready's goal boxes moved under the seed sheet with "3 OF 8 TODAY"; Year lists months from the first session; Month drops "24 OF 30".
+10. Review of PR 14: page arrows 32 wide, 12 apart; Plant card added (from Plants, "‹ plants"); Week and Month days are not tappable; Device rows start 4 px lower; Welcome tightened to fit.

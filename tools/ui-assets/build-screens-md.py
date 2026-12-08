@@ -26,7 +26,8 @@ ORDER = [
     ('today', 'History page 1 of 4, from "history" on Ready.'),
     ('unfinished-session', 'Today page with an unfinished session.'),
     ('today-page-two-n-more', 'Today page 2 when there are more sessions than cells.'),
-    ('session-detail', 'Tap a plant in History or Plants.'),
+    ('session-detail', 'Tap a plant on the Today page.'),
+    ('plant-card', 'Tap a found plant on Plants.'),
     ('week', 'History page 2 of 4.'),
     ('month', 'History page 3 of 4.'),
     ('year', 'History page 4 of 4.'),
@@ -109,9 +110,10 @@ def main():
            'Every box is in screen pixels from the top-left of the 320 x 240 landscape screen (x, y, width, height),',
            'rounded to 0.1 px; round to whole pixels in LVGL. Text boxes are the CSS line box: place an LVGL label at',
            'the same x and y, with the same font, and it lines up within 1 px (LVGL line height = font line height).',
-           'Fonts are the `herb_font_*` names in `firmware/src/ui/assets/herb_fonts.h`. Inks are the five tokens.',
+           'Fonts are the `herb_font_*` names in `firmware/src/ui/assets/herb_fonts.h`. Inks are the six tokens.',
            'Plates (svg rows) are the frame the `herb_plate_images` masks go into. `hit` marks a small header button',
-           '(24 px drawn) whose touch area must be enlarged to at least 44 x 36 px (`lv_obj_set_ext_click_area`).', '',
+           '(24 px drawn) whose touch area must be enlarged to 44 x 36 px: `lv_obj_set_ext_click_area(btn, 6)` on the 32 px',
+           'page arrows (placed 12 px apart, so the areas do not overlap), and on "‹ timer" (already wider than 44).', '',
            'Read `docs/ui/build-notes.md` first for the rules these tables follow.', '']
     known = [k for k, _ in ORDER]
     for k in [k for k in L if k not in known]:

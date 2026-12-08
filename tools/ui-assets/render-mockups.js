@@ -79,7 +79,7 @@ function dump(root) {
   const browser = await chromium.launch();
   const layout = {};
   for (const scale of [1, 2]) {
-    const page = await browser.newPage({ viewport: { width: 3300, height: 700 }, deviceScaleFactor: scale });
+    const page = await browser.newPage({ viewport: { width: 3700, height: 700 }, deviceScaleFactor: scale });
     await page.goto('file://' + tmp);
     for (const f of FILES) {
       const src = fs.readFileSync(path.join(MOCKS, f + '.dc.html'), 'utf8');
