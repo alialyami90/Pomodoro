@@ -31,7 +31,7 @@ python build.py --checks      # checks only
 - tip-over: the push into the screen that lifts the front of the book, at screen centre, top row and lid top edge (spec target: 2 N at the lid top edge);
 - board stack vs. lid depth, USB-C plug room, and that every part fits a 140 × 125 mm bed.
 
-Current report (defaults): closed 108 × 104 × 31.4 mm including feet and cover relief, about 383 g. The open lid is sized around the screen: the bezel sits 2 mm from the lid's top edge and leaves only a thin frame around the glass. The book tips at 3.2 N on the screen centre, 2.3 N on the top row and 2.07 N at the lid's top edge (target 2 N, so the margin is thin until the board is weighed). Every STL is a closed, manifold mesh. Full numbers in [renders/report.txt](renders/report.txt).
+Current report (defaults): closed 108 × 107 × 31.4 mm including feet and cover relief, about 376 g. The open lid is sized around the screen: the bezel sits 2 mm from the lid's top edge and leaves only a thin frame around the glass. The book tips at 3.3 N on the screen centre, 2.4 N on the top row and 2.16 N at the lid's top edge (target 2 N, about 8 % margin). Every STL is a closed, manifold mesh. Full numbers in [renders/report.txt](renders/report.txt).
 
 ## Parts
 
@@ -106,4 +106,4 @@ Surface finish: the cloth look comes from print settings rather than modelled te
 - **Estimated board values** (table above). The checks pass with them; re-run when the board is measured.
 - **Wires show at the hinge.** When open, the 7 mm wire passage is visible as a short gap in the gutter between the halves.
 - **Bezel screw bosses** in P3 start over the bezel pocket, a 4.5 mm overhang when printing seam-face down. Most printers manage it; add a small support if yours sags.
-- **Ballast is heavier than the spec's 125 g** (130 g bars + 47 g under-plate, total ≈ 383 g), because the lid's centre of mass sits behind the hinge at the stop. The tip margin at the lid's top edge is only 2.07 N against a 2 N target: weigh the board and re-run. If it comes out short, raise `spine_foot_back` (22 mm now) or the under-plate thickness.
+- **Ballast is heavier than the spec's 125 g** (130 g bars + 47 g under-plate, total ≈ 376 g), because the lid's centre of mass sits behind the hinge at the stop. The tip margin at the lid's top edge is 2.16 N against a 2 N target: weigh the board and battery and re-run. If it comes out short, raise `spine_foot_back` (25 mm now) or the under-plate thickness.

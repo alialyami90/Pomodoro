@@ -18,13 +18,13 @@ The Pomodoro timer's case is a small cloth-bound field album, **Flora of Focus, 
 
 The CAD in `enclosure/` proved the hinge and tip-over numbers and changed a few things. Where this list and the rest of the spec disagree, this list wins.
 
-- **Size:** 108 × 104 × 31.4 mm closed, including feet and the cover relief; ≈ 383 g. The lid is sized around the screen (bezel 2 mm from the lid's top edge), so the open book shows little empty frame. Each half is 14 mm thick, sized for an estimated 9 mm board stack (to be measured).
+- **Size:** 108 × 107 × 31.4 mm closed, including feet and the cover relief; ≈ 376 g. The lid is sized around the screen (bezel 2 mm from the lid's top edge), so the open book shows little empty frame. Each half is 14 mm thick, sized for an estimated 9 mm board stack (to be measured).
 - **Battery:** LP604050 LiPo (6 × 40 × 50 mm, ≈ 1500 mAh), on a 50 × 40 × 3 mm steel plate.
 - **Hinge split:** the hinge zone is two blue parts printed on end: **P5 lower spine** (base side: sloped stop face, two end knuckles, flat rear foot) and a new **P8 upper spine** (lid side: the rounded rear edge and two knuckles). P1 and P3 stop at the joint and carry no knuckles. This makes every part print without supports and makes the whole spine blue cloth.
 - **Lid:** P3 is an open frame; P4 is its back (glued on 1.75 mm filament dowels) and P6 its serviceable front. The board is clamped between P6's locating corners and a foam pad, so mounting holes are optional.
 - **Pins:** two 3 × 30 mm pins, slip fit, held in by two new orange press-in caps (**P9**) at the spine ends. Pry a cap off to pull a pin.
 - **Wires:** the hinge middle is a 7 mm hollow (an MX1.25 plug passes) with radial exits into the lid and the base.
-- **Stability:** a 2 N push at the lid's top edge needs ≈ 177 g of steel (two 12 × 8 × 86 mm bars across the front of the base plus the plate under the battery), not 125 g; it tips at 2.07 N, a thin margin until the board is weighed. The rear of the book rests on P5's flat foot, which reaches 22 mm behind the hinge axis on a 0.5 mm silicone strip; two silicone bumpers (7.9 × 2.2 mm) carry the front.
+- **Stability:** a 2 N push at the lid's top edge needs ≈ 177 g of steel (two 12 × 8 × 86 mm bars across the front of the base plus the plate under the battery), not 125 g; it tips at 2.16 N, about 8 % margin. The rear of the book rests on P5's flat foot, which reaches 25 mm behind the hinge axis on a 0.5 mm silicone strip; two silicone bumpers (7.9 × 2.2 mm) carry the front.
 - **Lid sensor:** it sits behind the bezel at the front centre over its own (fifth) base magnet, away from the corner magnets so they can't hold it on.
 - **USB-C:** the board's port is ≈ 26 mm inside the page edge, so a short USB-C FPC extension brings a female socket to a pocket in the lid's page edge.
 - **Cover art:** a relief redraw of the mock-up cover (stems with petal rings and veined leaves, offset orange discs, a fern), Fraunces italic title on the blue band.

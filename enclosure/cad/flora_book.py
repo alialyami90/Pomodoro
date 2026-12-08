@@ -60,7 +60,7 @@ class Params:
     stop_clear: float = 0.2       # gap between lid rear face and base slope at the stop
     spine_inner_clear: float = 0.4  # radial gap between the lid's round edge and P5
     spine_outer_r: float = 16.0   # P5 outer radius about the axis (closed depth = depth + this)
-    spine_foot_back: float = 22.0 # flat rear foot reaches this far behind the axis (Y)
+    spine_foot_back: float = 25.0 # flat rear foot reaches this far behind the axis (Y)
     rear_pad_t: float = 0.5       # silicone/felt strip under P5's foot (foot is raised by this)
     spine_corner_r: float = 3.0   # rounding of the foot's rear bottom corner
     knuckle_r: float = 5.0        # end-knuckle radius around the pin

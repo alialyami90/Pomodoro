@@ -23,7 +23,7 @@ G = 9.81e-3  # N per gram
 
 # ---- masses of bought parts (grams) ----
 BOARD_G = 38.0      # MEASURE. Estimate for the Waveshare 2.8" board incl. glass and touch panel
-BATTERY_G = 38.0    # LP606050, ~2000 mAh
+BATTERY_G = 30.0    # LP604050, ~1500 mAh
 SPEAKER_G = 4.0
 STEEL_DENSITY = 7.85e-3   # g / mm^3
 PLA_DENSITY = 1.24e-3
