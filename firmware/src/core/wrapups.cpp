@@ -68,4 +68,16 @@ void markSeen(Wrapup w, LocalTime now, const Settings& s, const History& h, Wrap
   }
 }
 
+bool clampMarks(LocalTime now, const Settings& s, const History& h, WrapupMarks& m) {
+  const WrapupTargets t = wrapupTargets(now, s, h);
+  const WrapupMarks before = m;
+  // A mark in the future says nothing about whether the current period was
+  // seen, so it goes back to just before it: the current one shows (again).
+  if (m.day > t.day) m.day = t.day - 1;
+  if (m.week > t.week) m.week = t.week - 7;
+  if (m.month > t.month) m.month = t.month - 1;
+  if (m.year > t.year) m.year = t.year - 1;
+  return m.day != before.day || m.week != before.week || m.month != before.month || m.year != before.year;
+}
+
 }  // namespace core

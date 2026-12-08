@@ -39,9 +39,9 @@ void stepTime(ui::SetTimeModel& t, uint8_t field, int dir) {
   if (t.day > dim) t.day = static_cast<uint8_t>(dim);
 }
 
-int popcount16(uint16_t v) {
+int popcount32(uint32_t v) {
   int n = 0;
-  for (; v; v &= static_cast<uint16_t>(v - 1)) ++n;
+  for (; v; v &= v - 1) ++n;
   return n;
 }
 
@@ -159,7 +159,7 @@ void App::buildWrapup(ui::WrapupModel& m) const {
         ++m.more;
       }
     }
-    m.daySpecies = static_cast<uint8_t>(popcount16(seen));
+    m.daySpecies = static_cast<uint8_t>(popcount32(seen));
   }
 
   // ---- Week
@@ -191,7 +191,7 @@ void App::buildWrapup(ui::WrapupModel& m) const {
     const core::RangeStats r = history_.range(first, last, deh);
     m.monthPlates = r.plates;
     m.monthMinutes = r.minutes;
-    m.monthNewSpecies = static_cast<uint8_t>(popcount16(r.newSpeciesMask));
+    m.monthNewSpecies = static_cast<uint8_t>(popcount32(r.newSpeciesMask));
     const int mon = static_cast<int>(((key % 12) + 12) % 12);
     snprintf(m.monthTitle, sizeof(m.monthTitle), "FLORA \xC2\xB7 %s \xC2\xB7 %u OF %u", kMonLong[mon], r.activeDays,
              m.monthDays);
@@ -268,6 +268,12 @@ ui::SettingsModel App::settingsModel() {
 }
 
 void App::showSettingsPage() { screens_.showSettings(settingsPage_, settingsModel()); }
+
+void App::onPowerOff() {
+  // Plates and the focus in progress are already in flash (saved at session
+  // boundaries); only settings changed on an open Settings page can be pending.
+  leaveSettings();
+}
 
 void App::leaveSettings() {
   // One flash write per visit, not one per stepper press.

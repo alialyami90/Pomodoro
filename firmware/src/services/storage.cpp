@@ -88,7 +88,7 @@ static void backupKey(const char* key, size_t len) {
   free(tmp);
 }
 
-LoadReport Storage::load(core::Settings& s, core::WrapupMarks& m, History& h, int32_t nowMonthKey) {
+LoadReport Storage::load(core::Settings& s, core::WrapupMarks& m, History& h) {
   LoadReport r;
   // Settings: version word + struct. Unknown version or size -> defaults, old blob kept.
   const size_t slen = prefs.getBytesLength("set");
@@ -111,17 +111,20 @@ LoadReport Storage::load(core::Settings& s, core::WrapupMarks& m, History& h, in
   loadKey("meta", Section::Meta, h, buf_, bufCap_, r, historyWritable_);
   loadKey("days", Section::Days, h, buf_, bufCap_, r, historyWritable_);
   loadKey("yrs", Section::Years, h, buf_, bufCap_, r, historyWritable_);
-  // Plates: by date, the current and previous month (sketch-only months too).
-  // Without a valid clock, every month of the years in the totals plus the
-  // last two years is tried. NVS lookups are cheap.
+  // Plates: the two months meta names (version 2). Version-1 meta names none:
+  // then every month of the years in the totals is tried, once, and the next
+  // plate removes what is not kept. NVS lookups are cheap.
+  knownCount_ = 0;
   auto tryMonth = [&](int32_t mk) {
     char key[12];
     monthKeyName(mk, key);
-    if (prefs.isKey(key)) loadKey(key, Section::Plates, h, buf_, bufCap_, r, historyWritable_);
+    if (!prefs.isKey(key)) return;
+    loadKey(key, Section::Plates, h, buf_, bufCap_, r, historyWritable_);
+    if (knownCount_ < kMaxKnownMonths) knownMonths_[knownCount_++] = mk;
   };
-  if (nowMonthKey != INT32_MIN) {
-    tryMonth(nowMonthKey - 1);
-    tryMonth(nowMonthKey);
+  if (h.keptMonth(0) != History::kNoMonth) {
+    tryMonth(h.keptMonth(0));
+    if (h.keptMonth(1) != History::kNoMonth) tryMonth(h.keptMonth(1));
   } else {
     int newest = 0;
     for (size_t i = 0; i < h.yearCount(); ++i)
@@ -129,6 +132,7 @@ LoadReport Storage::load(core::Settings& s, core::WrapupMarks& m, History& h, in
     if (newest > 0)
       for (int32_t mk = (newest - 1) * 12; mk < (newest + 2) * 12; ++mk) tryMonth(mk);
   }
+  h.trimToTwoMonths(s.dayEndHour);
 
   const size_t plen = prefs.getBytesLength("pend");
   if (plen > 0 && plen <= bufCap_ && prefs.getBytes("pend", buf_, plen) == plen) {
@@ -153,9 +157,15 @@ void Storage::savePlate(const History& h, const core::Plate& p, int dayEndHour) 
   if ((n = h.save(Section::Days, buf_, bufCap_))) prefs.putBytes("days", buf_, n);
   if ((n = h.save(Section::Years, buf_, bufCap_))) prefs.putBytes("yrs", buf_, n);
   const int32_t month = History::plateMonth(p, dayEndHour);
-  char key[12];
-  monthKeyName(month, key);
-  if ((n = h.save(Section::Plates, buf_, bufCap_, month, dayEndHour))) prefs.putBytes(key, buf_, n);
+  if (h.keepsMonth(month)) {
+    char key[12];
+    monthKeyName(month, key);
+    if ((n = h.save(Section::Plates, buf_, bufCap_, month, dayEndHour))) prefs.putBytes(key, buf_, n);
+    bool known = false;
+    for (int i = 0; i < knownCount_; ++i) known |= knownMonths_[i] == month;
+    if (!known && knownCount_ < kMaxKnownMonths) knownMonths_[knownCount_++] = month;
+  }
+  forgetMonths(h);
 }
 
 void Storage::savePending(const core::PendingPlate& p) {
@@ -167,13 +177,21 @@ void Storage::clearPending() {
   if (prefs.isKey("pend")) prefs.remove("pend");
 }
 
-void Storage::pruneMonths(int32_t currentMonthKey) {
-  // Plates older than the previous month are not needed (day summaries keep the totals).
-  for (int32_t mk = currentMonthKey - 2; mk >= currentMonthKey - 26; --mk) {
+// Remove month keys the history no longer keeps. Runs only after a plate is
+// saved, so it moves with the data, not with the clock (review F3).
+void Storage::forgetMonths(const History& h) {
+  int keep = 0;
+  for (int i = 0; i < knownCount_; ++i) {
+    const int32_t mk = knownMonths_[i];
+    if (h.keepsMonth(mk)) {
+      knownMonths_[keep++] = mk;
+      continue;
+    }
     char key[12];
     monthKeyName(mk, key);
     if (prefs.isKey(key)) prefs.remove(key);
   }
+  knownCount_ = keep;
 }
 
 void Storage::eraseHistory() {
@@ -189,6 +207,7 @@ void Storage::eraseHistory() {
       if (prefs.isKey(key)) prefs.remove(key);
     }
   historyWritable_ = true;
+  knownCount_ = 0;
 }
 
 }  // namespace services

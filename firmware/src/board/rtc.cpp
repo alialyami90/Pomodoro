@@ -14,6 +14,7 @@ uint8_t bin2bcd(uint8_t v) { return static_cast<uint8_t>(((v / 10) << 4) | (v % 
 
 constexpr uint8_t kRegControl1 = 0x00;
 constexpr uint8_t kRegSeconds = 0x04;  // seconds .. years, 7 registers
+constexpr int kRtcMinYear = 2026;      // earlier dates are treated as "clock not set"
 
 }  // namespace
 
@@ -36,8 +37,18 @@ int64_t rtcRead() {
   uint8_t r[7];
   for (auto& b : r) b = static_cast<uint8_t>(Wire.read());
   if (r[0] & 0x80) return -1;  // OS flag: clock integrity not guaranteed (never set / power lost)
-  const int s = bcd2bin(r[0] & 0x7F), mi = bcd2bin(r[1] & 0x7F), h = bcd2bin(r[2] & 0x3F);
-  const int d = bcd2bin(r[3] & 0x3F), mo = bcd2bin(r[5] & 0x1F), y = 2000 + bcd2bin(r[6]);
+  // A glitched read must not pass for a real date (review F3): every field has
+  // to be valid BCD and in range, and the date no earlier than this firmware.
+  const uint8_t masked[7] = {static_cast<uint8_t>(r[0] & 0x7F), static_cast<uint8_t>(r[1] & 0x7F),
+                             static_cast<uint8_t>(r[2] & 0x3F), static_cast<uint8_t>(r[3] & 0x3F),
+                             static_cast<uint8_t>(r[4] & 0x07), static_cast<uint8_t>(r[5] & 0x1F), r[6]};
+  for (uint8_t v : masked)
+    if ((v & 0x0F) > 9 || (v >> 4) > 9) return -1;
+  const int s = bcd2bin(masked[0]), mi = bcd2bin(masked[1]), h = bcd2bin(masked[2]);
+  const int d = bcd2bin(masked[3]), mo = bcd2bin(masked[5]), y = 2000 + bcd2bin(masked[6]);
+  if (s > 59 || mi > 59 || h > 23 || mo < 1 || mo > 12 || d < 1) return -1;
+  const int dim = core::civilFromDays(core::daysFromCivil(mo == 12 ? y + 1 : y, mo % 12 + 1, 1) - 1).day;
+  if (d > dim || y < kRtcMinYear) return -1;
   return core::localFromCivil(y, mo, d, h, mi, s);
 }
 

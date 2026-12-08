@@ -36,7 +36,6 @@ class Platform {
   // Plates drawn without a real date are not recorded, so no fake date ends up in history.
   virtual bool clockValid() = 0;
   // Called once per new logical day (and at boot): drop plate months that are no longer needed.
-  virtual void pruneMonths(int32_t currentMonthKey) = 0;
   // Set by hand (Set the time screen): local wall time, converted with the saved zone.
   virtual void setLocalTime(core::LocalTime t) = 0;
   // Wi-Fi setup (access point + portal). The portal also sends the phone's time zone.
@@ -65,6 +64,8 @@ class App : public ui::Actions {
   // first tap only wakes it).
   bool onTouch();
   void onLid(bool closed);
+  // The power key was held: save what is unsaved before the battery is cut.
+  void onPowerOff();
 
   // ui::Actions
   void onStart() override;

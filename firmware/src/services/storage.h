@@ -28,24 +28,31 @@ struct LoadReport {
 class Storage {
  public:
   bool begin();
-  // nowMonthKey: year*12 + month-1 from the RTC, or INT32_MIN when the clock is not set.
-  LoadReport load(core::Settings& s, core::WrapupMarks& m, core::History& h, int32_t nowMonthKey);
+  // Loads the plate months named in meta (the two newest months with plates),
+  // never by today's date, so a wrong clock cannot hide or delete plates (F3).
+  LoadReport load(core::Settings& s, core::WrapupMarks& m, core::History& h);
 
   void saveSettings(const core::Settings& s);
   void saveMarks(const core::WrapupMarks& m);
-  // After a plate (finished or sketch): rewrites meta, days, years and the plate's month.
+  // After a plate (finished or sketch): rewrites meta, days, years and the
+  // plate's month, then removes month keys the history no longer keeps.
   void savePlate(const core::History& h, const core::Plate& p, int dayEndHour);
   void savePending(const core::PendingPlate& p);
   void clearPending();
-  // Drop month keys older than the previous month (at day change).
-  void pruneMonths(int32_t currentMonthKey);
   // Settings > Device > reset (hold 3 s): erases history, keeps settings.
   void eraseHistory();
 
   bool historyWritable() const { return historyWritable_; }
 
  private:
+  void forgetMonths(const core::History& h);
+
   bool historyWritable_ = true;
+  // Month keys known to be in flash. Normally the two kept months; after a
+  // load of version-1 data it can be more, until the next plate tidies up.
+  static constexpr int kMaxKnownMonths = 40;
+  int32_t knownMonths_[kMaxKnownMonths];
+  int knownCount_ = 0;
   uint8_t* buf_ = nullptr;
   size_t bufCap_ = 0;
 };

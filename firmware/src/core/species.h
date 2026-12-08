@@ -19,6 +19,10 @@ enum class Species : uint8_t {
 
 constexpr uint8_t kSpeciesCount = static_cast<uint8_t>(Species::Count);
 constexpr uint8_t kNoSpecies = 0xFF;
+// Room in the flash format and the found mask: up to 32 species (review F30),
+// so adding species later needs no new flash format.
+constexpr uint8_t kSpeciesCap = 32;
+static_assert(kSpeciesCount <= kSpeciesCap, "more species than the flash format holds");
 
 struct SpeciesInfo {
   const char* latin;
@@ -40,7 +44,7 @@ struct PickContext {
   int dayEndHour;           // day boundary (settings), so 1 AM still counts as evening
   uint32_t finishedTotal;   // finished plates before this one
   uint16_t streak;          // current streak, not counting this plate
-  uint16_t foundMask;       // bit i set = species i already pressed at least once
+  uint32_t foundMask;       // bit i set = species i already pressed at least once
   uint8_t last;             // species of the previous plate, or kNoSpecies
 };
 
