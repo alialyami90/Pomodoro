@@ -145,4 +145,10 @@ struct Marks {
 };
 Marks rollMarks(Rng& rng);
 
+// Ready's "3 sessions to something new.": sessions until the one that grows
+// the nearest milestone plant not found yet, counting that session (number +
+// 1 - total; 1 when the number is reached but the plant is not grown yet).
+// 0 when none is left.
+uint32_t sessionsToNextMilestone(uint32_t finishedTotal, uint32_t foundMask);
+
 }  // namespace core

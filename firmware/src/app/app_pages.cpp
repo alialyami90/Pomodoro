@@ -49,7 +49,13 @@ int popcount32(uint32_t v) {
 
 // ------------------------------------------------------------------ wrap-ups
 
-void App::onOpenWrapups() {
+void App::onOpenPlants() {
+  // Until the Plants pages are built (milestone 7 part 4), the old species page.
+  core::WrapupTargets t = core::wrapupTargets(p_.localNow(), settings_, history_);
+  openWrapups(t, ui::kPageSpecies);
+}
+
+void App::onOpenHistory() {
   // From the date on Ready. With a wrap-up waiting (the orange dot), open the
   // periods that are due, biggest due page first, so a tapped-away wrap-up can
   // still be seen (review F4). Otherwise the current day, week, month and year.
@@ -442,6 +448,7 @@ void App::onClockSet() {
   autoShown_ = 0;
   const ui::Screens::Kind k = screens_.kind();
   if (k == ui::Screens::Kind::Welcome || k == ui::Screens::Kind::SetTime || k == ui::Screens::Kind::Ready) showReady();
+  else if (k == ui::Screens::Kind::Focus) showFocus();  // "ENDS 11:07" now that the time is known
   else if (k == ui::Screens::Kind::Settings) showSettingsPage();
 }
 

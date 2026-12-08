@@ -106,6 +106,27 @@ int frauncesY(const lv_font_t* f, int px, float cssY) {
   return static_cast<int>(baseline + 0.5f) - (f->line_height - f->base_line);
 }
 
+lv_obj_t* frText(lv_obj_t* parent, const lv_font_t* f, int px, float lh, lv_color_t c, int x, float cssY, int w,
+                 const char* text) {
+  lv_obj_t* l = label(parent, f, c, x, frauncesY(f, px, cssY + (lh - 1.0f) * px / 2.0f), text);
+  if (w > 0) {
+    lv_obj_set_width(l, w);
+    lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
+    lv_obj_set_style_text_line_space(l, static_cast<int>(lh * px + 0.5f) - f->line_height, 0);
+  }
+  return l;
+}
+
+void fitLine(lv_obj_t* l, int w) {
+  lv_obj_update_layout(l);
+  if (lv_obj_get_width(l) <= w) return;
+  lv_obj_set_style_text_letter_space(l, lv_obj_get_style_text_letter_space(l, 0) - 1, 0);
+  lv_obj_update_layout(l);
+  if (lv_obj_get_width(l) <= w) return;
+  lv_obj_set_width(l, w);
+  lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
+}
+
 Digits digits(lv_obj_t* parent, const lv_font_t* f, int px, lv_color_t top, lv_color_t under, int x,
               float cssY, int letterSpace) {
   Digits d;

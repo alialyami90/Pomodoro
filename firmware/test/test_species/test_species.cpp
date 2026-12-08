@@ -186,6 +186,20 @@ static void test_marks_odds() {
   TEST_ASSERT_INT_WITHIN(200, n / 40, paw);
 }
 
+// Ready's near-milestone line counts to the nearest unfound milestone.
+static void test_sessions_to_next_milestone() {
+  // UI review of PR 23: 9 finished reads 2, 10 reads 1, session 11 grows the fiddlehead.
+  TEST_ASSERT_EQUAL_UINT32(4, sessionsToNextMilestone(7, 0));
+  TEST_ASSERT_EQUAL_UINT32(2, sessionsToNextMilestone(9, 0));
+  TEST_ASSERT_EQUAL_UINT32(1, sessionsToNextMilestone(10, 0));   // reached, not grown yet
+  TEST_ASSERT_EQUAL_UINT32(1, sessionsToNextMilestone(12, 0));   // still queued
+  TEST_ASSERT_EQUAL_UINT32(21, sessionsToNextMilestone(10, bit(Species::Fiddlehead)));  // ginkgo at 30
+  uint32_t all = 0;
+  for (uint8_t sp = 0; sp < kSpeciesCount; ++sp) all |= 1u << sp;
+  TEST_ASSERT_EQUAL_UINT32(0, sessionsToNextMilestone(5, all));
+  TEST_ASSERT_EQUAL_UINT32(0, sessionsToNextMilestone(2000, all));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_tiers_have_spec_sizes);
@@ -197,5 +211,6 @@ int main(int, char**) {
   RUN_TEST(test_undated_only_common_and_milestones);
   RUN_TEST(test_pool_weights);
   RUN_TEST(test_marks_odds);
+  RUN_TEST(test_sessions_to_next_milestone);
   return UNITY_END();
 }

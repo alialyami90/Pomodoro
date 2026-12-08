@@ -11,7 +11,9 @@
 #include "app/app.h"
 #include "lvgl.h"
 #include "ui/assets/herb_species.h"
+#include "ui/plant_text.h"
 #include "ui/plate_view.h"
+#include "ui/theme.h"
 #include "ui/screens.h"
 
 namespace {
@@ -43,6 +45,7 @@ void readTouch(lv_indev_t*, lv_indev_data_t* d) {
 bool gClockValid = true;
 int gBacklight = 100;
 int gBells = 0;
+int gSounds[8] = {};
 int gHistorySaves = 0;
 
 class SimPlatform : public app::Platform {
@@ -51,7 +54,8 @@ class SimPlatform : public app::Platform {
   core::LocalTime localNow() override { return gLocal; }
   uint32_t random() override { return 12345; }
   void play(app::Sound s) override {
-    if (s == app::Sound::Bell) ++gBells;
+    if (s == app::Sound::Bell || s == app::Sound::BellAndPress) ++gBells;
+    ++gSounds[static_cast<int>(s)];
     printf("  [sound %d]\n", static_cast<int>(s));
   }
   void setBacklight(uint8_t pct) override {
@@ -159,13 +163,15 @@ int main(int argc, char** argv) {
     void onStart() override { (*a)->onStart(); }
     void onPause() override { (*a)->onPause(); }
     void onResume() override { (*a)->onResume(); }
-    void onEndHeld() override { (*a)->onEndHeld(); }
-    void onSkipAsked() override { (*a)->onSkipAsked(); }
-    void onPressNow() override { (*a)->onPressNow(); }
-    void onKeepDrawing() override { (*a)->onKeepDrawing(); }
+    void onStopAsked() override { (*a)->onStopAsked(); }
+    void onStopNow() override { (*a)->onStopNow(); }
+    void onFinishAsked() override { (*a)->onFinishAsked(); }
+    void onFinishNow() override { (*a)->onFinishNow(); }
+    void onKeepGoing() override { (*a)->onKeepGoing(); }
     void onSkipBreak() override { (*a)->onSkipBreak(); }
-    void onAddToHerbarium() override { (*a)->onAddToHerbarium(); }
-    void onOpenWrapups() override { (*a)->onOpenWrapups(); }
+    void onAddToCollection() override { (*a)->onAddToCollection(); }
+    void onOpenHistory() override { (*a)->onOpenHistory(); }
+    void onOpenPlants() override { (*a)->onOpenPlants(); }
     void onOpenSettings() override { (*a)->onOpenSettings(); }
     void onBackToReady() override { (*a)->onBackToReady(); }
     void onSwipe(int d) override { (*a)->onSwipe(d); }
@@ -222,8 +228,17 @@ int main(int argc, char** argv) {
   settle(app);
   shot("ready");
 
-  tap(225, 146, app);  // Start drawing
+  int fails = 0;
+  auto check = [&](bool ok, const char* what) {
+    if (!ok) {
+      fprintf(stderr, "FAIL: %s\n", what);
+      ++fails;
+    }
+  };
+
+  tap(218, 136, app);  // Start timer
   settle(app);
+  check(screens.kind() == ui::Screens::Kind::Focus, "Start timer starts the focus");
   shot("focus-start");
   advance(18u * 60u * 1000u, app);
   settle(app);
@@ -234,35 +249,52 @@ int main(int argc, char** argv) {
   advance(2u * 60u * 1000u, app);
   settle(app);
   shot("paused");
+  // Stop is a plain tap with a question; keep going goes back to Paused.
+  tap(262, 196, app);  // stop
+  settle(app);
+  check(screens.kind() == ui::Screens::Kind::StopQuestion && app.timer().mode() == core::Mode::Paused,
+        "stop on Paused asks first and stops nothing");
+  shot("stop-this-session");
+  tap(228, 172, app);  // keep going
+  settle(app);
+  check(screens.kind() == ui::Screens::Kind::Paused, "keep going on Stop this session? goes back to Paused");
   tap(187, 196, app);  // resume
   settle(app);
+  check(screens.kind() == ui::Screens::Kind::Focus && app.timer().mode() == core::Mode::Focus, "resume");
   advance(3u * 60u * 1000u, app);
   settle(app);
-  shot("focus-21min-skip");
-  tap(254, 196, app);  // skip -> press it early?
+  shot("focus-21min-finish");
+  tap(259, 196, app);  // finish -> Finish early?
   settle(app);
-  shot("press-early");
-  tap(228, 154, app);  // keep drawing
+  check(screens.kind() == ui::Screens::Kind::FinishEarly, "finish in the last 5 minutes asks first");
+  shot("finish-early");
+  tap(228, 154, app);  // keep going
+  settle(app);
+  check(screens.kind() == ui::Screens::Kind::Focus, "keep going on Finish early? goes back to Focus");
+  app.onTouch();
+  gSounds[static_cast<int>(app::Sound::BellAndPress)] = 0;
   advance(4u * 60u * 1000u - 3000, app);  // almost time up
-  for (int i = 0; i < 40 && screens.kind() != ui::Screens::Kind::NewSpecies && screens.kind() != ui::Screens::Kind::Break; ++i) advance(500, app);
+  for (int i = 0; i < 40 && screens.kind() != ui::Screens::Kind::NewPlant && screens.kind() != ui::Screens::Kind::Break; ++i) advance(500, app);
   settle(app);
-  shot("pressed-short-break-or-new-species");
-  if (screens.kind() == ui::Screens::Kind::NewSpecies) {
-    tap(228, 194, app);  // add to herbarium
+  shot("short-break-or-new-plant");
+  if (screens.kind() == ui::Screens::Kind::NewPlant) {
+    tap(228, 194, app);  // add to collection
     settle(app);
-    shot("pressed-short-break");
+    shot("short-break");
+  } else {
+    check(gSounds[static_cast<int>(app::Sound::BellAndPress)] == 1, "focus end: the bell with the thunk");
   }
   for (int i = 0; i < 40 && screens.kind() != ui::Screens::Kind::Ready; ++i) advance(30000, app);  // break over
   settle(app);
   shot("ready-after-break");
 
   // Long break after the 4th plate of the day.
-  tap(225, 146, app);
+  tap(218, 136, app);
   advance(25u * 60u * 1000u - 3000, app);
   for (int i = 0; i < 40 && screens.kind() == ui::Screens::Kind::Focus; ++i) advance(500, app);
   settle(app);
-  if (screens.kind() == ui::Screens::Kind::NewSpecies) {
-    shot("new-species");
+  if (screens.kind() == ui::Screens::Kind::NewPlant) {
+    shot("new-plant");
     tap(228, 194, app);
     settle(app);
   }
@@ -283,7 +315,7 @@ int main(int argc, char** argv) {
   tap(30, 14, app);  // ‹ READY
   settle(app);
   shot("ready-unseen-dot");  // the day wrap-up is still unseen
-  tap(70, 14, app);  // date -> wrap-ups opening on today
+  tap(59, 212, app);  // history -> wrap-ups opening on today
   settle(app);
   shot("wrapup-day");
   for (int i = 0; i < 3; ++i) swipe(260, 60, 120, app);
@@ -294,7 +326,12 @@ int main(int argc, char** argv) {
   shot("wrapup-species");
   tap(30, 14, app);
   settle(app);
-  tap(280, 14, app);  // SETTINGS
+  tap(160, 212, app);  // plants (the old species page until part 4)
+  settle(app);
+  check(screens.kind() == ui::Screens::Kind::Wrapup, "plants button opens the plants page");
+  tap(30, 14, app);
+  settle(app);
+  tap(261, 212, app);  // settings
   settle(app);
   tap(50, 71, app);  // focus +
   settle(app);
@@ -314,19 +351,9 @@ int main(int argc, char** argv) {
   tap(30, 14, app);        // ‹ READY without saving
   settle(app);
   shot("ready-clock-not-set");
-  tap(170, 105, app);  // the "CLOCK NOT SET ›" label itself
+  tap(211, 110, app);  // "set clock to save ›"
   settle(app);
-  if (screens.kind() != ui::Screens::Kind::SetTime) {
-    fprintf(stderr, "FAIL: tapping CLOCK NOT SET did not open Set the time\n");
-    return 1;
-  }
-  int fails = 0;
-  auto check = [&](bool ok, const char* what) {
-    if (!ok) {
-      fprintf(stderr, "FAIL: %s\n", what);
-      ++fails;
-    }
-  };
+  check(screens.kind() == ui::Screens::Kind::SetTime, "set clock to save opens Set the time");
   gClockValid = true;
   tap(30, 14, app);  // ‹ READY
   settle(app);
@@ -338,7 +365,7 @@ int main(int argc, char** argv) {
   const uint8_t kDay = 1, kWeek = 2;
   check((core::dueWrapups(gLocal, app.settings(), app.history(), app.marks()) & (kDay | kWeek)) == (kDay | kWeek),
         "F4 setup: day and week wrap-ups due");
-  app.onOpenWrapups();
+  app.onOpenHistory();
   settle(app);
   const uint8_t dueAfter = core::dueWrapups(gLocal, app.settings(), app.history(), app.marks());
   check(!(dueAfter & kWeek), "F4: the week folio on screen is marked seen");
@@ -380,7 +407,7 @@ int main(int argc, char** argv) {
     settle(app);
     app.onStart();
     advance(26u * 60u * 1000u, app);
-    if (screens.kind() == ui::Screens::Kind::NewSpecies) app.onAddToHerbarium();
+    if (screens.kind() == ui::Screens::Kind::NewPlant) app.onAddToCollection();
     settle(app);
     return app.timer().isBreak();
   };
@@ -399,37 +426,90 @@ int main(int argc, char** argv) {
   app.onLid(false);
   settle(app);
 
-  // F10: on an empty history the first finished plate is always a new species.
-  // Book open, screen dimmed by the end of focus: the reveal is visible, so
-  // the break starts on its own after 10 s.
+  // New plant (critique, replaces F10's 10 s wait): on an empty history the
+  // first finished session is always a new plant. It stays until tapped while
+  // the break runs under it; at break end the bell rings and it says BREAK OVER.
   app.onTouch();
   app.onBackToReady();
   settle(app);
   app.history().clear();
   app.onStart();
   advance(26u * 60u * 1000u, app);
-  check(app.timer().mode() == core::Mode::Pressed || app.timer().isBreak(), "F10 setup: first plate pressed");
-  advance(15000, app);
-  check(app.timer().isBreak(), "F10: with the book open the break starts after 10 s");
-  app.onSkipBreak();
+  check(screens.kind() == ui::Screens::Kind::NewPlant && app.timer().isBreak(),
+        "New plant: shown with the break running under it");
+  advance(60000, app);
+  check(screens.kind() == ui::Screens::Kind::NewPlant, "New plant: stays until tapped");
+  gBells = 0;
+  advance(5u * 60u * 1000u, app);
   settle(app);
-  // Book closed during focus: the reveal waits for the lid.
+  check(app.timer().mode() == core::Mode::Ready && screens.kind() == ui::Screens::Kind::NewPlant && gBells == 1,
+        "New plant: at break end the bell rings and it stays");
+  shot("new-plant-break-over");
+  tap(228, 194, app);  // add to collection
+  settle(app);
+  check(screens.kind() == ui::Screens::Kind::Ready, "New plant after the break: the button goes to Ready");
+  // Book closed during focus: the break began inside; opening shows New plant.
   app.history().clear();
   app.onStart();
   app.onLid(true);
-  advance(27u * 60u * 1000u, app);
-  check(screens.kind() == ui::Screens::Kind::NewSpecies && !app.timer().isBreak(),
-        "F10: with the book closed New species waits");
-  shot("new-species");
+  advance(26u * 60u * 1000u, app);
+  check(app.timer().isBreak(), "lid closed at focus end: the break keeps running");
   app.onLid(false);
-  advance(15000, app);
-  check(app.timer().isBreak(), "F10: after the lid opens the break starts 10 s later");
+  settle(app);
+  check(screens.kind() == ui::Screens::Kind::NewPlant, "lid opened: New plant is waiting");
+  tap(228, 194, app);
+  settle(app);
+  check(screens.kind() == ui::Screens::Kind::Break, "add to collection during the break shows the break");
+  app.onSkipBreak();
+  settle(app);
+
+  // Replay: focus ends on a dimmed screen. The break keeps it dim; the waking
+  // touch brightens it and replays the press with its thunk, once.
+  {
+    app.onTouch();
+    for (int i = 0; i < 8; ++i) {  // until a session grows a plant already found
+      app.onStart();
+      advance(26u * 60u * 1000u, app);
+      if (screens.kind() != ui::Screens::Kind::NewPlant) break;
+      app.onAddToCollection();
+      app.onSkipBreak();
+      app.onTouch();
+    }
+    check(screens.kind() == ui::Screens::Kind::Break, "replay setup: on the break");
+    check(gBacklight < 80, "replay: a break that began dimmed stays dim");
+    const int presses = gSounds[static_cast<int>(app::Sound::Press)];
+    check(app.onTouch(), "replay: the first touch only wakes");
+    advance(1000, app);
+    check(gBacklight == 80, "replay: the touch brightens the screen");
+    check(gSounds[static_cast<int>(app::Sound::Press)] == presses + 1, "replay: the thunk plays with the replay");
+    app.onTouch();
+    advance(1000, app);
+    check(gSounds[static_cast<int>(app::Sound::Press)] == presses + 1, "replay: only once per break");
+    app.onSkipBreak();
+    settle(app);
+  }
+
+  // Stop now: the session stays as an unfinished one and counts nothing.
+  {
+    app.onTouch();
+    const core::DaySummary before = app.history().day(core::logicalDay(gLocal, 4));
+    app.onStart();
+    advance(3u * 60u * 1000u, app);
+    app.onPause();
+    app.onStopAsked();
+    settle(app);
+    shot("stop-question");
+    app.onStopNow();
+    settle(app);
+    const core::DaySummary after = app.history().day(core::logicalDay(gLocal, 4));
+    check(screens.kind() == ui::Screens::Kind::Ready && after.sketches == before.sketches + 1 &&
+              after.plates == before.plates,
+          "stop now: an unfinished session, nothing counted");
+  }
 
   // F25: reference "Unfinished sketch": 5 finished, goal 8, 1 sketch gives
   // five plates, two empty boxes, then the sketch in the eighth cell.
   {
-    app.onSkipBreak();
-    settle(app);
     app.onTouch();
     app.history().clear();
     const core::LocalTime base = gLocal - 6 * 3600;
@@ -442,7 +522,7 @@ int main(int argc, char** argv) {
       app.history().add(p, 8, 4);
     }
     check(screens.kind() == ui::Screens::Kind::Ready, "F25 setup: on Ready");
-    tap(70, 14, app);  // date -> wrap-ups opening on today
+    tap(59, 212, app);  // history -> opening on today
     settle(app);
     shot("wrapup-day-sketch");
     static ui::WrapupModel m;
@@ -472,7 +552,7 @@ int main(int argc, char** argv) {
     const core::LocalTime realAtStart = gLocal + (realShift - gLocalShift);
     app.onStart();
     advance(26u * 60u * 1000u, app);
-    if (screens.kind() == ui::Screens::Kind::NewSpecies) app.onAddToHerbarium();
+    if (screens.kind() == ui::Screens::Kind::NewPlant) app.onAddToCollection();
     app.onSkipBreak();
     settle(app);
     check(app.history().undatedCount() == 1, "Clock unset: the session is saved, marked undated");
@@ -504,7 +584,7 @@ int main(int argc, char** argv) {
     gClockValid = true;
     app.onClockSet();  // the sync lands during the focus
     advance(16u * 60u * 1000u, app);
-    if (screens.kind() == ui::Screens::Kind::NewSpecies) app.onAddToHerbarium();
+    if (screens.kind() == ui::Screens::Kind::NewPlant) app.onAddToCollection();
     app.onSkipBreak();
     settle(app);
     const core::DayNum realDay = core::logicalDay(realStart, 4);
@@ -541,6 +621,121 @@ int main(int argc, char** argv) {
                pv->lineCount());
       check(pv->lineCount() == subpaths, what);
       delete pv;
+      lv_obj_clean(scr);
+    }
+    lv_obj_delete(scr);
+  }
+
+  // Review of PR 23: a double tap (two taps 130 ms apart) cannot answer a
+  // question it just opened; the second button sits under the finger.
+  {
+    app.onTouch();
+    app.onStart();
+    advance(3u * 60u * 1000u, app);
+    app.onTouch();
+    app.onPause();
+    settle(app);
+    tap(262, 205, app);  // stop, lower half
+    tap(262, 205, app);  // lands on the question's "stop"
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::StopQuestion && app.timer().mode() == core::Mode::Paused,
+          "double tap on stop leaves Stop this session? up");
+    tap(228, 172, app);  // keep going, after the guard
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Paused, "the question answers once the guard is over");
+    app.onResume();
+    advance(18u * 60u * 1000u, app);
+    app.onTouch();
+    settle(app);
+    tap(259, 196, app);  // finish
+    tap(259, 196, app);  // lands on "finish now"
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::FinishEarly && app.timer().mode() == core::Mode::Focus,
+          "double tap on finish leaves Finish early? up");
+    app.onKeepGoing();
+    advance(6u * 60u * 1000u, app);
+    if (screens.kind() == ui::Screens::Kind::NewPlant) app.onAddToCollection();
+    app.onSkipBreak();
+    settle(app);
+  }
+
+  // Review of PR 23: closing the book on New plant during the break ends the
+  // break quietly but keeps New plant, with BREAK OVER, until it is tapped.
+  {
+    app.onTouch();
+    app.history().clear();
+    app.onStart();
+    advance(26u * 60u * 1000u, app);
+    check(screens.kind() == ui::Screens::Kind::NewPlant && app.timer().isBreak(), "lid on New plant: setup");
+    gBells = 0;
+    app.onLid(true);
+    advance(2000, app);
+    app.onLid(false);
+    settle(app);
+    check(app.timer().mode() == core::Mode::Ready && screens.kind() == ui::Screens::Kind::NewPlant && gBells == 0,
+          "lid closed on New plant during the break: the break ends quietly, New plant stays");
+    app.onAddToCollection();
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Ready, "then its button goes to Ready");
+  }
+
+  // Review of PR 23: the 70% heap check must see the worst case, pausing and
+  // resuming with the plant of the most sub-paths fully drawn.
+  {
+    uint8_t big = 0;
+    for (uint8_t sp = 0; sp < HERB_SPECIES_COUNT; ++sp) {
+      int n = 0;
+      for (uint8_t k = 0; k < herb_species[sp].n_strokes; ++k) n += herb_species[sp].strokes[k].n_sub;
+      if (n == HERB_MAX_SUBPATHS) big = sp;
+    }
+    ui::FocusModel fm{};
+    fm.species = big;
+    fm.sessionNo = 7;
+    fm.focusMin = 25;
+    snprintf(fm.date, sizeof(fm.date), "TUE 8 DEC");
+    snprintf(fm.ends, sizeof(fm.ends), "ENDS 11:07");
+    screens.showFocus(fm, false);
+    // Grown minute by minute, as on the device (each piece fades in).
+    for (int p = 40; p <= 1000; p += 40) {
+      screens.focusTick(1500 - p * 3 / 2, static_cast<uint16_t>(p), static_cast<uint8_t>(p / 40), p > 800);
+      advance(700, app);
+    }
+    screens.showPaused(28, true);
+    settle(app);
+    shot("paused-biggest-plant");
+    screens.showStopQuestion(24);
+    settle(app);
+    screens.showFinishEarly(1);
+    settle(app);
+    screens.showPaused(28, false);
+    settle(app);
+    screens.showFocus(fm, true);
+    settle(app);
+    app.onBackToReady();
+    settle(app);
+  }
+
+  // New plant: every plant's name, rule line and note fit the 160 px column
+  // (one line, one line, two lines).
+  {
+    lv_obj_t* scr = lv_obj_create(nullptr);
+    const ui::Fonts& F = ui::fonts();
+    for (uint8_t sp = 0; sp < HERB_SPECIES_COUNT; ++sp) {
+      char name[32], how[48];
+      ui::plantName(name, sizeof(name), sp);
+      ui::plantHow(how, sizeof(how), sp);
+      lv_obj_t* n = ui::label(scr, F.title22, ui::blue(), 0, 0, name);
+      ui::fitLine(n, 154);  // as on the break, the narrowest title column
+      lv_obj_t* h = ui::label(scr, F.mono10b, ui::blue(), 0, 0, how);
+      lv_obj_t* t = ui::frText(scr, F.body13, 13, 1.35f, ui::blue(), 0, 0, 160, ui::plantNote(sp));
+      lv_obj_update_layout(scr);
+      char what[96];
+      snprintf(what, sizeof(what), "New plant: %s fits (name %d, rule %d px wide, note %d px tall)", herb_species[sp].id,
+               static_cast<int>(lv_obj_get_width(n)), static_cast<int>(lv_obj_get_width(h)),
+               static_cast<int>(lv_obj_get_height(t)));
+      check(lv_obj_get_width(n) <= 154 && lv_label_get_long_mode(n) != LV_LABEL_LONG_DOT &&
+                lv_obj_get_width(h) <= 160 && lv_obj_get_height(t) <= 2 * 18 + 2,
+            what);
       lv_obj_clean(scr);
     }
     lv_obj_delete(scr);
