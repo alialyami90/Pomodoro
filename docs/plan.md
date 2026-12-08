@@ -182,7 +182,7 @@ Each milestone ends with something you can flash and try. Milestones 1 to 3 and 
 4. **Bring-up on hardware:** screen rotation and colours, touch (V2 read path in PR 4), clock chip, speaker volume, lid sensor polarity. **Waiting for the board.**
 5. **History and settings:** wrap-ups, species collection, settings, NVS storage, Wi-Fi setup and time sync, set time by hand. This is v1. **Done** (PR 1), apart from checks on hardware.
 6. **Enclosure:** CadQuery source, STEP, STL per part (revisions 1 to 6, PRs 3, 5, 6, 7, 11). **CAD done on estimated board values**; measure the board, re-run, print the hinge test, then the final print.
-7. **UI critique build:** the spec and mockups are merged (PR 14); the firmware, the 23 new plant drawings and the History and Plants sections follow in their own PRs. Ali chose the full critique as the scope. **In progress.**
+7. **UI critique build:** the spec and mockups are merged (PR 14), and all 32 plant drawings are generated (PR 17; common names at most 14 letters). The firmware, which still grows only the first 9 plants, and the History and Plants sections follow in their own PR. Ali chose the full critique as the scope. **In progress.**
 
 Also merged: power key and battery latch (PR 13), power saving while the screen is dark (PR 15: 80 MHz CPU, display sleep, I2S only around a sound, touch on interrupt, light sleep that wakes on the lid, PWR key, touch or the next timer event).
 
