@@ -42,7 +42,7 @@ Current report (defaults): closed 84 × 117 × 31.4 mm including feet and cover 
 | P3 | Lid frame | cream | seam face down | Open frame: P4 is its back, P6 its front. Two 4 mm magnets and a blind pocket for the lid sensor in the strip above the screen, USB-C socket pocket below the board with a 45° backstop gusset behind the socket, button pinholes. The bezel pocket is 0.6 mm deeper than P6 so the lid closes over P7. |
 | P4 | Front cover board | blue + cream + orange + blue | art up | Layered relief, see below. Glued to P3 and P8 on 4 dowels (1.75 mm filament offcuts). |
 | P5 | Lower spine | blue | on its end, **x = 0 end down** | Sloped stop face, two base knuckles, wire passage, flat rear foot (18 mm behind the axis, raised 0.5 mm for a silicone strip). Fixed to P1 with 2 × M2 from inside the tray, plus glue. `P5_lower_spine_with_fin.stl` adds a breakaway stabiliser. |
-| P6 | Plate bezel | cream | visible face down | Window 58.2 × 43.8, engraved 0.9 mm rule (no title, to keep the frame tight), 50 × 6 mm recess for the printed caption label. No snaps: the board, foamed against P4, clamps it, plus 2 × M2 on the hinge side. |
+| P6 | Plate bezel | cream | visible face down | Window 58.2 × 43.8, engraved 0.9 mm rule (no title, to keep the frame tight), 50 × 6 mm recess for the printed caption label. No snap arms (they would widen the frame): two hooks on its front edge slide under a lip in P3, then 2 × M2 on the hinge side hold it. |
 | P7 | Contents plate | cream | flat | Tipped on (glued) on top of P1, like a plate in a herbarium. Or a 0.6 mm printed card, with the dots punched over the speaker holes. |
 | P8 | Upper spine | blue | on its end, **x = 0 end down** | The lid's rounded rear edge and its two knuckles. Fixed to P3 with 2 × M2 from inside the frame, plus glue; P4 overlaps it. `P8_upper_spine_with_fin.stl` adds a breakaway stabiliser. |
 | P9 | Pin cap × 2 | orange | on its end | 3.3 mm peg pressed into the 3.15 pin hole (≈ 0.15 interference) with a drop of CA glue; keeps the pins in. |
@@ -81,7 +81,7 @@ Print settings: PLA (matte for blue parts), 0.4 mm nozzle, 0.2 mm layers, 4 wall
 4. Glue the USB-C socket board into its pocket from inside the lid, in the strip below the board, mouth to the side edge. Put the sensor behind P6's top margin, the board face-down onto P6's locating corners, foam on its back, and plug the extension into the board.
 5. Lay the ballast bars and the under-plate in P2, the battery and speaker in P1. Feed the battery and speaker leads through the hollow middle of the hinge (7 mm, an MX1.25 plug passes) into the lid.
 6. Bring the halves together, slide the pins in from each end, press the P9 caps in.
-7. Plug everything into the board, lay P6 into the lid, then the board face-down on it, and fit P6's two screws.
+7. Plug everything into the board. Hook P6's front edge under the lip in P3, swing it down, and fit its two screws.
 8. Screw P2 on from below, stick on the feet and the rear strip, glue P7 on top of P1, glue in the ribbon and the caption label.
 
 ## Estimated values to refine when the board arrives

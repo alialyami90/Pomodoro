@@ -15,9 +15,9 @@ PASS hard stop: at 108 deg the upper spine would push 371.2 mm^3 into the stop f
   P2_back_cover          16.2 g   CoG y=  39.9 z=   1.2
   P5_lower_spine         17.6 g   CoG y=  94.6 z=   4.2
   P7_contents_inlay       3.5 g   CoG y=  41.0 z=  14.3
-  P3_lid_frame           12.2 g   CoG y= 109.1 z=  65.8
+  P3_lid_frame           12.2 g   CoG y= 109.1 z=  65.7
   P4_front_cover         19.3 g   CoG y= 113.4 z=  55.6
-  P6_plate_bezel          3.4 g   CoG y= 101.2 z=  54.6
+  P6_plate_bezel          3.4 g   CoG y= 101.2 z=  54.8
   P8_upper_spine         12.0 g   CoG y=  94.6 z=  11.7
   caps                    0.2 g   CoG y=  89.0 z=  14.0
   board                  38.0 g   CoG y= 109.0 z=  64.1
@@ -26,7 +26,7 @@ PASS hard stop: at 108 deg the upper spine would push 371.2 mm^3 into the stop f
   battery                30.0 g   CoG y=  48.3 z=   8.6
   speaker                 4.0 g   CoG y=  48.3 z=  10.2
   pins                    2.9 g   CoG y=  89.0 z=  14.0
-total 349 g (lid side 85 g, CoG +18.7 mm from axis); ballast 105 + 66 g; book CoG y=54.7; rear tipping edge y=114.0
+total 350 g (lid side 85 g, CoG +18.7 mm from axis); ballast 105 + 66 g; book CoG y=54.7; rear tipping edge y=114.0
 a push into the screen tips the book at: 3.24 N (screen centre, 68 mm up), 2.41 N (top row of the screen), 2.11 N (top edge of the lid)
 PASS target from the spec: 2 N at the top edge of the open lid
 PASS lid weight alone keeps the book on its feet (restoring moment 203 N*mm)
@@ -40,7 +40,7 @@ PASS   P2_back_cover        prints z-up: footprint   84.0 x   77.0, height    2.
 PASS   P3_lid_frame         prints z-up: footprint   80.0 x   75.0, height   11.4, ~ 12.2 g
 PASS   P4_front_cover       prints z-up: footprint   84.0 x   85.0, height    3.8, ~ 19.3 g
 PASS   P5_lower_spine       prints x-up: footprint   40.0 x   20.7, height   84.0, ~ 17.6 g
-PASS   P6_plate_bezel       prints z-up: footprint   76.4 x   65.2, height    3.2, ~  3.4 g
+PASS   P6_plate_bezel       prints z-up: footprint   76.4 x   66.8, height    3.2, ~  3.4 g
 PASS   P7_contents_inlay    prints z-up: footprint   75.2 x   64.0, height    0.6, ~  3.5 g
 PASS   P8_upper_spine       prints x-up: footprint   26.0 x   19.0, height   84.0, ~ 12.0 g
 PASS   P9_pin_cap           prints x-up: footprint    5.9 x    5.9, height    3.6, ~  0.1 g

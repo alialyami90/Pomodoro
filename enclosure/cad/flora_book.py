@@ -546,6 +546,8 @@ def p3_lid_frame(p: Params) -> cq.Workplane:
     for n in _bezel_notches(p):
         pocket = pocket.cut(n)
     body = body.cut(pocket)                                                  # bezel pocket (+ recess for P7)
+    for h in _front_hooks(p, grow=0.15):
+        body = body.cut(h)                                                   # lips for P6's front hooks
     body = body.cut(box(cx0, cx1, cy0, cy1, z0 - 1, zc + 1))                # open frame (P4 is the back)
     body = body.union(socket_backstop(p))
     # bezel screw bosses on the hinge side (inserts)
@@ -651,11 +653,24 @@ def socket_backstop(p: Params) -> cq.Workplane:
     return prof
 
 
+def _front_hooks(p: Params, grow: float = 0.0):
+    """P6 front-edge hooks: two tongues that slide under a lip in P3's front strip. Fit P6 hooks
+    first, swing it down, then the two hinge-side screws hold it (the board pushes it outward)."""
+    bx0, bx1, by0, by1 = p.bezel_rect
+    zb = p.bezel_face + p.bezel_t
+    cx = p.width / 2
+    out = []
+    for dx in (-20.0, 20.0):
+        out.append(box(cx + dx - 3.0 - grow, cx + dx + 3.0 + grow, by0 - 1.4 - grow, by0 + 0.5,
+                       zb - 0.6 - grow, zb + grow))
+    return out
+
+
 def _snap_sites(p: Params):
     cx0, cx1, cy0, cy1 = p.lid_cavity
     cy = (cy0 + cy1) / 2
-    # none: the board, foamed against P4, clamps P6 on all sides and two M2 screws hold its
-    # hinge edge, so snap arms (which would widen the frame) aren't needed
+    # none: snap arms would widen the frame. P6 is held by two front hooks under a lip in P3
+    # (_front_hooks) and two M2 screws on its hinge edge
     return []
 
 
@@ -671,6 +686,8 @@ def p6_bezel(p: Params, with_text: bool = True) -> cq.Workplane:
     body = box(bx0 + c, bx1 - c, by0 + c, by1 - c, z0, z0 + p.bezel_t)
     for n in _bezel_notches(p, grow=0.2):
         body = body.cut(n)
+    for h in _front_hooks(p):
+        body = body.union(h)
     scx, scy = p.screen_centre
     ww = p.screen_active[0] + 2 * p.screen_window_clear
     wh = p.screen_active[1] + 2 * p.screen_window_clear
