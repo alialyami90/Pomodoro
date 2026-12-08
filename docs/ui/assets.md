@@ -59,11 +59,11 @@ lv_obj_set_style_image_recolor_opa(img, LV_OPA_COVER, 0);
 
 - **line**: the finished drawing, round caps (2.4 units on `l`, 4 on `f`, 5 on `d` and `s`, as in the mockups).
 - **fill**: the orange ink, already shifted 3 right and 2 down (plate units) for the off-register look. Draw it first, then the line on top.
-- **todo**: the dotted outline of the whole drawing (1.2 units, dash 1.5/3 on `l`; 2.2 units, dash 2/5 on `d`). Draw at 55% opacity (`lv_obj_set_style_image_opa(img, 140, 0)`), under the strokes.
+- **todo** (retired 2026-12-08: no dotted outline is shown any more; removed with the next asset build): the dotted outline of the whole drawing (1.2 units, dash 1.5/3 on `l`; 2.2 units, dash 2/5 on `d`). Draw at 55% opacity (`lv_obj_set_style_image_opa(img, 140, 0)`), under the strokes.
 
-Also: `herb_img_ready_outline` (Ready's placeholder: the focus flower dotted, 90 x 117 frame; the real species stays a surprise), and `herb_img_leaf_line` / `herb_img_leaf_fill` (the Week folio leaf, 26 x 14).
+Also: `herb_img_ready_outline` (retired 2026-12-08: Ready now shows an empty sheet and a seed dot; was Ready's placeholder: the focus flower dotted, 90 x 117 frame; the real species stays a surprise), and `herb_img_leaf_line` / `herb_img_leaf_fill` (the Week folio leaf, 26 x 14).
 
-Total image data is about 235 KB of flash.
+Total image data is about 235 KB of flash for the nine plants. With all 32 plants (23 new drawings, line and fill masks at four sizes, and the todo masks removed) expect roughly 550 to 750 KB, well inside the 16 MB flash.
 
 ## Fonts
 
@@ -77,10 +77,10 @@ Both families are SIL Open Font License 1.1; the licences are in `assets/ui/font
 
 ### Drawing a plate during focus
 
-1. Put the `l` **todo** mask at 55% opacity in the 124 x 161 frame.
+1. (Retired 2026-12-08.) No todo mask: start from the empty frame and the seed point.
 2. Grow the blue drawing by length: at each minute tick, the drawn length is `len10 * elapsed / focus`. Walk the strokes in order and draw each complete stroke as `lv_line` (width 3 px, `line_rounded` true, riso blue). The stroke being drawn ends at the exact length (cut the last segment). Each new piece fades in over 600 ms. Only the newest piece is redrawn, so the screen stays calm and cheap.
 3. When the plate is pressed, swap the lines for the `l` **line** mask and bring in the **fill** mask (it slides 3,2 px from under the line, about 300 ms).
 
 `lv_line` takes `lv_point_precise_t` points. Scale the tenths once into a buffer per stroke (`x * 124 / 1000`, `y * 161 / 1300`, rounded); with `LV_USE_FLOAT` on you can keep fractions.
 
-Unfinished sketches on the Day page: the `d` **todo** mask, plus the finished strokes drawn with `lv_line` at scale 0.4 (width 2 px).
+Unfinished sessions on the Today page: only the finished strokes (no todo mask since 2026-12-08), drawn with `lv_line` at scale 0.4 (width 2 px).

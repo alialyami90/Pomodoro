@@ -18,145 +18,129 @@ a{color:#2F52A0}a:hover{color:#FF6A2B}
 <div style="width: 2160px; height: 470px; box-sizing: border-box; padding: 28px 40px; background: #E9E2D2; font-family: 'IBM Plex Mono', monospace; color: #2F52A0; display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; flex-direction: column; gap: 6px">
 <h1 style="margin: 0; font-family: Fraunces, serif; font-style: italic; font-weight: 600; font-size: 34px; line-height: 1">Herbarium · the timer flow</h1>
-<p style="margin: 0; font-family: Fraunces, serif; font-size: 15px; max-width: 1200px; color: #2A3F73">Landscape 320×240, actual size. Two riso inks on paper: blue for drawing, orange for finished things. Every focus session draws one botanical plate.</p>
+<p style="margin: 0; font-family: Fraunces, serif; font-size: 15px; max-width: 1200px; color: #2A3F73">Landscape 320×240, actual size. Two riso inks on paper: blue for drawing, orange for finished things. Every focus session grows one plant, drawn stroke by stroke, and it is named only when it is done.</p>
 </div>
 <div style="display: flex; gap: 32px; align-items: flex-start">
 <div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
 <div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #F6F1E6; color: #2F52A0; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
-<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><span><span data-hit="44x36">TUE 8 DEC ›</span><span style="display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #FF6A2B; margin-left: 4px; vertical-align: 1px"></span></span><span><span data-hit="44x36">SETTINGS ›</span></span></div>
-<div style="display: flex; gap: 12px; margin-top: 8px">
-<div style="width: 118px; height: 170px; border: 1.5px dashed #2F52A0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; box-sizing: border-box">
-<svg width="90" height="117" viewBox="0 0 100 130" aria-hidden="true" >
-<g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{next.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g>
-<g fill="none" stroke="#2F52A0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{next.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g>
-<g fill="none" stroke="#2F52A0" stroke-width="1.2" stroke-dasharray="1.5 3" opacity="0.55"><sc-for list="{{next.todo}}" as="d" hint-placeholder-count="3"><path d="{{d}}"></path></sc-for></g>
-</svg>
-<span style="font-size: 10px; font-weight: 600">PLATE 04</span>
+<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><span>TUE 8 DEC</span><span>10:42 AM</span></div>
+<div style="display: flex; gap: 12px; margin-top: 8px; height: 150px">
+<div style="width: 104px; display: flex; flex-direction: column; gap: 4px">
+<div style="height: 112px; border: 1.5px dashed #2F52A0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 4px; box-sizing: border-box">
+<svg width="60" height="78" viewBox="0 0 100 130" aria-hidden="true"><circle cx="50" cy="124" r="5" fill="#2F52A0"></circle></svg>
+<span style="font-size: 10px; font-weight: 600">SESSION 4</span>
 </div>
-<div style="flex: 1; display: flex; flex-direction: column; gap: 8px; padding-top: 6px">
-<div style="font-family: Fraunces, serif; font-style: italic; font-size: 24px; line-height: 1.05">What will grow next?</div>
+<div style="display: flex; gap: 3px" aria-label="3 of 8 today"><sc-for list="{{today}}" as="d" hint-placeholder-count="8"><span style="width: 10px; height: 14px; border: 1.5px solid #2F52A0; background: {{d}}; box-sizing: border-box"></span></sc-for></div>
+<div style="font-size: 10px; font-weight: 600">3 OF 8 TODAY</div>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px; padding-top: 2px">
+<div style="font-family: Fraunces, serif; font-style: italic; font-size: 24px; line-height: 1">What will grow next?</div>
 <div style="font-size: 10px; line-height: 1.4">25 min focus, then 5 off.</div>
-<button style="height: 48px; border-radius: 24px; border: 0; background: #FF6A2B; color: #1E2F5C; font-family: Fraunces, serif; font-weight: 600; font-size: 20px">Start drawing</button>
-<div style="display: flex; gap: 4px; margin-top: 2px" aria-label="3 of 8 plates done today">
-<sc-for list="{{today}}" as="d" hint-placeholder-count="8"><span style="width: 14px; height: 18px; border: 1.5px solid #2F52A0; background: {{d}}; box-sizing: border-box"></span></sc-for>
+<button style="height: 48px; border-radius: 24px; border: 0; background: #FF6A2B; color: #1E2F5C; font-family: Fraunces, serif; font-weight: 600; font-size: 20px">Start timer</button>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.3">3 sessions to something new.</div>
 </div>
 </div>
-</div>
+<div style="position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; gap: 6px"><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap; flex: 1; padding: 0 4px">history<span style="display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #FF6A2B; margin-left: 5px; vertical-align: 1px"></span></button><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap; flex: 1; padding: 0 4px">plants 11/32</button><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap; flex: 1; padding: 0 4px">settings</button></div>
 </div>
 <div style="font-size: 13px; font-weight: 600">Ready</div>
-<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">Home screen. The next plate waits as a dotted outline, so the species is a surprise. One big button. Tap the date to open wrap-ups.</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">Home. An empty sheet with a seed: what grows is a surprise until the break. Start timer is the one big action. The header only shows the date and time; everything tappable is a labelled button in the bottom row.</div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
 <div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #F6F1E6; color: #2F52A0; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
-<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><span>PLATE 04 · DRAWING</span><span>TUE 8 DEC</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><span>FOCUS · SESSION 4</span><span>ENDS 11:07</span></div>
 <div style="display: flex; gap: 10px; margin-top: 6px">
-<div style="width: 126px; height: 180px; display: flex; align-items: center; justify-content: center"><svg width="124" height="161" viewBox="0 0 100 130" aria-hidden="true" >
-<g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{fern.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g>
-<g fill="none" stroke="#2F52A0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{fern.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g>
-<g fill="none" stroke="#2F52A0" stroke-width="1.2" stroke-dasharray="1.5 3" opacity="0.55"><sc-for list="{{fern.todo}}" as="d" hint-placeholder-count="3"><path d="{{d}}"></path></sc-for></g>
-</svg></div>
+<div style="width: 126px; height: 180px; display: flex; align-items: center; justify-content: center"><svg width="124" height="161" viewBox="0 0 100 130" aria-hidden="true"><g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{fern.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g><g fill="none" stroke="#2F52A0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{fern.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g></svg></div>
 <div style="flex: 1; display: flex; flex-direction: column; gap: 3px; padding-top: 4px">
-<div style="font-family: Fraunces, serif; font-style: italic; font-size: 18px; line-height: 1.05">Filix patientia</div>
-<div style="font-size: 10px; letter-spacing: .02em">PATIENCE FERN · NO. 4</div>
+<div style="font-family: Fraunces, serif; font-style: italic; font-size: 18px; line-height: 1.05">Something is growing.</div>
+<div style="font-size: 10px; letter-spacing: .02em">NAMED AT THE END</div>
 <div style="position: relative; font-family: Fraunces, serif; font-weight: 600; font-size: 60px; line-height: 1; letter-spacing: -0.03em; margin-top: 4px"><span style="position: absolute; left: 3px; top: 2px; color: #FF6A2B">07:18</span><span style="position: relative; display: block; color: #2F52A0">07:18</span></div>
-<div style="display: flex; gap: 2px; align-items: flex-end; height: 10px" aria-label="18 of 25 minutes"><sc-for list="{{mins}}" as="t" hint-placeholder-count="25"><span style="width: 2px; height: {{t.h}}px; background: {{t.c}}"></span></sc-for></div>
-<div style="display: flex; gap: 6px; margin-top: auto"><button style="height: 36px; padding: 0 16px; width: auto; border-radius: 18px; border: 1.5px solid #2F52A0; background: #2F52A0; color: #F6F1E6; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600">pause</button></div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end; height: 10px" aria-label="18 of 25 minutes"><sc-for list="{{mins}}" as="t" hint-placeholder-count="25"><span style="width: 3px; height: {{t.h}}px; background: {{t.c}}"></span></sc-for></div>
+<div style="display: flex; gap: 6px; margin-top: auto"><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #2F52A0; background: #2F52A0; color: #F6F1E6; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap; padding: 0 16px">pause</button></div>
 </div>
 </div>
 </div>
 <div style="font-size: 13px; font-weight: 600">Focus</div>
-<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">The plant draws itself stroke by stroke over 25 minutes. Strokes still to come wait as faint dots. Scale-bar ticks count the minutes. Nothing else moves.</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">The plant draws itself stroke by stroke from the seed: stem, then leaves, then flower. No outline and no name until it is done. The scale shows minutes: blue is done, the lighter tint is still to come.</div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
 <div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #F6F1E6; color: #2F52A0; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
-<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><span>PLATE 04 · PAUSED</span><span>TUE 8 DEC</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><span>PAUSED · SESSION 4</span><span>TUE 8 DEC</span></div>
 <div style="display: flex; gap: 10px; margin-top: 6px">
-<div style="width: 126px; height: 180px; display: flex; align-items: center; justify-content: center; opacity: .45"><svg width="124" height="161" viewBox="0 0 100 130" aria-hidden="true" >
-<g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{fern.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g>
-<g fill="none" stroke="#2F52A0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{fern.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g>
-<g fill="none" stroke="#2F52A0" stroke-width="1.2" stroke-dasharray="1.5 3" opacity="0.55"><sc-for list="{{fern.todo}}" as="d" hint-placeholder-count="3"><path d="{{d}}"></path></sc-for></g>
-</svg></div>
+<div style="width: 126px; height: 180px; display: flex; align-items: center; justify-content: center; opacity: .45"><svg width="124" height="161" viewBox="0 0 100 130" aria-hidden="true"><g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{fern.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g><g fill="none" stroke="#2F52A0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{fern.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g></svg></div>
 <div style="flex: 1; display: flex; flex-direction: column; gap: 3px; padding-top: 4px">
-<div style="font-family: Fraunces, serif; font-style: italic; font-size: 18px; line-height: 1.05">Ink drying…</div>
-<div style="font-size: 10px; letter-spacing: .02em">PAUSED 2 MIN AGO</div>
+<div style="font-family: Fraunces, serif; font-style: italic; font-size: 18px; line-height: 1.05">Paused</div>
+<div style="font-size: 10px; letter-spacing: .02em">STOPS IN 28 MIN IF LEFT</div>
 <div style="position: relative; font-family: Fraunces, serif; font-weight: 600; font-size: 60px; line-height: 1; letter-spacing: -0.03em; margin-top: 4px; opacity: .45"><span style="position: absolute; left: 3px; top: 2px; color: #FF6A2B">07:18</span><span style="position: relative; display: block; color: #2F52A0">07:18</span></div>
-<div style="display: flex; gap: 2px; align-items: flex-end; height: 10px" aria-label="18 of 25 minutes"><sc-for list="{{mins}}" as="t" hint-placeholder-count="25"><span style="width: 2px; height: {{t.h}}px; background: {{t.c}}"></span></sc-for></div>
-<div style="display: flex; gap: 6px; margin-top: auto"><button style="height: 36px; padding: 0 16px; width: auto; border-radius: 18px; border: 1.5px solid #2F52A0; background: #2F52A0; color: #F6F1E6; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600">resume</button><button style="height: 36px; padding: 0 16px; width: auto; border-radius: 18px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600">end</button></div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end; height: 10px" aria-label="18 of 25 minutes"><sc-for list="{{mins}}" as="t" hint-placeholder-count="25"><span style="width: 3px; height: {{t.h}}px; background: {{t.c}}"></span></sc-for></div>
+<div style="display: flex; gap: 6px; margin-top: auto"><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #2F52A0; background: #2F52A0; color: #F6F1E6; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap; padding: 0 16px">resume</button><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap; padding: 0 16px">stop</button></div>
 </div>
 </div>
 </div>
 <div style="font-size: 13px; font-weight: 600">Paused</div>
-<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">The drawing fades back and the time turns to an outline. Ending early keeps the plate as an unfinished sketch, so it never counts toward the goal.</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">The drawing so far fades back with the time. Stop is a plain tap and asks first (see Stop this session?). A pause longer than 30 minutes stops the session, and the line under the title says when.</div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
 <div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #2F52A0; color: #F6F1E6; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
-
 <div style="display: flex; gap: 10px; height: 100%">
-<div style="position: relative; width: 132px; display: flex; align-items: center; justify-content: center"><svg width="124" height="161" viewBox="0 0 100 130" aria-hidden="true" >
-<g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{fernDone.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g>
-<g fill="none" stroke="#F6F1E6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{fernDone.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g>
-
-</svg>
+<div style="position: relative; width: 132px; display: flex; align-items: center; justify-content: center"><svg width="124" height="161" viewBox="0 0 100 130" aria-hidden="true"><g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{fernDone.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g><g fill="none" stroke="#F6F1E6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{fernDone.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g></svg>
 <div style="position: absolute; right: -6px; bottom: 10px; width: 60px; height: 60px; border-radius: 50%; border: 2px solid #FF6A2B; color: #FF6A2B; transform: rotate(-14deg); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; line-height: 1.15; text-align: center">NO. 4<br>11:35<br>8 DEC</div>
 </div>
-<div style="flex: 1; display: flex; flex-direction: column; gap: 6px; padding-top: 8px">
-<div style="font-family: Fraunces, serif; font-style: italic; font-weight: 600; font-size: 34px; line-height: 1">Pressed.</div>
-<div style="font-family: Fraunces, serif; font-size: 14px; line-height: 1.35">Five minutes off the page. Look out a window.</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px; padding-top: 8px">
+<div style="font-family: Fraunces, serif; font-style: italic; font-weight: 600; font-size: 22px; line-height: 1.05">Patience fern</div>
+<div style="font-size: 10px; letter-spacing: .02em; font-weight: 600">SESSION DONE</div>
+<div style="font-family: Fraunces, serif; font-size: 14px; line-height: 1.35; margin-top: 4px">Five-minute break. Look out a window.</div>
 <div style="position: relative; font-family: Fraunces, serif; font-weight: 600; font-size: 40px; line-height: 1; letter-spacing: -0.03em; margin-top: 2px"><span style="position: absolute; left: 3px; top: 2px; color: #FF6A2B">04:12</span><span style="position: relative; display: block; color: #F6F1E6">04:12</span></div>
-<button style="margin-top: auto; align-self: flex-start; height: 36px; padding: 0 16px; border-radius: 18px; border: 1.5px solid #F6F1E6; background: transparent; color: #F6F1E6; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600">skip break →</button>
+<button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #F6F1E6; background: transparent; color: #F6F1E6; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap; margin-top: auto; align-self: flex-start; padding: 0 16px">skip break →</button>
 </div>
 </div>
 </div>
-<div style="font-size: 13px; font-weight: 600">Pressed + short break</div>
-<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">The finished plant gets its orange ink, slightly off-register like a real riso print, and a stamp with number and time. A soft paper-press thunk plays.</div>
+<div style="font-size: 13px; font-weight: 600">Short break</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">The finished plant gets its orange ink and stamp, and its name is the title: this is the reveal. The bell rings as focus ends; the stamp lands with the soft thunk. The first touch or lid-open during the break replays the ink and stamp.</div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
 <div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #FF6A2B; color: #1E2F5C; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
-
-<div style="display: flex; flex-direction: column; gap: 8px; height: 100%">
-<div style="display: flex; justify-content: space-between; align-items: baseline">
+<div style="display: flex; flex-direction: column; gap: 5px; height: 100%">
 <span style="font-family: Fraunces, serif; font-style: italic; font-weight: 600; font-size: 34px; line-height: 1">Long break.</span>
-<div style="position: relative; font-family: Fraunces, serif; font-weight: 600; font-size: 34px; line-height: 1; letter-spacing: -0.03em;"><span style="position: absolute; left: 3px; top: 2px; color: #F6F1E6">14:32</span><span style="position: relative; display: block; color: #1E2F5C">14:32</span></div>
-</div>
-<div style="font-family: Fraunces, serif; font-size: 14px">Four plates bound into a folio. Go for a walk.</div>
-<div style="display: flex; gap: 8px; margin-top: 4px">
+<div style="font-family: Fraunces, serif; font-size: 14px">Four sessions done. Go for a walk.</div>
+<div style="font-size: 10px; font-weight: 600">NEW: PATIENCE FERN</div>
+<div style="display: flex; gap: 8px; margin-top: 2px">
 <sc-for list="{{folio}}" as="f" hint-placeholder-count="4">
-<div style="width: 66px; height: 96px; background: #F6F1E6; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 4px; box-sizing: border-box">
+<div style="width: 66px; height: 92px; background: #F6F1E6; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 4px; box-sizing: border-box">
 <svg width="52" height="68" viewBox="0 0 100 130" aria-hidden="true"><g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{f.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g><g fill="none" stroke="#2F52A0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{f.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g></svg>
 <span style="font-size: 10px; font-weight: 600; color: #2F52A0">{{f.n}}</span>
 </div>
 </sc-for>
 </div>
-<button style="margin-top: auto; align-self: flex-start; height: 36px; padding: 0 16px; border-radius: 18px; border: 1.5px solid #1E2F5C; background: transparent; color: #1E2F5C; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600">skip break →</button>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto">
+<div style="position: relative; font-family: Fraunces, serif; font-weight: 600; font-size: 34px; line-height: 1; letter-spacing: -0.03em"><span style="position: absolute; left: 3px; top: 2px; color: #F6F1E6">14:32</span><span style="position: relative; display: block; color: #1E2F5C">14:32</span></div>
+<button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #1E2F5C; background: transparent; color: #1E2F5C; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap; padding: 0 16px">skip break →</button>
+</div>
 </div>
 </div>
 <div style="font-size: 13px; font-weight: 600">Long break</div>
-<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">After every 4th plate. The four plates sit together like a little folio. Orange ink fills the whole screen so it reads as a real pause.</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">After every 4th session. The four plants sit together, and the line at the bottom names the one just grown. Orange fills the whole screen so it reads as a real pause.</div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
 <div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #F6F1E6; color: #2F52A0; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
-<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><span>NEW SPECIMEN</span><span>COLLECTION 9 / 9</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><span>NEW PLANT</span><span>BREAK 04:12</span></div>
 <div style="display: flex; gap: 10px; margin-top: 6px">
 <div style="position: relative; width: 126px; height: 180px; display: flex; align-items: center; justify-content: center">
 <div style="position: absolute; left: 15px; top: 20px; width: 104px; height: 104px; border-radius: 50%; border: 2px solid #FF6A2B; box-sizing: border-box"></div>
-<svg style="position: relative" width="124" height="161" viewBox="0 0 100 130" aria-hidden="true" >
-<g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{nepeta.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g>
-<g fill="none" stroke="#2F52A0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{nepeta.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g>
-
-</svg>
+<svg style="position: relative" width="124" height="161" viewBox="0 0 100 130" aria-hidden="true"><g transform="translate(3 2)" fill="#FF6A2B"><sc-for list="{{nepeta.fill}}" as="d" hint-placeholder-count="2"><path d="{{d}}"></path></sc-for></g><g fill="none" stroke="#2F52A0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><sc-for list="{{nepeta.done}}" as="d" hint-placeholder-count="5"><path d="{{d}}"></path></sc-for></g></svg>
 </div>
 <div style="flex: 1; display: flex; flex-direction: column; gap: 4px; padding-top: 4px">
-<div style="font-family: Fraunces, serif; font-style: italic; font-weight: 600; font-size: 22px; line-height: 1.05">Nepeta cataria</div>
-<div style="font-size: 10px; letter-spacing: .02em">CATNIP · THE RARE ONE</div>
-<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.35; margin-top: 4px">Found on a 7-day streak. Every cat you know will approve.</div>
-<button style="margin-top: auto; height: 40px; border-radius: 20px; border: 0; background: #2F52A0; color: #F6F1E6; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600">add to herbarium</button>
+<div style="font-family: Fraunces, serif; font-style: italic; font-weight: 600; font-size: 22px; line-height: 1.05">Catnip</div>
+<div style="font-family: Fraunces, serif; font-style: italic; font-size: 18px; line-height: 1.1">Nepeta cataria</div>
+<div style="font-size: 10px; letter-spacing: .02em; font-weight: 600">FEAT · 7-DAY STREAK</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.35; margin-top: 2px">Every cat you know will approve.</div>
+<div style="font-size: 10px; letter-spacing: .02em">12 OF 32 PLANTS FOUND</div>
+<button style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1.5px solid #2F52A0; background: #2F52A0; color: #F6F1E6; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap; margin-top: auto">add to collection</button>
 </div>
 </div>
 </div>
-<div style="font-size: 13px; font-weight: 600">New species</div>
-<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">Most plates are common species. Rare ones unlock with streaks and milestones, so there is always something to collect. Catnip is the rarest.</div>
+<div style="font-size: 13px; font-weight: 600">New plant</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">Shown when focus ends on a plant never found before, before the break screen. It stays until tapped; the break already counts down in the header. The line under the name says how it was found.</div>
 </div>
-
 </div>
 </div>
 </x-dc>
@@ -198,18 +182,14 @@ const sp = SPECIES.find((s) => s.id === id) || SPECIES[0];
 const n = progress >= 1 ? sp.lines.length : Math.round(sp.lines.length * progress);
 return { latin: sp.latin, common: sp.common, done: sp.lines.slice(0, n), todo: sp.lines.slice(n), fill: progress >= 1 ? sp.fill : [] };
 };
-
-const mins = Array.from({ length: 25 }, (_, i) => ({ h: i % 5 === 4 ? 10 : 6, c: i < 18 ? '#2F52A0' : '#C9C2B2' }));
-const fd = plate('fern', 1);
+const mins = Array.from({ length: 25 }, (_, i) => ({ h: i % 5 === 4 ? 10 : 6, c: i < 18 ? '#2F52A0' : '#758AB9' }));
 return {
-next: { done: [], fill: [], todo: plate('focalis', 0).todo },
 today: ['#FF6A2B', '#FF6A2B', '#FF6A2B', 'transparent', 'transparent', 'transparent', 'transparent', 'transparent'],
-fern: plate('fern', 0.7),
-fernDone: fd,
+fern: { ...plate('fern', 0.7), fill: [] },
+fernDone: plate('fern', 1),
 mins,
 nepeta: plate('nepeta', 1),
-folio: ['focalis', 'tulip', 'monstera', 'fern'].map((id, i) => ({ ...plate(id, 1), n: 'NO. ' + (i + 1) })),
-fern: plate('fern', 0.7)
+folio: ['focalis', 'tulip', 'monstera', 'fern'].map((id, i) => ({ ...plate(id, 1), n: 'NO. ' + (i + 1) }))
 };
 }
 }

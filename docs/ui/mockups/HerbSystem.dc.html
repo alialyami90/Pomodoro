@@ -17,29 +17,29 @@ a{color:#2F52A0}a:hover{color:#FF6A2B}
 </helmet>
 <div style="width: 2240px; height: 600px; box-sizing: border-box; padding: 28px 40px; background: #E9E2D2; font-family: 'IBM Plex Mono', monospace; color: #2F52A0; display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; flex-direction: column; gap: 6px">
-<h1 style="margin: 0; font-family: Fraunces, serif; font-style: italic; font-weight: 600; font-size: 34px; line-height: 1">Herbarium · settings, style and species</h1>
-<p style="margin: 0; font-family: Fraunces, serif; font-size: 15px; max-width: 1200px; color: #2A3F73">The settings screen, the visual rules every screen follows, and the nine species that can grow.</p>
+<h1 style="margin: 0; font-family: Fraunces, serif; font-style: italic; font-weight: 600; font-size: 34px; line-height: 1">Herbarium · settings, style and plants</h1>
+<p style="margin: 0; font-family: Fraunces, serif; font-size: 15px; max-width: 1200px; color: #2A3F73">The settings screen, the visual rules every screen follows, and the nine plants drawn so far (32 are planned).</p>
 </div>
 <div style="display: flex; gap: 32px; align-items: flex-start">
 <div style="display: flex; flex-direction: column; gap: 8px; width: 320px">
 <div style="width: 320px; height: 240px; border-radius: 6px; overflow: hidden; background: #F6F1E6; color: #2F52A0; box-sizing: border-box; padding: 10px 12px; position: relative; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
-<div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><span><span data-hit="44x36">‹ READY</span></span><span>TIMINGS · 1 OF 2</span></div>
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; row-gap: 6px; margin-top: 8px">
+<div style="display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px"><button data-hit="44x36" style="height: 24px; padding: 0 10px; border-radius: 12px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap; flex: none">‹ timer</button><span style="flex: 1; text-align: right; padding-right: 2px">TIMINGS · 1 OF 2</span><button data-hit="44x36" style="height: 24px; opacity: .4; width: 32px; padding: 0; border-radius: 12px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap; flex: none">‹</button><button data-hit="44x36" style="height: 24px; width: 32px; padding: 0; border-radius: 12px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600; white-space: nowrap; flex: none; margin-left: 6px">›</button></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; row-gap: 3px; margin-top: 6px">
 <sc-for list="{{settings}}" as="s" hint-placeholder-count="6">
 <div style="display: flex; flex-direction: column; gap: 3px; border-bottom: 1px solid #C9C2B2; padding-bottom: 5px">
 <span style="font-size: 10px; font-weight: 600; letter-spacing: .04em">{{s.label}}</span>
 <sc-if value="{{!s.pill}}"><div style="display: flex; align-items: center; justify-content: space-between">
-<button aria-label="Decrease" style="width: 38px; height: 38px; border-radius: 19px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: Fraunces; font-size: 22px; padding: 0">−</button>
+<button aria-label="Decrease" style="width: 36px; height: 36px; border-radius: 18px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: Fraunces; font-size: 22px; padding: 0">−</button>
 <span style="font-family: Fraunces, serif; font-weight: 600; font-size: 22px; color: #1E2F5C">{{s.value}}<span style="font-family: 'IBM Plex Mono'; font-size: 10px; font-weight: 400"> {{s.unit}}</span></span>
-<button aria-label="Increase" style="width: 38px; height: 38px; border-radius: 19px; border: 0; background: #2F52A0; color: #F6F1E6; font-family: Fraunces; font-size: 22px; padding: 0">+</button>
+<button aria-label="Increase" style="width: 36px; height: 36px; border-radius: 18px; border: 0; background: #2F52A0; color: #F6F1E6; font-family: Fraunces; font-size: 22px; padding: 0">+</button>
 </div></sc-if>
-<sc-if value="{{s.pill}}"><div style="display: flex; align-items: center; justify-content: space-between; height: 38px"><span style="font-family: Fraunces, serif; font-weight: 600; font-size: 22px; color: #1E2F5C">{{s.value}}</span><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600">change ›</button></div></sc-if>
+<sc-if value="{{s.pill}}"><div style="display: flex; align-items: center; justify-content: space-between; height: 36px"><span style="font-family: Fraunces, serif; font-weight: 600; font-size: 22px; color: #1E2F5C">{{s.value}}</span><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600">change</button></div></sc-if>
 </div>
 </sc-for>
 </div>
 </div>
 <div style="font-size: 13px; font-weight: 600">Settings</div>
-<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">Focus, short and long break, how often the long break comes, daily goal, and chime. Two columns of big buttons, sized for a fingertip on a small screen.</div>
+<div style="font-family: Fraunces, serif; font-size: 13px; line-height: 1.4; color: #2A3F73">From "settings" on Ready. Focus, short and long break, how often the long break comes, daily goal, and sound. The arrows or a swipe open the device page.</div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px"><div style="width: 980px; height: 400px; background: #F6F1E6; box-sizing: border-box; padding: 20px 24px; display: grid; grid-template-columns: 300px 330px 1fr; gap: 28px; box-shadow: 0 6px 18px rgba(47,82,160,.22)">
 <div style="display: flex; flex-direction: column; gap: 12px">
@@ -53,22 +53,22 @@ a{color:#2F52A0}a:hover{color:#FF6A2B}
 <div style="font-size: 11px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px">TYPE</div>
 <div><div style="font-family: Fraunces, serif; font-weight: 600; font-size: 56px; line-height: 1; color: #FF6A2B">07:18</div><div style="font-size: 10px">FRAUNCES SEMIBOLD · TIMER 60 / 40 / 28 PX</div></div>
 <div><div style="font-family: Fraunces, serif; font-style: italic; font-size: 24px; line-height: 1.1">Filix patientia</div><div style="font-size: 10px">FRAUNCES ITALIC · NAMES, TITLES 34 / 22 / 18 PX</div></div>
-<div><div style="font-family: Fraunces, serif; font-size: 14px">Five minutes off the page.</div><div style="font-size: 10px">FRAUNCES REGULAR · MESSAGES 14 / 13 PX</div></div>
-<div><div style="font-size: 12px; font-weight: 600; letter-spacing: .06em">PLATE 04 · TUE 8 DEC</div><div style="font-size: 10px">IBM PLEX MONO · LABELS, DATA 12 / 10 / 9 PX</div></div>
+<div><div style="font-family: Fraunces, serif; font-size: 14px">Five-minute break.</div><div style="font-size: 10px">FRAUNCES REGULAR · MESSAGES 14 / 13 PX</div></div>
+<div><div style="font-size: 12px; font-weight: 600; letter-spacing: .06em">FOCUS · SESSION 4</div><div style="font-size: 10px">IBM PLEX MONO · LABELS, DATA 12 / 10 / 9 PX</div></div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 12px">
 <div style="font-size: 11px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px">PIECES</div>
-<div style="display: flex; gap: 8px; align-items: center"><button style="height: 36px; padding: 0 16px; border-radius: 18px; border: 0; background: #2F52A0; color: #F6F1E6; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600">pause</button><button style="height: 36px; padding: 0 16px; border-radius: 18px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600">skip</button><button style="height: 44px; padding: 0 20px; border-radius: 22px; border: 0; background: #FF6A2B; color: #1E2F5C; font-family: Fraunces; font-size: 17px; font-weight: 600; white-space: nowrap">Start drawing</button></div>
-<div style="font-family: Fraunces, serif; font-size: 12px; color: #2A3F73">Pills only. Filled blue is the main action, outline is secondary, orange is reserved for Start.</div>
+<div style="display: flex; gap: 8px; align-items: center"><button style="height: 36px; padding: 0 16px; border-radius: 18px; border: 0; background: #2F52A0; color: #F6F1E6; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600">pause</button><button style="height: 36px; padding: 0 16px; border-radius: 18px; border: 1.5px solid #2F52A0; background: transparent; color: #2F52A0; font-family: 'IBM Plex Mono'; font-size: 12px; font-weight: 600">stop</button><button style="height: 44px; padding: 0 20px; border-radius: 22px; border: 0; background: #FF6A2B; color: #1E2F5C; font-family: Fraunces; font-size: 17px; font-weight: 600; white-space: nowrap">Start timer</button></div>
+<div style="font-family: Fraunces, serif; font-size: 12px; color: #2A3F73">Anything tappable is a pill at least 36 px tall with a plain label; header text is never a link. Filled blue is the main action, outline is secondary, orange is reserved for Start.</div>
 <div style="display: flex; gap: 18px; align-items: center">
 <div style="width: 60px; height: 60px; border-radius: 50%; border: 2px solid #FF6A2B; color: #FF6A2B; transform: rotate(-14deg); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 9px; font-weight: 600; line-height: 1.3; text-align: center">NO. 4<br>11:35<br>8 DEC</div>
 <div style="display: flex; gap: 2px; align-items: flex-end; height: 10px"><sc-for list="{{mins}}" as="t" hint-placeholder-count="25"><span style="width: 2px; height: {{t.h}}px; background: {{t.c}}"></span></sc-for></div>
 </div>
-<div style="font-family: Fraunces, serif; font-size: 12px; color: #2A3F73">The stamp marks every finished plate. The scale bar shows minutes, with a longer tick every 5.</div>
+<div style="font-family: Fraunces, serif; font-size: 12px; color: #2A3F73">The stamp marks every finished session. The scale bar shows minutes, with a longer tick every 5; minutes still to come use the 65% blue tint #758AB9.</div>
 <div style="font-family: Fraunces, serif; font-size: 12px; line-height: 1.5; color: #2A3F73; border-top: 1px solid #C9C2B2; padding-top: 8px">Rules: two inks only. Orange fills sit 3 px right and 2 px down from the blue lines, like a slightly off-register print. No gradients, no shadows, no rounded cards on the device. Lines are 2.4 px.</div>
 </div>
 </div><div style="font-size: 13px; font-weight: 600">Style sheet</div></div><div style="display: flex; flex-direction: column; gap: 8px"><div style="width: 760px; height: 400px; background: #F6F1E6; box-sizing: border-box; padding: 16px 20px; box-shadow: 0 6px 18px rgba(47,82,160,.22); display: flex; flex-direction: column; gap: 8px">
-<div style="font-size: 11px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px">THE NINE SPECIES</div>
+<div style="font-size: 11px; font-weight: 600; letter-spacing: .06em; border-bottom: 1.5px solid #2F52A0; padding-bottom: 4px">THE NINE PLANTS DRAWN SO FAR · 23 MORE PLANNED</div>
 <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
 <sc-for list="{{all}}" as="p" hint-placeholder-count="9">
 <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center">
@@ -79,7 +79,7 @@ a{color:#2F52A0}a:hover{color:#FF6A2B}
 </div>
 </sc-for>
 </div>
-</div><div style="font-size: 13px; font-weight: 600">Species set</div></div>
+</div><div style="font-size: 13px; font-weight: 600">Plant set</div></div>
 </div>
 </div>
 </x-dc>
@@ -122,17 +122,17 @@ const n = progress >= 1 ? sp.lines.length : Math.round(sp.lines.length * progres
 return { latin: sp.latin, common: sp.common, done: sp.lines.slice(0, n), todo: sp.lines.slice(n), fill: progress >= 1 ? sp.fill : [] };
 };
 
-const rules = { focalis: 'COMMON', fern: 'COMMON', tulip: 'MORNINGS', monstera: 'COMMON', daisy: 'COMMON', lavender: 'EVENINGS', ginkgo: '30 PLATES', typha: '100 PLATES', nepeta: '7-DAY STREAK' };
+const rules = { focalis: 'COMMON', fern: 'COMMON', tulip: 'HOURS · MORNINGS', monstera: 'COMMON', daisy: 'COMMON', lavender: 'HOURS · EVENINGS', ginkgo: 'MILESTONE · 30', typha: 'MILESTONE · 100', nepeta: 'FEAT · 7-DAY STREAK' };
 return {
 settings: [
 { label: 'FOCUS', value: '25', unit: 'min' },
 { label: 'SHORT BREAK', value: '5', unit: 'min' },
 { label: 'LONG BREAK', value: '15', unit: 'min' },
 { label: 'LONG BREAK EVERY', value: '4th', unit: '' },
-{ label: 'DAILY GOAL', value: '8', unit: 'plates' },
-{ label: 'CHIME', value: 'soft', unit: '', pill: true }
+{ label: 'DAILY GOAL', value: '8', unit: '' },
+{ label: 'SOUND', value: 'soft', unit: '', pill: true }
 ],
-mins: Array.from({ length: 25 }, (_, i) => ({ h: i % 5 === 4 ? 10 : 6, c: i < 18 ? '#2F52A0' : '#C9C2B2' })),
+mins: Array.from({ length: 25 }, (_, i) => ({ h: i % 5 === 4 ? 10 : 6, c: i < 18 ? '#2F52A0' : '#758AB9' })),
 all: SPECIES.map((s) => ({ ...plate(s.id, 1), common: s.common.toUpperCase(), rule: rules[s.id] }))
 };
 }
