@@ -270,7 +270,7 @@ def design_cutpaper(W, H):
 def design_label(W, H):
     """C: plain blue cloth with a pasted library label: double rule, a small ginkgo, title, volume;
     a cream rule round the cover like a blind-stamped border."""
-    lw, lh = 70.0, 46.0
+    lw, lh = min(70.0, W - 20.0), 46.0
     x0, y0 = (W - lw) / 2, (H - lh) / 2
     label = rrect(x0, y0, x0 + lw, y0 + lh, 1.0)
     r1 = frame(x0 + 2.2, y0 + 2.2, x0 + lw - 2.2, y0 + lh - 2.2, VEIN, 0.4)
