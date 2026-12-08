@@ -81,7 +81,7 @@ Print settings: PLA (matte for blue parts), 0.4 mm nozzle, 0.2 mm layers, 4 wall
 4. Glue the USB-C socket board into its pocket from inside the lid, in the strip below the board, mouth to the side edge. Put the sensor behind P6's top margin, the board face-down onto P6's locating corners, foam on its back, and plug the extension into the board.
 5. Lay the ballast bars and the under-plate in P2, the battery and speaker in P1. Feed the battery and speaker leads through the hollow middle of the hinge (7 mm, an MX1.25 plug passes) into the lid.
 6. Bring the halves together, slide the pins in from each end, press the P9 caps in.
-7. Plug everything into the board, snap P6 into the lid and fit its two screws.
+7. Plug everything into the board, lay P6 into the lid, then the board face-down on it, and fit P6's two screws.
 8. Screw P2 on from below, stick on the feet and the rear strip, glue P7 on top of P1, glue in the ribbon and the caption label.
 
 ## Estimated values to refine when the board arrives
