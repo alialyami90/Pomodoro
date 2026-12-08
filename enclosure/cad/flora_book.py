@@ -91,7 +91,7 @@ class Params:
     usb_opening: tuple = (9.4, 3.6)  # USB-C receptacle mouth in the page edge (W x H, rounded)
     usb_socket: tuple = (14.0, 12.0, 5.2)  # MEASURE on arrival: FPC extension's female socket board, Y x X x Z
     usb_plug: tuple = (8.6, 2.8)    # FPC extension's male plug body at the board end (W x H)
-    button_holes: list = field(default_factory=lambda: [(-12.0, 7.7), (12.0, 7.7)])  # (y, z) like usb
+    button_holes: list = field(default_factory=lambda: [(-12.0, 7.0), (12.0, 7.0)])  # MEASURE (y, z) like usb; kept clear of P3's back face
     button_hole_d: float = 1.8    # pin-press holes for BOOT / RESET / PWR
 
     # ---- bezel P6 ----
