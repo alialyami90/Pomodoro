@@ -147,3 +147,10 @@ It looks like a print you would hang up, and the timer flow is disciplined: one 
 3. Is this a herbarium or an icon set? What would make a plate a plate: a typed label, a strip of tape, a hand-written date?
 4. Why does a desk object that knows the date refuse to tell the time?
 5. What arrives in month six? The storage is already laid out for updates over Wi-Fi (no update feature is built yet), so a "seed packet" of new plants could be the second half of the gift.
+
+## Addendum, same day: owner observation promoted to a priority issue
+
+**6. [P1] The links at the top don't look like buttons.** Ali had to guess that tapping the date opens the history screens. The report had this only under heuristic 6 and the minor list; it is a priority.
+- Why it matters: the date and "SETTINGS ›" are 10 px header text. Nothing marks them as tappable, and nothing says the date leads to the summaries and the collection.
+- Fix: header text is information only and is never a link. Anything tappable looks like a button (an outline pill with a plain label, 36 px tall or more). The home screen gets a visible row of labelled buttons at the bottom ("history", "plants 11/24", "settings"), and its header shows the date and the time of day. Back links on the other screens become small outline buttons ("‹ timer"). Summary pages get a visible cue for the next page so the swipe isn't a guess.
+- Suggested command: `/impeccable layout`
