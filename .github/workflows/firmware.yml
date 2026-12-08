@@ -43,6 +43,14 @@ jobs:
           cmake --build build/sim -j
           mkdir -p build/shots
           ./build/sim/flora_sim build/shots
+      - name: UI simulator, system malloc (ASan sees every LVGL object)
+        run: |
+          SAN="-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer"
+          CLIB="-DLV_USE_STDLIB_MALLOC=LV_STDLIB_CLIB"
+          cmake -S sim -B build/sim-clib -DLVGL_DIR=/tmp/lvgl -DCMAKE_C_FLAGS="$SAN $CLIB" -DCMAKE_CXX_FLAGS="$SAN $CLIB" -DCMAKE_EXE_LINKER_FLAGS="$SAN"
+          cmake --build build/sim-clib -j
+          mkdir -p build/shots-clib
+          ./build/sim-clib/flora_sim build/shots-clib
       - uses: actions/upload-artifact@v4
         with:
           name: ui-sim-screenshots

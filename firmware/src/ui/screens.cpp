@@ -375,18 +375,9 @@ void Screens::showNewSpecies(const NewSpeciesModel& m) {
   plate_ = new PlateView(s, 13, 43);
   plate_->setSpecies(m.species);
   plate_->setPressed(blue(), false);
-  // Scale up gently.
-  lv_obj_t* fr = plate_->frame();
-  lv_obj_set_style_transform_pivot_x(fr, 62, 0);
-  lv_obj_set_style_transform_pivot_y(fr, 80, 0);
-  lv_anim_t a;
-  lv_anim_init(&a);
-  lv_anim_set_var(&a, fr);
-  lv_anim_set_values(&a, 220, 256);
-  lv_anim_set_duration(&a, 500);
-  lv_anim_set_path_cb(&a, lv_anim_path_ease_out);
-  lv_anim_set_exec_cb(&a, [](void* o, int32_t v) { lv_obj_set_style_transform_scale(static_cast<lv_obj_t*>(o), v, 0); });
-  lv_anim_start(&a);
+  // Grow 90% -> 100% (build-notes motion table). The two mask images are
+  // scaled one by one; a transform on the frame would need an 80 KB layer (F31).
+  plate_->growIn(230, 400);
 
   const herb_species_t& sp = herb_species[m.species < HERB_SPECIES_COUNT ? m.species : 0];
   // Long Latin names wrap to two lines inside the 160 px column; the lines below follow.

@@ -7,7 +7,11 @@
 
 // Memory: LVGL's own heap. The device has 8 MB PSRAM, but widgets live in
 // internal RAM for speed; screens are built on open and freed on close.
+// The CI simulator also runs once with LV_STDLIB_CLIB so that ASan can see
+// each LVGL object (inside the built-in pool it sees one static array).
+#ifndef LV_USE_STDLIB_MALLOC
 #define LV_USE_STDLIB_MALLOC LV_STDLIB_BUILTIN
+#endif
 #define LV_MEM_SIZE (96 * 1024)
 
 #define LV_DEF_REFR_PERIOD 33  // ~30 fps is plenty: almost nothing moves

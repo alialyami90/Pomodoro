@@ -26,6 +26,10 @@ class PlateView {
   // Paused: whole drawing at 45%.
   void setFaded(bool faded);
   lv_obj_t* frame() const { return frame_; }
+  // Pressed plate only: grow both mask images from `from` to 256 (100%)
+  // around the plate's centre. Each image is scaled as it is drawn, so no
+  // layer the size of the plate is needed (review F31).
+  void growIn(int32_t from, uint32_t ms);
 
  private:
   void clearLines();

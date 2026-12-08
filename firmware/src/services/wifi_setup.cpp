@@ -159,6 +159,7 @@ void handleSave() {
 
 void stopPortal() {
   closedFlag = true;
+  joinPending = false;  // a join armed by a save never outlives its portal (F19)
   if (server) {
     server->stop();
     delete server;
@@ -229,6 +230,7 @@ void wifiStartSetup() {
     setupAtMs = millis();
     return;
   }
+  joinPending = false;  // a fresh portal never inherits a join from an old one
   WiFi.mode(WIFI_AP_STA);
   networksHtml = "";
   WiFi.scanNetworks(true);
