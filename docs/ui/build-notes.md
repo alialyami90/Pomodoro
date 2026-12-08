@@ -3,7 +3,7 @@
 How to turn the herbarium design into LVGL 9 screens. Read with:
 
 - `docs/ui-spec.md`: what the screens are and how they behave (flow, gestures, edge cases, data).
-- `docs/ui/screens.md`: the exact box, font and ink of every element on all 25 screens, with a 2x picture of each.
+- `docs/ui/screens.md`: the exact box, font and ink of every element on all 26 screens, with a 2x picture of each.
 - `docs/ui/assets.md`: the generated plates, fonts and sounds, and how to use them.
 
 The mockups in `docs/ui/mockups/` are the source of the pictures and tables. They started as the design canvas boards and carry the fixes listed at the end of this file.
@@ -71,6 +71,8 @@ Pressed state for every control: bg (or border and label) turns overprint for 12
 **Week leaves.** `herb_img_leaf_fill` (orange on goal-met days, paper otherwise) under `herb_img_leaf_line` (blue), stacked upward with 1 px gaps; at most 8 per day, the count above is the real number.
 
 **"+3" on Today.** When a day has more sessions than cells, the 8th cell (x 162, y 129, 46 x 78) holds an outline pill 40 x 36, radius 18, `mono_sb_12` "+N", centred horizontally with its bottom 3 px above the time label; it opens Today page two.
+
+**Save failed** (Settings: device (save failed)). While `Storage::failed()` is set, two quiet signs show and nothing else changes. On Ready, the settings button gets a 5 x 5 orange dot (`LV_RADIUS_CIRCLE`) at (295, 209.5), 5 px right of its label, which stays centred. This is the same pattern as other home-button dots: an orange dot means something is waiting in there. In both Settings headers (Timings and Device), the header text is replaced by the dot at (95.2, 19.5) and "NOT SAVED: RESTART" in `mono_sb_10` overprint, right-aligned so it ends 2 px before the ‹ button, exactly as in the table. On Timings it replaces "TIMINGS · 1 OF 2", and on Device it replaces the battery text. The page buttons still show which page is open. There is no popup, sound or extra screen. Both signs clear on the next save that works. To restart, hold the power key for 2 s, which saves again on the way down, then press it to turn back on.
 
 **Misprint mark and paw print** (drawn on Plants: common and Session detail). A plant whose misprint is found gets a 12 x 12 orange right triangle in the top right corner of its Plants cell, flush with the border, right angle in the corner (draw it with `lv_draw_triangle` in the cell's draw event). The paw print is a 20 x 20 orange mark: a pad ellipse centred (10, 14), radii 5 x 4, and four toes with radii 2 x 2.6 centred (3.5, 8.5), (7.5, 4.5), (12.5, 4.5), (16.5, 8.5). Build it as five `LV_RADIUS_CIRCLE` objects in a 20 x 20 container turned 18° with `transform_rotation` (180, pivot at the centre). Its box sits at (stamp right − 24, stamp top − 22), measured on the stamp's unrotated box; on Session detail that is (128, 137). Use the same offset wherever a paw-print session shows its stamp (the Short break and its replay, Session detail). Session detail adds one facts line: "PAW PRINT", "MISPRINT", or "MISPRINT · PAW PRINT" when a session is both, so the facts never grow past four lines (the fourth line ends above the prev / next buttons at y 185).
 
