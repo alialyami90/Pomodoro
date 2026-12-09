@@ -572,12 +572,12 @@ int main(int argc, char** argv) {
       p.species = static_cast<uint8_t>((k * 7) % 32);
       p.finished = k % 5 == 4 ? 0 : 1;
       if (k == 2) p.flags = core::kPlateMisprint;
-      if (k == 3) p.flags = core::kPlatePaw;
+      if (k == 3) p.flags = core::kPlatePaw | core::kPlateMisprint;  // both: "MISPRINT · PAW PRINT"
       app.history().add(p, 8, 4);
     }
     // Every other day of the month gets sessions too (a full month page).
     for (int d = 1; d <= 31; ++d) {
-      if (d == td.day) continue;
+      if (d == td.day || d == td.day + 1) continue;  // the next day stays empty (past-day check below)
       const core::DayNum day = core::daysFromCivil(td.year, td.month, d);
       if (core::civilFromDays(day).month != td.month) break;
       for (int k = 0; k < 1 + d % 12; ++k) {
@@ -617,6 +617,7 @@ int main(int argc, char** argv) {
     m = ui::WrapupModel{};
     app.wrapupModel(m);
     check(m.todayPage == 1 && m.cellCount == 7 && m.more == 2, "page two: 7 more cells, then \"+2\"");
+    check(m.dayCount == 13 && m.dayIsToday, "page two counts finished sessions only (13 of 16)");
     swipe(300, 230, 225, app);  // page two does not swipe
     settle(app);
     m = ui::WrapupModel{};
@@ -655,6 +656,46 @@ int main(int argc, char** argv) {
     shot("history-month-full");
     tap(30, 14, app);
     settle(app);
+
+    // The next morning, with only the day wrap-up waiting: History opens on
+    // yesterday. A past day shows no boxes to go, "‹ back" and its own date
+    // on page two; the due year (2025, empty) gives way to this year.
+    const int64_t shiftBefore = gLocalShift;
+    gLocalShift += core::localFromCivil(td.year, td.month, td.day, 10, 0) + 86400 - gLocal;
+    advance(0, app);
+    app.onTouch();
+    app.marks() = core::WrapupMarks{};
+    app.marks().day = today - 1;
+    for (int w = 1; w < 4; ++w)
+      core::markSeen(static_cast<core::Wrapup>(w), gLocal, app.settings(), app.history(), app.marks());
+    app.onBackToReady();
+    app.onOpenHistory();
+    settle(app);
+    shot("history-past-day");
+    m = ui::WrapupModel{};
+    app.wrapupModel(m);
+    bool noBoxes = true;
+    for (int i = 0; i < m.cellCount; ++i) noBoxes = noBoxes && !m.cells[i].toGo;
+    check(!m.dayIsToday && noBoxes && m.daySessions == 16, "past day: only what was done, no boxes to go");
+    check(m.year == td.year && m.yearPlates > 0, "an empty due year gives way to this year");
+    tap(185, 140, app);  // "+9": anywhere in its cell
+    settle(app);
+    shot("history-past-day-page-two");
+    m = ui::WrapupModel{};
+    app.wrapupModel(m);
+    check(m.todayPage == 1 && strstr(m.dayTitle, "PAGE 2 OF 3") && strncmp(m.dayTitle, "TODAY", 5) != 0,
+          "past day page two: its date, not TODAY");
+    tap(40, 22, app);  // ‹ back
+    settle(app);
+    for (int i = 0; i < 3; ++i) {
+      tap(292, 22, app);
+      settle(app);
+    }
+    shot("history-year-with-sessions");
+    tap(30, 14, app);
+    settle(app);
+    gLocalShift = shiftBefore;
+    advance(0, app);
   }
 
   // Clock never set (spec): a session on the unset clock is saved undated,

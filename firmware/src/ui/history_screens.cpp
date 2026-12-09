@@ -153,7 +153,7 @@ void Screens::showWrapup(uint8_t page, const WrapupModel& m) {
 void Screens::buildDay(lv_obj_t* s, const WrapupModel& m) {
   const Fonts& F = fonts();
   const bool later = m.todayPage > 0;
-  if (later) navHeader(s, actions_, "\xE2\x80\xB9 today", &Actions::onBackToToday, m.dayTitle, blue(), 0, 0);
+  if (later) navHeader(s, actions_, m.dayIsToday ? "\xE2\x80\xB9 today" : "\xE2\x80\xB9 back", &Actions::onBackToToday, m.dayTitle, blue(), 0, 0);
   else navHeader(s, actions_, "\xE2\x80\xB9 timer", &Actions::onBackToReady, m.dayTitle, blue(), kPageDay, kHistoryPages);
 
   // Finished sessions, then empty boxes for those still to go, then unfinished
@@ -190,13 +190,15 @@ void Screens::buildDay(lv_obj_t* s, const WrapupModel& m) {
     char more[8];
     snprintf(more, sizeof(more), "+%u", m.more);
     lv_obj_t* b = pill(g, 3, 22, 40, more, blue(), paper(), false);
-    bindTap(b, actions_, &Actions::onMoreSessions);
+    lv_obj_remove_flag(b, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_flag(g, LV_OBJ_FLAG_CLICKABLE);
+    bindTap(g, actions_, &Actions::onMoreSessions);  // the whole cell, not only the pill
     if (m.animate) appear(g, 7);
   }
 
   // The counts.
   char n[8];
-  snprintf(n, sizeof(n), "%u", later ? m.daySessions : m.dayCount);
+  snprintf(n, sizeof(n), "%u", m.dayCount);  // finished sessions only, on every page
   lv_obj_t* big = label(s, &herb_font_fr_sb_52, orange(), 218, frauncesY(&herb_font_fr_sb_52, 52, 47 - 2.6f), n);
   if (!later) {
     lv_obj_update_layout(big);
@@ -241,7 +243,7 @@ void Screens::buildWeek(lv_obj_t* s, const WrapupModel& m) {
     lv_obj_t* col = group(s, cx - 8, 40, 42, 140);  // from above the count of an 8-leaf day
     for (int i = 0; i < shown; ++i) {
       const int y = 165 - i * 15 - 40;
-      if (m.weekGoal[d]) {
+      {  // one orange leaf per finished session (ui-spec "Week", "Past days")
         lv_obj_t* f = lv_image_create(col);
         lv_image_set_src(f, &herb_img_leaf_fill);
         lv_obj_set_pos(f, 8 + HERB_LEAF_FILL_X, y + HERB_LEAF_FILL_Y);
@@ -330,7 +332,12 @@ void Screens::buildMonth(lv_obj_t* s, const WrapupModel& m) {
   char more[64];
   int k = 0;
   if (m.monthPctVsPrev != INT16_MIN) k = snprintf(more, sizeof(more), "%+d%% VS %s\n", m.monthPctVsPrev, m.prevMonthShort);
-  snprintf(more + k, sizeof(more) - k, "%u NEW\n%s", m.monthNewSpecies, m.monthNewSpecies == 1 ? "PLANT" : "PLANTS");
+  if (m.monthNewSpecies)
+    snprintf(more + k, sizeof(more) - k, "%u NEW\n%s", m.monthNewSpecies, m.monthNewSpecies == 1 ? "PLANT" : "PLANTS");
+  else if (k > 0)
+    more[k - 1] = 0;  // drop the trailing newline
+  else
+    more[0] = 0;
   lines(s, F.mono10, blue(), 242, 129, 15, more, 66);
 }
 
@@ -404,7 +411,7 @@ void Screens::showSession(const SessionModel& m) {
   lv_obj_t* s = begin(paper(), Kind::Session);
   char title[32];
   snprintf(title, sizeof(title), "SESSION %u OF %u", m.no, m.of);
-  navHeader(s, actions_, "\xE2\x80\xB9 today", &Actions::onBackToToday, title, blue(), 0, 0);
+  navHeader(s, actions_, m.dayIsToday ? "\xE2\x80\xB9 today" : "\xE2\x80\xB9 back", &Actions::onBackToToday, title, blue(), 0, 0);
 
   plate_ = new PlateView(s, 16, 52);
   plate_->setSpecies(m.species);

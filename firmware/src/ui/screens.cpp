@@ -612,8 +612,7 @@ void Screens::showNewPlant(const NewPlantModel& m, uint32_t breakLeftSec) {
   snprintf(found, sizeof(found), "%u OF %u PLANTS FOUND", m.found, static_cast<unsigned>(HERB_SPECIES_COUNT));
   fitLine(label(s, F.title22, blue(), 148, frauncesY(F.title22, 22, 38 + 0.55f), name), 160);
   lv_obj_t* latin = label(s, F.italic18, blue(), 148, frauncesY(F.italic18, 18, 65.1f + 0.9f), sp.latin);
-  lv_obj_set_width(latin, 160);
-  lv_label_set_long_mode(latin, LV_LABEL_LONG_DOT);
+  fitLine(latin, 160);  // four Latin names need the 1 px squeeze
   fitLine(label(s, F.mono10b, blue(), 148, 89, how), 160);
   frText(s, F.body13, 13, 1.35f, blue(), 148, 107.9f, 160, plantNote(m.species));
   label(s, F.mono10, blue(), 148, 147, found);

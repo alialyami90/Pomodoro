@@ -81,6 +81,15 @@ void App::onOpenHistory() {
 
 void App::openWrapups(const core::WrapupTargets& t, uint8_t page) {
   wrapTargets_ = t;
+  // A due week, month or year with no sessions shows the current one instead
+  // (UI review of PR 26: no "YEAR · 2025" with nothing in it).
+  const core::DayNum d = today();
+  const int deh = settings_.dayEndHour;
+  if (history_.range(t.week, t.week + 6, deh).plates == 0) wrapTargets_.week = core::weekStartOf(d, settings_.weekStart);
+  if (history_.range(core::monthFirstDay(t.month), core::monthLastDay(t.month), deh).plates == 0)
+    wrapTargets_.month = core::monthKey(d);
+  const core::YearTotal* y = history_.year(t.year);
+  if (!y || y->plates == 0) wrapTargets_.year = core::civilFromDays(d).year;
   wrapPage_ = page;
   todayPage_ = 0;
   showWrapupPage(true);
@@ -114,10 +123,11 @@ size_t App::dayEntries(const core::Plate* pl, size_t n, int8_t* out, size_t cap)
       out[k++] = static_cast<int8_t>(i);
       ++finished;
     }
-  // Boxes only fill what is left of the first page after every session.
+  // Boxes only fill what is left of the first page after every session, and
+  // only on today's page: a past day shows only what was done (ui-spec "Past days").
   const core::DaySummary s = history_.day(wrapTargets_.day);
   const size_t goal = s.goal ? s.goal : settings_.dailyGoal;
-  const size_t toGo = goal > finished ? goal - finished : 0;
+  const size_t toGo = wrapTargets_.day == today() && goal > finished ? goal - finished : 0;
   const size_t room = n < 8 ? 8 - n : 0;
   for (size_t b = 0; b < toGo && b < room && k < cap; ++b) out[k++] = -1;
   for (size_t i = 0; i < n && k < cap; ++i)
@@ -195,14 +205,19 @@ void App::buildWrapup(ui::WrapupModel& m) const {
     const size_t from = static_cast<size_t>(m.todayPage) * 7;
     const size_t left = total - from;
     const size_t shown = left > 8 ? 7 : left;
+    m.dayIsToday = d == today();
     if (m.todayPage == 0) {
-      if (d == today())
+      if (m.dayIsToday)
         snprintf(m.dayTitle, sizeof(m.dayTitle), "TODAY \xC2\xB7 %s %d %s", kDayShort[core::weekday(d)], c.day,
                  kMonShort[c.month - 1]);
       else
         snprintf(m.dayTitle, sizeof(m.dayTitle), "%s %d %s", kDayLong[core::weekday(d)], c.day, kMonShort[c.month - 1]);
     } else {
-      snprintf(m.dayTitle, sizeof(m.dayTitle), "TODAY \xC2\xB7 PAGE %u OF %u", m.todayPage + 1u, pages);
+      if (m.dayIsToday)
+        snprintf(m.dayTitle, sizeof(m.dayTitle), "TODAY \xC2\xB7 PAGE %u OF %u", m.todayPage + 1u, pages);
+      else
+        snprintf(m.dayTitle, sizeof(m.dayTitle), "%s %d %s \xC2\xB7 PAGE %u OF %u", kDayShort[core::weekday(d)], c.day,
+                 kMonShort[c.month - 1], m.todayPage + 1u, pages);
     }
     for (size_t k = 0; k < shown; ++k) {
       ui::WrapupModel::Cell& cell = m.cells[m.cellCount++];
@@ -366,25 +381,34 @@ void App::showSession() {
   m.permille = static_cast<uint16_t>(pl.minutes >= planned ? 1000 : pl.minutes * 1000u / planned);
   m.no = static_cast<uint8_t>(sessionIdx_ + 1);
   m.of = static_cast<uint8_t>(n);
+  m.dayIsToday = wrapTargets_.day == today();
   const core::LocalTime end = pl.start + pl.minutes * 60u;
   formatClock(m.stampTime, sizeof(m.stampTime), end, false);
   const core::Date dd = core::civilFromDays(core::logicalDay(pl.start, settings_.dayEndHour));
   snprintf(m.stampDate, sizeof(m.stampDate), "%d %s", dd.day, kMonShort[dd.month - 1]);
   char a[12], b[12];
   formatClock(a, sizeof(a), pl.start, false);
-  formatClock(b, sizeof(b), end, false);
+  formatClock(b, sizeof(b), end, true);  // "6:30 – 6:55 AM" in 12-hour mode
   snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "%s \xE2\x80\x93 %s", a, b);
   if (m.finished) {
     snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "%u MIN FOCUS", pl.minutes);
     char name[20], ord[8];  // common names are at most 14 letters
     ui::plantNameCaps(name, sizeof(name), pl.species);
+    // The plant's last word ("12TH FERN SO FAR"), but the full name where the
+    // last word alone reads oddly (UI review of PR 26).
     const char* last = strrchr(name, ' ');
+    const core::Species sp = static_cast<core::Species>(pl.species);
+    if (sp == core::Species::MorningGlory || sp == core::Species::SweetPea || sp == core::Species::StudyLeaf)
+      last = nullptr;
     const unsigned nth = history_.grownUpTo(pl.species, pl.start);
     const unsigned t = nth % 100, u = nth % 10;
     snprintf(ord, sizeof(ord), "%u%s", nth,
              (t >= 11 && t <= 13) ? "TH" : u == 1 ? "ST" : u == 2 ? "ND" : u == 3 ? "RD" : "TH");
-    snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "%s %s SO FAR", ord, last ? last + 1 : name);
-    if (m.paw) snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "PAW PRINT");
+    char* f = m.facts[m.factCount++];
+    snprintf(f, sizeof(m.facts[0]), "%s %s SO FAR", ord, last ? last + 1 : name);
+    if (strlen(f) > 25) snprintf(f, sizeof(m.facts[0]), "%s %s", ord, last ? last + 1 : name);  // 154 px
+    if (m.paw && m.misprint) snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "MISPRINT \xC2\xB7 PAW PRINT");
+    else if (m.paw) snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "PAW PRINT");
     else if (m.misprint) snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "MISPRINT");
   } else {
     snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "%u OF %u MIN", pl.minutes, planned);

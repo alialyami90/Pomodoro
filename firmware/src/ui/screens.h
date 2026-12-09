@@ -91,6 +91,7 @@ struct WrapupModel {
   // Today
   char dayTitle[32];        // "TODAY · TUE 8 DEC", or "TODAY · PAGE 2 OF 2"
   uint8_t todayPage;        // 0 = the History page; later pages hold the sessions past the first cells
+  bool dayIsToday;          // a past day (a waiting wrap-up): "‹ back", no boxes to go
   uint8_t daySessions;      // finished and unfinished, for "11 SESSIONS TODAY" on later pages
   uint8_t dayCount, goal, sketches;
   uint16_t dayMinutes, streak;
@@ -186,6 +187,7 @@ struct SessionModel {
   uint8_t species;
   bool finished, misprint, paw;
   uint16_t permille;        // unfinished: strokes it got
+  bool dayIsToday;          // "‹ today", else "‹ back"
   uint8_t no, of;           // "SESSION 4 OF 6"
   char stampTime[8], stampDate[8];
   char facts[4][40];        // "11:10 – 11:35", "25 MIN FOCUS", "12TH FERN SO FAR", "PAW PRINT"
