@@ -42,7 +42,7 @@ enum class Species : uint8_t {
   SweetPea,         // Lathyrus dulcis
   RevivalFern,      // Pleopeltis rediviva
   Bluebell,         // Hyacinthoides longa
-  Edelweiss,        // Leontopodium summa
+  Edelweiss,        // Leontopodium apex
   ForgetMeNot,      // Myosotis memor
   Count
 };

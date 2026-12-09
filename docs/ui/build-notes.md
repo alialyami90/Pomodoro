@@ -68,7 +68,7 @@ Pressed state for every control: bg (or border and label) turns overprint for 12
 
 **Month dots.** Each day: an orange filled circle of size s (s = 0 for no plates; otherwise 6 + 3 × level, level 1 to 4 by count quartile of the month) centred at (19, 17) in the 30 x 28 cell, and a 1.5 → 1 px blue ring of the same size 2 px right and 1.5 → 2 px up. A day with no plates shows only a 2 px blue dot.
 
-**Week leaves.** `herb_img_leaf_fill` (orange on goal-met days, paper otherwise) under `herb_img_leaf_line` (blue), stacked upward with 1 px gaps; at most 8 per day, the count above is the real number.
+**Week leaves.** `herb_img_leaf_fill` (orange for every finished session, on every day, goal met or not) under `herb_img_leaf_line` (blue), stacked upward with 1 px gaps; at most 8 per day, the count above is the real number.
 
 **"+3" on Today.** When a day has more sessions than cells, the 8th cell (x 162, y 129, 46 x 78) holds an outline pill 40 x 36, radius 18, `mono_sb_12` "+N", centred horizontally with its bottom 3 px above the time label; it opens Today page two.
 
@@ -78,7 +78,7 @@ Pressed state for every control: bg (or border and label) turns overprint for 12
 
 **Goal boxes on Ready.** Under the seed sheet: one per session of the daily goal, 14 tall, 3 px apart, in a 104 px row from x 12 at y 152; width = min(10, (104 − 3 × (goal − 1)) / goal), so 12 boxes still fit (about 6 px each). All boxes have a 1.5 → 2 px blue outline; finished sessions are filled orange inside it. "3 OF 8 TODAY" (`mono_sb_10`) sits under them. When the goal is met, the last box carries a tiny stamp ring: 11 x 11, overprint, centred on the bottom-right corner of the last box (x = box right − 6, y = 161), so it stays clear of the dashed sheet edge at y 148.
 
-**Plant names.** Common names are at most 14 letters (the generator checks this): one line of `fr_sbi_22` in the 154 to 160 px title column on the break, New plant, Plant card and Session detail, and the Plants cell shows the same name in capitals (`mono_sb_10`, up to about 92 px). No wrapping rule is needed.
+**Plant names.** Common names are at most 14 letters (the generator checks this): one line of `fr_sbi_22` in the 154 to 160 px title column on the break, New plant, Plant card and Session detail, and the Plants cell shows the same name in capitals (`mono_sb_10`, up to about 92 px). No wrapping rule is needed. Latin names are at most 171 px in `fr_i_18` without kerning, measured from the generated font (the generator checks this too). That fits the 154 px name column once the firmware squeezes letters by 1 px. The widest is "Amanita autumnalis" at about 165 px.
 
 **Near-milestone line.** "3 sessions to something new." in `fr_r_13` under Start timer, only when the next milestone plant is 5 or fewer sessions away. The count includes the session that grows the plant.
 
