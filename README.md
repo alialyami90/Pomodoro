@@ -3,7 +3,7 @@
 A desk Pomodoro timer that draws one botanical plate per focus session, built into a small cloth-bound "flora book" that opens like a laptop.
 
 - **Board:** [Waveshare ESP32-S3-Touch-LCD-2.8](https://www.waveshare.com/esp32-s3-touch-lcd-2.8.htm), V2 with CST3530 touch (buy the **Touch** version; V1 with CST328 also works)
-- **UI:** Risograph herbarium, 320x240 landscape, touch only ([UI spec](docs/ui-spec.md), [screen layouts](docs/ui/screens.md), [clickable prototype](https://claude.ai/artifact/FicAh4p8SZPzV8A3tE3rWR))
+- **UI:** Risograph herbarium, 320x240 landscape, touch only ([UI spec](docs/ui-spec.md), [screen layouts](docs/ui/screens.md), [clickable prototype](https://claude.ai/artifact/FicAh4p8SZPzV8A3tE3rWR) of the current firmware)
 - **Enclosure:** Flora of Focus book with the Library label cover, 84 × 108 × 30 mm closed, 3D-printed ([enclosure spec](docs/enclosure-spec.md), [CAD and build guide](enclosure/README.md))
 - **Plan and decisions:** [docs/plan.md](docs/plan.md)
 

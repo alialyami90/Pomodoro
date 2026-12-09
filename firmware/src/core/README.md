@@ -8,6 +8,6 @@ hardware includes, so everything here builds and runs in `pio test -e native`.
 | `timer.*` | Ready / Focus / Paused / Pressed / break state machine on a millis() clock. |
 | `species.*` | The 32 plants (tiers, windows, rules) and the picker: met milestones and feats first, window plants with chances and guarantees, then a weighted pool; misprint and paw-print rolls. |
 | `history.*` | Sessions, day summaries, year totals, streaks, per-plant counts and the feat queue, re-dating of sessions saved on the unset clock, and the flash blob format. |
-| `wrapups.*` | When the day, week, month and year wrap-ups show themselves. |
+| `wrapups.*` | When the Today, Week, Month and Year summaries show themselves on Ready (goal met or 9 PM, end of week, first evening of a month, New Year's Eve). |
 
 Run the tests with `pio test -e native` from `firmware/`.

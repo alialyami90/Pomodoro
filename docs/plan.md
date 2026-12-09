@@ -1,12 +1,12 @@
 # Pomodoro device plan
 
-> First written as the [Pomodoro device plan](https://claude.ai/artifact/FgFSzRVbxHU3GHs8tQMfyu) doc on 2026-12-07 (diagrams live there). This file is kept up to date with what has been built and decided, and wins where the two disagree. Last updated 2026-12-08.
+> First written as the [Pomodoro device plan](https://claude.ai/artifact/FgFSzRVbxHU3GHs8tQMfyu) doc on 2026-12-07 (diagrams live there). This file is kept up to date with what has been built and decided, and wins where the two disagree. Last updated 2026-12-09.
 
 ## Summary
 
 We build a pocket-sized touchscreen Pomodoro timer on the Waveshare ESP32-S3-Touch-LCD-2.8, a single board with screen, touch, battery charging, clock chip, motion sensor and speaker. It boots in about a second, runs on a small battery, and keeps your history in its own flash.
 
-All five decisions are made, and Ali approved building on 2026-12-07. The repo is github.com/alialyami90/Pomodoro. As of 2026-12-08, the firmware for milestones 2, 3, 5 and 7 (the UI critique) is on `main` (tested in a PC simulator), the enclosure CAD is at revision 6, and the board (V2) has not arrived yet. A [clickable prototype](https://claude.ai/artifact/FicAh4p8SZPzV8A3tE3rWR) of every screen runs in the browser.
+All five decisions are made, and Ali approved building on 2026-12-07. The repo is github.com/alialyami90/Pomodoro. As of 2026-12-09, the firmware for milestones 2, 3, 5 and 7 (the UI critique) is on `main` (tested in a PC simulator), the enclosure CAD is at revision 6, and the board (V2) has not arrived yet. A [clickable prototype](https://claude.ai/artifact/FicAh4p8SZPzV8A3tE3rWR), rebuilt on 2026-12-09 from the firmware on `main` with the redesign and all 32 plants, runs every screen in the browser.
 
 | # | Decision | Recommendation | Status |
 | --- | --- | --- | --- |
@@ -110,9 +110,9 @@ History is stored in the ESP32's built-in flash (NVS), so it survives power loss
 
 - **Per day:** date and completed pomodoros. We keep a tiny record per plate plus up to 400 daily summaries, which cover the Today, Week, Month and Year history pages and the streak.
 - **Settings:** durations, daily goal, chime, brightness, time zone, clock format. Wi-Fi credentials are kept by the ESP32's Wi-Fi stack.
-- **Live session:** not saved. A reboot mid-session returns to Ready (resume after reboot is a later idea).
+- **Live session:** a small "pending" record is written when focus starts and when it pauses. After a power loss mid-session, the device restarts on Ready and keeps that session as an unfinished one (resuming it is a later idea).
 - **Format:** sectioned NVS blobs in a 128 KB NVS partition (`firmware/partitions.csv`), format version 2 with room for 32 species (version 1 migrates on load). Plates are kept for the two newest months that hold plates; a clock change never prunes them. A blob that can't be read is backed up, never overwritten. Since PR 22, sessions on an unset clock are saved (key "undat") and re-dated once the clock is set.
-- **Writes:** only at session end, day change and settings change, which keeps flash wear negligible.
+- **Writes:** only at focus start and pause (the pending record), session end, day change and settings change, which keeps flash wear negligible.
 
 "Today" comes from the onboard PCF85063 clock chip, which holds UTC; local time comes from a POSIX time-zone rule saved in settings. On first boot a welcome screen offers Wi-Fi setup: the device opens a "herbarium-setup" access point, the phone's browser sends the Wi-Fi details and its time zone, and NTP sets the clock (then once a day, radio off otherwise). If the clock is lost but home Wi-Fi is saved, the device joins it first; Welcome opens only if that sync fails. Without Wi-Fi, "set time by hand" opens a Set the time page. Until the clock is set, Ready shows CLOCK NOT SET. The day ends at 4 AM local.
 

@@ -1,8 +1,8 @@
 # Herbarium UI design spec
 
-> First written as the [Herbarium UI design spec](https://claude.ai/artifact/MuZZvPzdeqDbxx3bv9meWC) doc on 2026-12-07. The flow diagram and original mockups live there and on the [design canvas](https://claude.ai/artifact/QB2bihsucabG18qLzq9wMH). This file is kept up to date with what is built and wins where they differ. Last updated 2026-12-08.
+> First written as the [Herbarium UI design spec](https://claude.ai/artifact/MuZZvPzdeqDbxx3bv9meWC) doc on 2026-12-07. The flow diagram and original mockups live there and on the [design canvas](https://claude.ai/artifact/QB2bihsucabG18qLzq9wMH). This file is kept up to date with what is built and wins where they differ. Last updated 2026-12-09.
 
-> **Try it:** a [clickable prototype](https://claude.ai/artifact/FicAh4p8SZPzV8A3tE3rWR) of every screen and flow, ported from the firmware on `main`, runs in the browser with a speed-up control.
+> **Try it:** a [clickable prototype](https://claude.ai/artifact/FicAh4p8SZPzV8A3tE3rWR) of every screen and flow, rebuilt on 2026-12-09 from the firmware on `main` (redesigned screens, all 32 plants, History, Plants, new Settings and phone setup). It runs in the browser with a 1x to 300x speed-up and a seeded sample history.
 
 > **Build reference (2026-12-07).** The screens as they will be built, with the UI review's fixes, are in [`docs/ui/`](ui/): [`screens.md`](ui/screens.md) (exact boxes, fonts and inks of all 25 screens, with pictures), [`build-notes.md`](ui/build-notes.md) (LVGL recipes, motion, sound, and the list of changes from the canvas) and [`assets.md`](ui/assets.md) (generated plates, fonts, sounds). This file is updated to match them.
 
