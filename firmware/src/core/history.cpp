@@ -391,6 +391,15 @@ void History::finishLoad(bool hadPlants, int dayEndHour) {
   queueMetFeats();
 }
 
+uint16_t History::grownUpTo(uint8_t sp, LocalTime start) const {
+  if (sp >= kSpeciesCap) return 0;
+  uint32_t later = 0;
+  for (uint16_t i = 0; i < plateCount_; ++i)
+    if (plates_[i].finished && plates_[i].species == sp && static_cast<LocalTime>(plates_[i].start) > start) ++later;
+  const uint32_t all = col_.grown[sp];
+  return static_cast<uint16_t>(all > later ? all - later : 0);
+}
+
 size_t History::platesOn(DayNum d, int dayEndHour, Plate* out, size_t cap) const {
   size_t n = 0;
   for (uint16_t i = 0; i < plateCount_ && n < cap; ++i)

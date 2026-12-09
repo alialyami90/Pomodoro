@@ -60,4 +60,9 @@ enum class ThumbSize : uint8_t { Folio, Day, Species };
 lv_obj_t* plateThumb(lv_obj_t* parent, uint8_t species, ThumbSize size, int x, int y, lv_color_t ink,
                      bool finished, lv_color_t fill = lv_color_hex(0xFF6A2B));
 
+// Small unfinished session: only the strokes it got, drawn straight from the
+// stroke data in the frame's draw event (no line objects, no buffers), so a
+// Today page full of unfinished sessions costs a few hundred bytes. w x h frame.
+lv_obj_t* partialThumb(lv_obj_t* parent, uint8_t species, uint16_t permille, int x, int y, int w, int h);
+
 }  // namespace ui

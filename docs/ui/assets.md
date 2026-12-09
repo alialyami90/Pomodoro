@@ -75,18 +75,18 @@ lv_obj_set_style_image_recolor_opa(img, LV_OPA_COVER, 0);
 
 | Size | Frame (px) | Scale | Kinds | Used on |
 | --- | --- | --- | --- | --- |
-| `l` | 124 x 161 | 1.24 | line, fill, todo | Focus, Paused, Pressed, New species, Plate detail, Press it early?, Welcome |
+| `l` | 124 x 161 | 1.24 | line, fill | Focus, Paused, Pressed, New species, Plate detail, Press it early?, Welcome |
 | `f` | 52 x 68 | 0.52 | line, fill | Long-break folio cards |
-| `d` | 40 x 52 | 0.40 | line, fill, todo | Day herbarium cells, +N page, unfinished sketches |
+| `d` | 40 x 52 | 0.40 | line, fill | Day herbarium cells, +N page, unfinished sketches |
 | `s` | 36 x 47 | 0.36 | line, fill | Species collection |
 
 - **line**: the finished drawing, round caps (2.4 units on `l`, 4 on `f`, 5 on `d` and `s`, as in the mockups).
 - **fill**: the orange ink, already shifted 3 right and 2 down (plate units) for the off-register look. Draw it first, then the line on top.
-- **todo** (retired 2026-12-08: no dotted outline is shown any more; removed with the next asset build): the dotted outline of the whole drawing (1.2 units, dash 1.5/3 on `l`; 2.2 units, dash 2/5 on `d`). Draw at 55% opacity (`lv_obj_set_style_image_opa(img, 140, 0)`), under the strokes.
+- **todo**: retired 2026-12-08 (no dotted outline is shown); removed from the generator in milestone 7 part 3.
 
-Also: `herb_img_ready_outline` (retired 2026-12-08: Ready now shows an empty sheet and a seed dot; was Ready's placeholder: the focus flower dotted, 90 x 117 frame; the real species stays a surprise), and `herb_img_leaf_line` / `herb_img_leaf_fill` (the Week folio leaf, 26 x 14).
+Also `herb_img_leaf_line` / `herb_img_leaf_fill` (the Week leaf, 26 x 14). `herb_img_ready_outline` was removed with the todo masks (Ready shows an empty sheet and a seed dot).
 
-Total image data is about 875 KB of flash for the 32 plants, including the retired todo masks and Ready outline; the firmware PR that stops using them removes them. The app partition is 6 MB.
+Total image data is about 551 KB of flash for the 32 plants. The app partition is 6 MB.
 
 ## Fonts
 
@@ -106,4 +106,4 @@ Both families are SIL Open Font License 1.1; the licences are in `assets/ui/font
 
 `lv_line` takes `lv_point_precise_t` points. Scale the tenths once into a buffer per stroke (`x * 124 / 1000`, `y * 161 / 1300`, rounded); with `LV_USE_FLOAT` on you can keep fractions.
 
-Unfinished sessions on the Today page: only the finished strokes (no todo mask since 2026-12-08), drawn with `lv_line` at scale 0.4 (width 2 px).
+Unfinished sessions on the Today page and Session detail: only the strokes they got. On Today they are drawn straight from the stroke data in the cell's draw event (`partialThumb`, 1 px lines at scale 0.4, no objects per stroke); Session detail uses the full-size `PlateView`.

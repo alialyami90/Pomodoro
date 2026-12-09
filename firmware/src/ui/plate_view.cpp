@@ -11,7 +11,6 @@ namespace ui {
 
 static constexpr int kFrameW = 124;
 static constexpr int kFrameH = 161;
-static constexpr lv_opa_t kTodoOpa = 140;  // 55%
 
 static lv_obj_t* maskImage(lv_obj_t* parent, const herb_mask_t& m, lv_color_t c, lv_opa_t opa = LV_OPA_COVER) {
   lv_obj_t* img = lv_image_create(parent);
@@ -260,10 +259,10 @@ lv_obj_t* plateThumb(lv_obj_t* parent, uint8_t species, ThumbSize size, int x, i
   if (species >= HERB_SPECIES_COUNT) species = 0;
   const herb_plate_images_t& im = herb_plate_images[species];
   int w, h;
-  const herb_mask_t *line, *fill, *todo = nullptr;
+  const herb_mask_t *line, *fill;
   switch (size) {
     case ThumbSize::Folio: w = 52, h = 68, line = &im.f_line, fill = &im.f_fill; break;
-    case ThumbSize::Day: w = 40, h = 52, line = &im.d_line, fill = &im.d_fill, todo = &im.d_todo; break;
+    case ThumbSize::Day: w = 40, h = 52, line = &im.d_line, fill = &im.d_fill; break;
     default: w = 36, h = 47, line = &im.s_line, fill = &im.s_fill; break;
   }
   lv_obj_t* f = lv_obj_create(parent);
@@ -274,9 +273,65 @@ lv_obj_t* plateThumb(lv_obj_t* parent, uint8_t species, ThumbSize size, int x, i
   if (finished) {
     maskImage(f, *fill, fillInk);
     maskImage(f, *line, ink);
-  } else if (todo) {
-    maskImage(f, *todo, ink, kTodoOpa);
   }
+  return f;
+}
+
+static void drawPartial(lv_event_t* e) {
+  lv_obj_t* o = static_cast<lv_obj_t*>(lv_event_get_current_target(e));
+  const uintptr_t ud = reinterpret_cast<uintptr_t>(lv_obj_get_user_data(o));
+  const uint8_t sp = static_cast<uint8_t>(ud >> 16);
+  const uint32_t permille = ud & 0xFFFF;
+  if (sp >= HERB_SPECIES_COUNT) return;
+  const herb_species_t& s = herb_species[sp];
+  lv_area_t c;
+  lv_obj_get_coords(o, &c);
+  const float sx = static_cast<float>(lv_area_get_width(&c)) / HERB_PLATE_W10;
+  const float sy = static_cast<float>(lv_area_get_height(&c)) / HERB_PLATE_H10;
+  lv_draw_line_dsc_t d;
+  lv_draw_line_dsc_init(&d);
+  d.color = blue();
+  d.width = 1;
+  d.round_start = 1;
+  d.round_end = 1;
+  float left = static_cast<float>(static_cast<uint64_t>(s.len10) * (permille > 1000 ? 1000 : permille) / 1000u);
+  lv_layer_t* layer = lv_event_get_layer(e);
+  for (uint8_t k = 0; k < s.n_strokes && left > 0; ++k) {
+    const herb_stroke_t& st = s.strokes[k];
+    for (uint8_t q = 0; q < st.n_sub && left > 0; ++q) {
+      const herb_subpath_t& sub = st.sub[q];
+      float px = sub.pts[0], py = sub.pts[1];
+      for (uint16_t i = 1; i < sub.n && left > 0; ++i) {
+        float x = sub.pts[2 * i], y = sub.pts[2 * i + 1];
+        const float seg = sqrtf((x - px) * (x - px) + (y - py) * (y - py));
+        if (seg > left) {
+          const float t = left / seg;
+          x = px + (x - px) * t;
+          y = py + (y - py) * t;
+          left = 0;
+        } else {
+          left -= seg;
+        }
+        d.p1.x = c.x1 + px * sx;
+        d.p1.y = c.y1 + py * sy;
+        d.p2.x = c.x1 + x * sx;
+        d.p2.y = c.y1 + y * sy;
+        lv_draw_line(layer, &d);
+        px = x;
+        py = y;
+      }
+    }
+  }
+}
+
+lv_obj_t* partialThumb(lv_obj_t* parent, uint8_t species, uint16_t permille, int x, int y, int w, int h) {
+  lv_obj_t* f = lv_obj_create(parent);
+  lv_obj_remove_style_all(f);
+  lv_obj_set_pos(f, x, y);
+  lv_obj_set_size(f, w, h);
+  lv_obj_remove_flag(f, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_user_data(f, reinterpret_cast<void*>((static_cast<uintptr_t>(species) << 16) | permille));
+  lv_obj_add_event_cb(f, drawPartial, LV_EVENT_DRAW_MAIN, nullptr);
   return f;
 }
 

@@ -95,6 +95,13 @@ class App : public ui::Actions {
   void onOpenSettings() override;
   void onBackToReady() override;
   void onSwipe(int dir) override;
+  void onPrevPage() override { onSwipe(-1); }
+  void onNextPage() override { onSwipe(+1); }
+  void onCell(uint8_t cell) override;
+  void onMoreSessions() override;
+  void onBackToToday() override;
+  void onPrevSession() override;
+  void onNextSession() override;
   void onStep(uint8_t field, int dir) override;
   void onChimeChange() override;
   void onClockFormat(bool h24) override;
@@ -135,8 +142,14 @@ class App : public ui::Actions {
   void formatDate(char* out, size_t cap, core::LocalTime t) const;
   // Wrap-ups and settings (app_pages.cpp)
   void openWrapups(const core::WrapupTargets& t, uint8_t page);
-  void showWrapupPage();
+  void showWrapupPage(bool animate = false);
   void buildWrapup(ui::WrapupModel& m) const;
+  // Today's sessions in time order (finished and unfinished); returns the count.
+  size_t daySessions(core::Plate* out, size_t cap) const;
+  // Today's page entries: finished sessions, boxes to go (-1), then unfinished
+  // ones, as indexes into daySessions(). Returns the count.
+  size_t dayEntries(const core::Plate* pl, size_t n, int8_t* out, size_t cap) const;
+  void showSession();
   void markPageSeen(uint8_t page);
   void showSettingsPage();
   ui::SettingsModel settingsModel();
@@ -178,6 +191,8 @@ class App : public ui::Actions {
   // Wrap-ups and settings
   core::WrapupTargets wrapTargets_{};
   uint8_t wrapPage_ = 0;
+  uint8_t todayPage_ = 0;              // Today's later pages ("+N")
+  uint8_t sessionIdx_ = 0;             // Session detail: index in time order
   uint8_t settingsPage_ = 0;
   bool settingsDirty_ = false;
   uint8_t autoShown_ = 0;              // due wrap-ups already shown on their own (RAM only)

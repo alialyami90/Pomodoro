@@ -130,6 +130,11 @@ void shot(const char* name) {
   lv_refr_now(nullptr);
   char path[512];
   snprintf(path, sizeof(path), "%s/%02d-%s.ppm", gOut.c_str(), ++gShot, name);
+  if (getenv("SIM_HEAP")) {
+    lv_mem_monitor_t mon;
+    lv_mem_monitor(&mon);
+    printf("heap %s: used %u peak %u\n", name, (unsigned)(mon.total_size - mon.free_size), (unsigned)mon.max_used);
+  }
   FILE* f = fopen(path, "wb");
   fprintf(f, "P6\n%d %d\n255\n", W, H);
   for (int i = 0; i < W * H; ++i) {
@@ -175,6 +180,13 @@ int main(int argc, char** argv) {
     void onOpenSettings() override { (*a)->onOpenSettings(); }
     void onBackToReady() override { (*a)->onBackToReady(); }
     void onSwipe(int d) override { (*a)->onSwipe(d); }
+    void onPrevPage() override { (*a)->onPrevPage(); }
+    void onNextPage() override { (*a)->onNextPage(); }
+    void onMoreSessions() override { (*a)->onMoreSessions(); }
+    void onBackToToday() override { (*a)->onBackToToday(); }
+    void onPrevSession() override { (*a)->onPrevSession(); }
+    void onNextSession() override { (*a)->onNextSession(); }
+    void onCell(uint8_t c) override { (*a)->onCell(c); }
     void onStep(uint8_t f, int d) override { (*a)->onStep(f, d); }
     void onChimeChange() override { (*a)->onChimeChange(); }
     void onClockFormat(bool h) override { (*a)->onClockFormat(h); }
@@ -318,17 +330,22 @@ int main(int argc, char** argv) {
   tap(59, 212, app);  // history -> wrap-ups opening on today
   settle(app);
   shot("wrapup-day");
-  for (int i = 0; i < 3; ++i) swipe(260, 60, 120, app);
+  tap(292, 22, app);  // › in the header
+  settle(app);
+  tap(292, 22, app);
+  settle(app);
+  tap(292, 22, app);
   settle(app);
   shot("wrapup-year");
-  swipe(260, 60, 120, app);
+  swipe(260, 60, 120, app);  // past the last page: stays on Year
   settle(app);
-  shot("wrapup-species");
+  check(screens.kind() == ui::Screens::Kind::Wrapup, "History: no page past Year");
   tap(30, 14, app);
   settle(app);
   tap(160, 212, app);  // plants (the old species page until part 4)
   settle(app);
   check(screens.kind() == ui::Screens::Kind::Wrapup, "plants button opens the plants page");
+  shot("wrapup-species");
   tap(30, 14, app);
   settle(app);
   tap(261, 212, app);  // settings
@@ -537,6 +554,106 @@ int main(int argc, char** argv) {
     }
     check(order, "F25: 5 finished, goal 8, 1 sketch shows 5 plates, 2 empty boxes, then the sketch");
     tap(30, 14, app);  // back to Ready
+    settle(app);
+  }
+
+  // Part 3 (History): the fullest Today (16 sessions, misprint, paw print,
+  // unfinished ones), its "+N" page, Session detail, and a full month, all
+  // inside the heap check. Taps that open a page cannot fall through to it.
+  {
+    app.onTouch();
+    app.history().clear();
+    const core::DayNum today = core::logicalDay(gLocal, 4);
+    const core::Date td = core::civilFromDays(today);
+    for (int k = 0; k < 16; ++k) {
+      core::Plate p{};
+      p.start = static_cast<uint32_t>(core::localFromCivil(td.year, td.month, td.day, 5, 0) + k * 1800);
+      p.minutes = k % 5 == 4 ? 12 : 25;
+      p.species = static_cast<uint8_t>((k * 7) % 32);
+      p.finished = k % 5 == 4 ? 0 : 1;
+      if (k == 2) p.flags = core::kPlateMisprint;
+      if (k == 3) p.flags = core::kPlatePaw;
+      app.history().add(p, 8, 4);
+    }
+    // Every other day of the month gets sessions too (a full month page).
+    for (int d = 1; d <= 31; ++d) {
+      if (d == td.day) continue;
+      const core::DayNum day = core::daysFromCivil(td.year, td.month, d);
+      if (core::civilFromDays(day).month != td.month) break;
+      for (int k = 0; k < 1 + d % 12; ++k) {
+        core::Plate p{};
+        p.start = static_cast<uint32_t>(core::localFromCivil(td.year, td.month, d, 6, 0) + k * 1800);
+        p.minutes = 25;
+        p.species = static_cast<uint8_t>((d + k) % 32);
+        p.finished = 1;
+        app.history().add(p, 8, 4);
+      }
+    }
+    check(screens.kind() == ui::Screens::Kind::Ready, "History setup: on Ready");
+    app.marks() = core::WrapupMarks{};
+    for (int w = 0; w < 4; ++w)
+      core::markSeen(static_cast<core::Wrapup>(w), gLocal, app.settings(), app.history(), app.marks());
+    tap(59, 212, app);  // history -> today
+    settle(app);
+    shot("history-today-full");
+    static ui::WrapupModel m;
+    m = ui::WrapupModel{};
+    app.wrapupModel(m);
+    check(m.cellCount == 7 && m.more == 9 && m.daySessions == 16,
+          "Today with 16 sessions: 7 cells, then \"+9\" in the eighth");
+    // Session numbers follow time order: the first cell is the first session.
+    check(m.cells[0].session == 0 && m.cells[6].session == 7, "Today cells carry their session in time order");
+    swipe(190, 30, 90, app);  // a swipe that starts on a session turns the page
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Wrapup, "swipe over a session cell turns the page, opens nothing");
+    shot("history-week-from-cell-swipe");
+    swipe(30, 190, 90, app);  // back to Today
+    settle(app);
+    tap(185, 170, app);  // +9
+    tap(185, 170, app, 60);  // a second tap 140 ms later, on the cell under the finger
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Wrapup, "double tap on +N stays on page two");
+    shot("history-today-page-two");
+    m = ui::WrapupModel{};
+    app.wrapupModel(m);
+    check(m.todayPage == 1 && m.cellCount == 7 && m.more == 2, "page two: 7 more cells, then \"+2\"");
+    swipe(300, 230, 225, app);  // page two does not swipe
+    settle(app);
+    m = ui::WrapupModel{};
+    app.wrapupModel(m);
+    check(screens.kind() == ui::Screens::Kind::Wrapup && m.todayPage == 1, "page two: no swipe");
+    tap(40, 22, app);  // ‹ today
+    settle(app);
+    tap(35, 86, app);  // the first session
+    tap(35, 86, app, 60);  // second tap: falls on the plate, nothing under it to fire
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Session, "tap a session: Session detail");
+    shot("session-first");
+    tap(270, 203, app);  // next ›
+    settle(app);
+    tap(270, 203, app);
+    settle(app);
+    tap(270, 203, app);
+    settle(app);
+    shot("session-paw");
+    tap(190, 203, app);  // ‹ prev
+    settle(app);
+    shot("session-misprint");
+    for (int i = 0; i < 2; ++i) {
+      tap(270, 203, app);
+      settle(app);
+    }
+    shot("session-unfinished");
+    tap(40, 22, app);  // ‹ today
+    tap(40, 22, app, 60);  // second tap lands on ‹ timer: ignored
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Wrapup, "double tap on ‹ today stays on Today");
+    tap(292, 22, app);
+    settle(app);
+    tap(292, 22, app);
+    settle(app);
+    shot("history-month-full");
+    tap(30, 14, app);
     settle(app);
   }
 
