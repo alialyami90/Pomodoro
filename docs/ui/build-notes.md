@@ -88,6 +88,10 @@ An unfinished session shows the title "Unfinished" and the lines "N OF 25 MIN" a
 
 **Stop this session? under a minute.** The body reads "Under a minute in. Nothing is kept.", and stop saves no session. The buttons and layout are the same as the drawn screen.
 
+**Plant card facts.** The first line is "FOUND IN ANY SESSION" for common plants. For the rest it is the hint word, such as "FOUND: TEA TIME" or "FOUND: 7-DAY STREAK". Then "GROWN 37 TIMES", or "GROWN ONCE" for one. "FIRST FOUND 9 DEC" carries the year when it was an earlier year ("FIRST FOUND 9 DEC 2026"). Last comes the misprint line.
+
+**Plants pages.** The page subtitles and the "NEXT SESSION" rule for a milestone whose count is reached are in ui-spec, "The Plants pages".
+
 **Plant names.** Common names are at most 14 letters (the generator checks this): one line of `fr_sbi_22` in the 154 to 160 px title column on the break, New plant, Plant card and Session detail, and the Plants cell shows the same name in capitals (`mono_sb_10`, up to about 92 px). No wrapping rule is needed. Latin names must fit the 154 px name column in `fr_i_18` after the firmware's 1 px letter squeeze: width − (letters − 1) ≤ 154. Width is measured from the generated font without kerning, and the generator checks this. The widest is "Amanita autumnalis" at about 165 px.
 
 **Near-milestone line.** "3 sessions to something new." in `fr_r_13` under Start timer, only when the next milestone plant is 5 or fewer sessions away. The count includes the session that grows the plant.
