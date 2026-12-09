@@ -84,7 +84,7 @@ Pressed state for every control: bg (or border and label) turns overprint for 12
 - "Nth so far", which uses the plant's last word ("12TH FERN SO FAR"). Morning glory, sweet pea and study leaf use their full name, because the last word alone reads wrong. When the line would run past 25 characters (154 px), " SO FAR" is left out, as in "100TH MORNING GLORY".
 - At most one extra line: "PAW PRINT", "MISPRINT", or "MISPRINT · PAW PRINT".
 
-An unfinished session shows the title "Unfinished" and the lines "N OF 25 MIN" and "STOPPED EARLY". A 0-minute unfinished session (recovered after a power loss) shows the seed on the sheet instead of strokes. Its title is still "Unfinished", and its two lines are "STARTED 7:00" and "INTERRUPTED". On a past day's page, the header button reads "‹ back" and the title "WED 9 DEC · PAGE 2 OF 3".
+An unfinished session shows the title "Unfinished" and the lines "N OF 25 MIN" and "STOPPED EARLY". A 0-minute unfinished session (recovered after a power loss) shows the seed on the sheet instead of strokes. Its title is still "Unfinished", and its two lines are "STARTED 7:00" and "INTERRUPTED". On a past day's later pages, the header button reads "‹ back", the title reads "WED 9 DEC · PAGE 2 OF 3", and the label under the big number reads "SESSIONS DONE" instead of "SESSIONS TODAY". Today's own later pages keep "SESSIONS TODAY".
 
 **Stop this session? under a minute.** The body reads "Under a minute in. Nothing is kept.", and stop saves no session. The buttons and layout are the same as the drawn screen.
 
