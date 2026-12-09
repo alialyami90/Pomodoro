@@ -296,6 +296,20 @@ static void drawPartial(lv_event_t* e) {
   d.round_end = 1;
   float left = static_cast<float>(static_cast<uint64_t>(s.len10) * (permille > 1000 ? 1000 : permille) / 1000u);
   lv_layer_t* layer = lv_event_get_layer(e);
+  if (permille == 0) {
+    // A 0-minute session (recovered after a power loss): the seed dot at
+    // plate point (50, 124), as on Ready (UI ruling on PR 26).
+    lv_draw_rect_dsc_t r;
+    lv_draw_rect_dsc_init(&r);
+    r.radius = LV_RADIUS_CIRCLE;
+    r.bg_color = blue();
+    r.bg_opa = LV_OPA_COVER;
+    const int32_t cx = c.x1 + static_cast<int32_t>(HERB_PLATE_W10 / 2 * sx);
+    const int32_t cy = c.y1 + static_cast<int32_t>(HERB_PLATE_H10 * 124 / 130 * sy);
+    lv_area_t a = {cx - 1, cy - 1, cx + 1, cy + 1};
+    lv_draw_rect(layer, &r, &a);
+    return;
+  }
   for (uint8_t k = 0; k < s.n_strokes && left > 0; ++k) {
     const herb_stroke_t& st = s.strokes[k];
     for (uint8_t q = 0; q < st.n_sub && left > 0; ++q) {

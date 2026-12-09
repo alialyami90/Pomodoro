@@ -38,6 +38,9 @@ constexpr int kW = 320;
 constexpr int kH = 240;
 constexpr int kMarginX = 12;
 constexpr int kMarginTop = 10;
+// Mono 10 px text sits 2 px lower than its CSS box top (applied in label()
+// and in text drawn straight in draw events).
+constexpr int kMono10Shift = 2;
 
 // ---- builders ----
 // A full-screen container with no padding, no scroll, the given ground.

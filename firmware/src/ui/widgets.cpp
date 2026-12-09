@@ -49,6 +49,8 @@ void bindTap(lv_obj_t* obj, Actions& a, void (Actions::*fn)()) {
   lv_obj_add_event_cb(obj, freeCtx, LV_EVENT_DELETE, c);
 }
 
+bool tapsGuarded() { return guarded(); }
+
 void guardTaps(uint32_t ms) {
   gGuardFrom = lv_tick_get();
   gGuardMs = ms;

@@ -44,6 +44,11 @@ class Platform {
   virtual void setLocalTime(core::LocalTime t) = 0;
   // Wi-Fi setup (access point + portal). The portal also sends the phone's time zone.
   virtual void startWifiSetup() = 0;
+  virtual void stopWifiSetup() {}
+  // Time left before the setup network closes on its own (10 minutes).
+  virtual uint32_t setupMsLeft() { return 0; }
+  // Battery for the Device header: 0..100, 101 = charging, -1 = not known.
+  virtual int8_t batteryPercent() { return -1; }
   virtual const char* wifiName() = 0;      // "" when not set
   virtual const char* timeZoneName() = 0;  // "" when not set
 };
@@ -104,7 +109,11 @@ class App : public ui::Actions {
   void onNextSession() override;
   void onStep(uint8_t field, int dir) override;
   void onChimeChange() override;
-  void onClockFormat(bool h24) override;
+  void onClockFormat(uint8_t h24) override;
+  void onPlantCell(uint8_t cell) override;
+  void onBackToPlants() override;
+  void onBackToSettings() override;
+  void onTryAgain() override;
   void onResetHeld() override;
   void onWifiRow() override;
   void onTimeZoneRow() override;
@@ -114,8 +123,9 @@ class App : public ui::Actions {
   void onClockSet();
   // Joining the saved Wi-Fi or the time sync failed.
   void onClockSyncFailed();
-  // The setup network closed (10 minute timeout or done).
-  void onSetupClosed();
+  // The setup network closed: after 10 minutes with no phone (timedOut), or
+  // because the phone sent its details.
+  void onSetupClosed(bool timedOut);
 
   // Screen power, from the spec "Left alone" and "Performance".
   static constexpr uint32_t kReadyDimMs = 2u * 60u * 1000u;
@@ -152,6 +162,9 @@ class App : public ui::Actions {
   void showSession();
   void markPageSeen(uint8_t page);
   void showSettingsPage();
+  void buildPlants(ui::PlantsModel& m) const;
+  void showPlantsPage();
+  void openPhoneSetup(bool fromWelcome);
   ui::SettingsModel settingsModel();
   void leaveSettings();
   void maybeAutoWrapup();
@@ -176,9 +189,10 @@ class App : public ui::Actions {
   bool newPlant_ = false;       // New plant is up; it stays until tapped, the break runs under it
   ui::NewPlantModel newPlantModel_{};
   bool pressUnseen_ = false;    // focus ended on a dark or closed screen: replay the press on wake
-  bool soundDue_ = false;       // a sound waiting for soundAtMs_
+  bool soundDue_ = false;       // a sound waiting soundDelayMs_ from soundFromMs_
   Sound soundLater_ = Sound::Press;
-  uint32_t soundAtMs_ = 0;
+  uint32_t soundFromMs_ = 0;    // elapsed times only: a stored deadline breaks after 24.9 days
+  uint32_t soundDelayMs_ = 0;
   int32_t lastMinute_ = -1;     // Ready's header clock
   uint32_t lastSecond_ = 0xFFFFFFFF;
   uint32_t pausedAtMs_ = 0;
@@ -194,6 +208,12 @@ class App : public ui::Actions {
   uint8_t todayPage_ = 0;              // Today's later pages ("+N")
   uint8_t sessionIdx_ = 0;             // Session detail: index in time order
   uint8_t settingsPage_ = 0;
+  uint8_t plantsPage_ = 0;
+  uint8_t plantsCell_ = 0;             // the Plant card's cell (its "‹ plants" goes back to the page)
+  bool setupFromWelcome_ = false;      // Phone setup timed out: "set time by hand" instead of settings
+  bool setupSaved_ = false;            // "SAVED" for 2 s, then back to Settings
+  uint32_t setupSavedAtMs_ = 0;
+  uint8_t setupMinutesShown_ = 0xFF;
   bool settingsDirty_ = false;
   uint8_t autoShown_ = 0;              // due wrap-ups already shown on their own (RAM only)
   core::DayNum lastDay_ = INT32_MIN;   // for the day-change housekeeping

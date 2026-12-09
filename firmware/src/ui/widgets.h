@@ -21,6 +21,8 @@ void bindTapIndex(lv_obj_t* obj, Actions& a, void (Actions::*fn)(uint8_t), uint8
 // Ignore every bound tap for the next ms: a screen opened by a tap whose own
 // buttons sit under that finger (review of PR 23: no double tap goes through).
 void guardTaps(uint32_t ms);
+// True while that guard runs (for handlers not bound with bindTap: steppers).
+bool tapsGuarded();
 // Navigation header (build-notes "Header button"): a 24 px back button, the
 // title right-aligned before the page arrows (or to the margin without them),
 // and the rule at y 38. pageCount 0 = no arrows. Returns the title label.

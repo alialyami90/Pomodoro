@@ -94,7 +94,7 @@ void drawMonth(lv_event_t* e) {
     ld.color = blue();
     ld.opa = opa;
     ld.text = kDayNums[d];
-    lv_area_t la = {x + 1, y, x + 30, y + 13};
+    lv_area_t la = {x + 1, y + kMono10Shift, x + 30, y + 13 + kMono10Shift};
     lv_draw_label(layer, &ld, &la);
     const int cx = x + 19, cy = y + 18;  // fill centre
     lv_draw_rect_dsc_t rd;
@@ -131,11 +131,6 @@ void drawMonth(lv_event_t* e) {
 }  // namespace
 
 void Screens::showWrapup(uint8_t page, const WrapupModel& m) {
-  if (page == kPageSpecies) {
-    lv_obj_t* s = begin(paper(), Kind::Wrapup);
-    buildSpecies(s, m);
-    return;
-  }
   const bool year = page == kPageYear;
   lv_obj_t* s = begin(year ? orange() : paper(), Kind::Wrapup);
   switch (page) {
@@ -166,7 +161,7 @@ void Screens::buildDay(lv_obj_t* s, const WrapupModel& m) {
     if (c.toGo) {
       dashedRect(g, 0, 0, 46, 78, blue());
       lv_obj_t* d = label(g, F.mono10b, blue(), 0, 61, "\xE2\x80\x94");
-      lv_obj_align(d, LV_ALIGN_TOP_MID, 0, 61);
+      lv_obj_align(d, LV_ALIGN_TOP_MID, 0, 61 + kMono10Shift);
     } else {
       if (c.finished) frameBox(g, 0, 0, 46, 78, blue());
       else dashedRect(g, 0, 0, 46, 78, blue(), 1, 2);  // unfinished: dotted
@@ -178,7 +173,7 @@ void Screens::buildDay(lv_obj_t* s, const WrapupModel& m) {
         partialThumb(g, c.species, c.permille, 3, 9, 40, 52);
       }
       lv_obj_t* t = label(g, F.mono10b, blue(), 0, 61, c.time);
-      lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 61);
+      lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 61 + kMono10Shift);
       bindTapIndex(g, actions_, &Actions::onCell, static_cast<uint8_t>(i));
     }
     if (m.animate) appear(g, static_cast<uint32_t>(i));
@@ -207,7 +202,7 @@ void Screens::buildDay(lv_obj_t* s, const WrapupModel& m) {
     label(s, &herb_font_fr_sb_24, blue(), 218 + lv_obj_get_width(big) + 2,
           frauncesY(&herb_font_fr_sb_24, 24, 66 + 2.4f), g);
   }
-  label(s, F.mono10, blue(), 218, 99, later ? "SESSIONS TODAY" : "SESSIONS DONE");
+  label(s, F.mono10, blue(), 218, 99, later && m.dayIsToday ? "SESSIONS TODAY" : "SESSIONS DONE");
   rule(s, 218, 117, 90, blue());
   if (later) {
     char note[64];
@@ -216,18 +211,18 @@ void Screens::buildDay(lv_obj_t* s, const WrapupModel& m) {
     if (over > 0 && w) snprintf(note, sizeof(note), "%s past the goal. A very full page.", w);
     else if (over > 0) snprintf(note, sizeof(note), "%d past the goal. A very full page.", over);
     else snprintf(note, sizeof(note), "A very full page.");
-    frText(s, F.body13, 13, 1.35f, blue(), 218, 120, 90, note);
+    frText(s, F.body13, 13, 1.35f, blue(), 218, 122, 90, note);
   } else if (m.sketches > 0) {
     char un[24];
     snprintf(un, sizeof(un), "+%u UNFINISHED", m.sketches);
-    label(s, F.mono10, blue(), 218, 121, un);
-    frText(s, F.body13, 13, 1.3f, blue(), 218, 139.8f, 90, "Kept, but it doesn't count.");
+    label(s, F.mono10, blue(), 218, 123, un);
+    frText(s, F.body13, 13, 1.3f, blue(), 218, 141.8f, 90, "Kept, but it doesn't count.");
   } else {
     char stats[96];
     const unsigned h = m.dayMinutes / 60, mi = m.dayMinutes % 60;
     snprintf(stats, sizeof(stats), "%uH %uM FOCUSED\nSTREAK %u DAY%s\n%u KIND%s OF PLANT", h, mi, m.streak,
              m.streak == 1 ? "" : "S", m.daySpecies, m.daySpecies == 1 ? "" : "S");
-    lines(s, F.mono10, blue(), 218, 121, 16, stats, 90);
+    lines(s, F.mono10, blue(), 218, 123, 16, stats, 90);
   }
 }
 
@@ -327,7 +322,7 @@ void Screens::buildMonth(lv_obj_t* s, const WrapupModel& m) {
   char ph[40];
   const unsigned long mh = (m.monthMinutes + 30) / 60;
   snprintf(ph, sizeof(ph), "%s\n%lu %s", m.monthPlates == 1 ? "SESSION" : "SESSIONS", mh, mh == 1 ? "HOUR" : "HOURS");
-  lines(s, F.mono10, blue(), 242, 93, 15, ph);
+  lines(s, F.mono10, blue(), 242, 92, 15, ph);
   rule(s, 242, 125, 66, blue());
   char more[64];
   int k = 0;
@@ -338,7 +333,7 @@ void Screens::buildMonth(lv_obj_t* s, const WrapupModel& m) {
     more[k - 1] = 0;  // drop the trailing newline
   else
     more[0] = 0;
-  lines(s, F.mono10, blue(), 242, 129, 15, more, 66);
+  lines(s, F.mono10, blue(), 242, 131, 15, more, 66);
 }
 
 // ---- Year: the index of the flora book ----
@@ -365,7 +360,7 @@ void Screens::buildYear(lv_obj_t* s, const WrapupModel& m) {
   if (m.yearMostDrawn < HERB_SPECIES_COUNT) {
     char name[32];
     plantName(name, sizeof(name), m.yearMostDrawn);
-    fitLine(label(s, F.italic18, overprint(), 12, frauncesY(F.italic18, 18, 190), name), 150);
+    fitLine(label(s, F.italic18, overprint(), 12, frauncesY(F.italic18, 18, 195), name), 150);
   }
   char ls[40];
   snprintf(ls, sizeof(ls), "LONGEST STREAK %u DAY%s", m.yearLongestStreak, m.yearLongestStreak == 1 ? "" : "S");
@@ -456,6 +451,13 @@ void Screens::showSession(const SessionModel& m) {
     lv_obj_center(sl);
   } else {
     plate_->setProgress(m.permille, false);  // only the strokes it got
+    if (m.permille == 0) {
+      // Interrupted before a minute was drawn: the seed, as on Ready.
+      lv_obj_t* seed = box(s, 16 + 62 - 2, 52 + 154 - 2, 5, 5);
+      lv_obj_set_style_radius(seed, LV_RADIUS_CIRCLE, 0);
+      lv_obj_set_style_bg_color(seed, blue(), 0);
+      lv_obj_set_style_bg_opa(seed, LV_OPA_COVER, 0);
+    }
   }
 
   if (m.finished) {

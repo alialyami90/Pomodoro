@@ -33,6 +33,9 @@ lv_obj_t* label(lv_obj_t* parent, const lv_font_t* f, lv_color_t c, int x, int y
   lv_obj_set_style_text_color(l, c, 0);
   lv_obj_set_style_text_letter_space(l, letterSpace, 0);
   lv_label_set_text(l, text);
+  // Plex Mono 10 px draws about 2 px higher than the mockups' CSS boxes
+  // (UI review of PR 23): every mono 10 label moves down 2 px here, once.
+  if (f == &herb_font_mono_sb_10 || f == &herb_font_mono_r_10) y += kMono10Shift;
   lv_obj_set_pos(l, x, y);
   return l;
 }
@@ -42,7 +45,7 @@ Header header(lv_obj_t* parent, const char* left, const char* right, lv_color_t 
   const Fonts& F = fonts();
   h.left = label(parent, F.mono10b, ink, kMarginX, kMarginTop, left, 1);
   h.right = label(parent, F.mono10b, ink, 0, kMarginTop, right, 1);
-  lv_obj_align(h.right, LV_ALIGN_TOP_RIGHT, -kMarginX, kMarginTop);
+  lv_obj_align(h.right, LV_ALIGN_TOP_RIGHT, -kMarginX, kMarginTop + kMono10Shift);
   // 1.5 px rule: a 2 px bar would be too heavy; use 1 px + 50% second row.
   lv_obj_t* rule = lv_obj_create(parent);
   lv_obj_remove_style_all(rule);
