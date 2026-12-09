@@ -64,12 +64,12 @@ struct PlantPage {
 using S = core::Species;
 const PlantPage kPlantPages[ui::kPlantPages] = {
     {"COMMON \xC2\xB7 ANY SESSION", 6, {S::FocusFlower, S::PatienceFern, S::StudyLeaf, S::BreakDaisy, S::Clover, S::DeskIvy}},
-    {"HOURS AND DAYS \xC2\xB7 STARTED IN THEIR WINDOW", 6,
+    {"HOURS AND DAYS \xC2\xB7 WHEN YOU START", 6,
      {S::MorningGlory, S::MorningTulip, S::NoonSunflower, S::Chamomile, S::QuietLavender, S::WeekendPoppy}},
-    {"SPRING AND SUMMER \xC2\xB7 IN THEIR SEASON", 4, {S::CherryBlossom, S::Crocus, S::Strawberry, S::WaterLily}},
-    {"AUTUMN AND WINTER \xC2\xB7 IN THEIR SEASON", 4, {S::Toadstool, S::Maple, S::Snowdrop, S::Holly}},
+    {"SPRING AND SUMMER \xC2\xB7 IN SEASON", 4, {S::CherryBlossom, S::Crocus, S::Strawberry, S::WaterLily}},
+    {"AUTUMN AND WINTER \xC2\xB7 IN SEASON", 4, {S::Toadstool, S::Maple, S::Snowdrop, S::Holly}},
     {"MILESTONES \xC2\xB7 TOTAL SESSIONS", 6, {S::Fiddlehead, S::MemoryGinkgo, S::CatTail, S::Bamboo, S::Bonsai, S::Yarrow}},
-    {"FEATS \xC2\xB7 THE SESSION AFTER", 6,
+    {"FEATS \xC2\xB7 STREAKS AND BIG DAYS", 6,
      {S::Catnip, S::SweetPea, S::RevivalFern, S::Bluebell, S::Edelweiss, S::ForgetMeNot}},
 };
 const char* kTierTitle[] = {"PLANTS \xC2\xB7 COMMON", "PLANTS \xC2\xB7 HOURS AND DAYS", "PLANTS \xC2\xB7 SEASONS",

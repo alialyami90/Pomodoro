@@ -90,7 +90,9 @@ void Screens::showPlants(const PlantsModel& m) {
         }
         centredLabel(cell, F.mono10b, 52, 96, hint);
         char p[24];
-        snprintf(p, sizeof(p), "%lu/%lu", static_cast<unsigned long>(now), static_cast<unsigned long>(c.barOf));
+        // Count reached but not grown yet: it grows in the next session (UI review of PR 29).
+        if (now >= c.barOf) snprintf(p, sizeof(p), "NEXT SESSION");
+        else snprintf(p, sizeof(p), "%lu/%lu", static_cast<unsigned long>(now), static_cast<unsigned long>(c.barOf));
         centredLabel(cell, F.mono10, 64, 96, p);
       } else {
         centredLabel(cell, F.mono10b, 64, 96, hint);

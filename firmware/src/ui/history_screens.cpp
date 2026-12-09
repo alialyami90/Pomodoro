@@ -211,18 +211,18 @@ void Screens::buildDay(lv_obj_t* s, const WrapupModel& m) {
     if (over > 0 && w) snprintf(note, sizeof(note), "%s past the goal. A very full page.", w);
     else if (over > 0) snprintf(note, sizeof(note), "%d past the goal. A very full page.", over);
     else snprintf(note, sizeof(note), "A very full page.");
-    frText(s, F.body13, 13, 1.35f, blue(), 218, 120, 90, note);
+    frText(s, F.body13, 13, 1.35f, blue(), 218, 122, 90, note);
   } else if (m.sketches > 0) {
     char un[24];
     snprintf(un, sizeof(un), "+%u UNFINISHED", m.sketches);
-    label(s, F.mono10, blue(), 218, 121, un);
-    frText(s, F.body13, 13, 1.3f, blue(), 218, 139.8f, 90, "Kept, but it doesn't count.");
+    label(s, F.mono10, blue(), 218, 123, un);
+    frText(s, F.body13, 13, 1.3f, blue(), 218, 141.8f, 90, "Kept, but it doesn't count.");
   } else {
     char stats[96];
     const unsigned h = m.dayMinutes / 60, mi = m.dayMinutes % 60;
     snprintf(stats, sizeof(stats), "%uH %uM FOCUSED\nSTREAK %u DAY%s\n%u KIND%s OF PLANT", h, mi, m.streak,
              m.streak == 1 ? "" : "S", m.daySpecies, m.daySpecies == 1 ? "" : "S");
-    lines(s, F.mono10, blue(), 218, 121, 16, stats, 90);
+    lines(s, F.mono10, blue(), 218, 123, 16, stats, 90);
   }
 }
 
@@ -322,7 +322,7 @@ void Screens::buildMonth(lv_obj_t* s, const WrapupModel& m) {
   char ph[40];
   const unsigned long mh = (m.monthMinutes + 30) / 60;
   snprintf(ph, sizeof(ph), "%s\n%lu %s", m.monthPlates == 1 ? "SESSION" : "SESSIONS", mh, mh == 1 ? "HOUR" : "HOURS");
-  lines(s, F.mono10, blue(), 242, 93, 15, ph);
+  lines(s, F.mono10, blue(), 242, 92, 15, ph);
   rule(s, 242, 125, 66, blue());
   char more[64];
   int k = 0;
@@ -333,7 +333,7 @@ void Screens::buildMonth(lv_obj_t* s, const WrapupModel& m) {
     more[k - 1] = 0;  // drop the trailing newline
   else
     more[0] = 0;
-  lines(s, F.mono10, blue(), 242, 129, 15, more, 66);
+  lines(s, F.mono10, blue(), 242, 131, 15, more, 66);
 }
 
 // ---- Year: the index of the flora book ----
@@ -360,7 +360,7 @@ void Screens::buildYear(lv_obj_t* s, const WrapupModel& m) {
   if (m.yearMostDrawn < HERB_SPECIES_COUNT) {
     char name[32];
     plantName(name, sizeof(name), m.yearMostDrawn);
-    fitLine(label(s, F.italic18, overprint(), 12, frauncesY(F.italic18, 18, 190), name), 150);
+    fitLine(label(s, F.italic18, overprint(), 12, frauncesY(F.italic18, 18, 195), name), 150);
   }
   char ls[40];
   snprintf(ls, sizeof(ls), "LONGEST STREAK %u DAY%s", m.yearLongestStreak, m.yearLongestStreak == 1 ? "" : "S");

@@ -233,7 +233,7 @@ void apBox(lv_obj_t* s, int x, int y, int w) {
   lv_obj_set_style_text_font(al, fonts().mono12b, 0);
   lv_obj_set_style_text_color(al, blue(), 0);
   lv_label_set_text(al, "herbarium-setup");
-  lv_obj_center(al);
+  lv_obj_align(al, LV_ALIGN_LEFT_MID, 9 - 1, 0);  // 9 px from the box edge (inside its 1 px border)
 }
 
 }  // namespace
