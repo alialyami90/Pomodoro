@@ -252,7 +252,7 @@ const SPECIES = [
       'M56 54 L50 58 M60 42 L54 44 M66 32 L62 34 M58 48 L64 50 M70 26 L72 30',
       ...[[50, 58], [54, 44], [62, 34], [64, 50], [72, 30]].map(([x, y]) => bell(x, y))],
     fill: [[50, 58], [54, 44], [64, 50]].map(([x, y]) => bell(x, y)) },
-  { id: 'edelweiss', latin: 'Leontopodium summa', common: 'edelweiss', tier: 'feats', rule: { kind: 'goal_day', value: 1 }, ruleText: 'GOAL DAY',
+  { id: 'edelweiss', latin: 'Leontopodium apex', common: 'edelweiss', tier: 'feats', rule: { kind: 'goal_day', value: 1 }, ruleText: 'GOAL DAY',
     lines: ['M50 128 C50 104 48 80 50 52', leaf(50, 108, -140, 16, 3), leaf(50, 96, -40, 16, 3), leaf(50, 82, -145, 13, 2.6), leaf(50, 70, -35, 13, 2.6),
       ...ring(50, 40, 7, 6, 18, 4.5, -90, leaf),
       [C(50, 40, 3.2), C(45, 37, 2.6), C(55, 37, 2.6), C(46, 44, 2.6), C(54, 44, 2.6)].join(' ')],
