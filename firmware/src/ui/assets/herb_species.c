@@ -1374,6 +1374,6 @@ const herb_species_t herb_species[HERB_SPECIES_COUNT] = {
     { "sweetpea", "Lathyrus dulcis", "sweet pea", "NO SKIPS", HERB_RULE_NO_SKIP_RUN, 4, sweetpea_strokes, 12, 4041, HERB_TIER_FEATS },
     { "resfern", "Pleopeltis rediviva", "revival fern", "COMEBACK", HERB_RULE_COMEBACK_DAYS, 7, resfern_strokes, 12, 5463, HERB_TIER_FEATS },
     { "bluebell", "Hyacinthoides longa", "bluebell", "LONG FOCUS", HERB_RULE_LONG_FOCUS, 45, bluebell_strokes, 9, 5237, HERB_TIER_FEATS },
-    { "edelweiss", "Leontopodium summa", "edelweiss", "GOAL DAY", HERB_RULE_GOAL_DAY, 1, edelweiss_strokes, 13, 5767, HERB_TIER_FEATS },
+    { "edelweiss", "Leontopodium apex", "edelweiss", "GOAL DAY", HERB_RULE_GOAL_DAY, 1, edelweiss_strokes, 13, 5767, HERB_TIER_FEATS },
     { "forgetmenot", "Myosotis memor", "forget-me-not", "30 DAYS", HERB_RULE_DAYS_TOTAL, 30, forgetmenot_strokes, 7, 7780, HERB_TIER_FEATS }
 };
