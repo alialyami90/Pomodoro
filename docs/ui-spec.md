@@ -264,12 +264,12 @@ If two unfound window plants are open at once (morning glory and tulip at 7 AM),
 | sweet pea | Lathyrus dulcis | Feat: no skips | Four sessions, every break taken. |
 | revival fern | Pleopeltis rediviva | Feat: comeback | Dry for days, green again today. |
 | bluebell | Hyacinthoides longa | Feat: long focus | One long, unbroken focus. |
-| edelweiss | Leontopodium summa | Feat: goal day | Grows where the day's goal is reached. |
+| edelweiss | Leontopodium apex | Feat: goal day | Grows where the day's goal is reached. |
 | forget-me-not | Myosotis memor | Feat: 30 days | Thirty days. It won't forget them. |
 
 The line of fun shows on New plant under how the plant was found, in `fr_r_13`. Each line fits in two lines of the 160 px column (measured). All 32 plants are drawn.
 
-Common names are at most 14 letters, so they fit the 22 px title column on one line and the Plants cell in capitals. The Latin names are playful inventions, except Nepeta cataria, which is real catnip. A streak counts days with at least one finished session. New plants are appended to the plant list after catnip, so stored records keep their meaning.
+Common names are at most 14 letters, so they fit the 22 px title column on one line and the Plants cell in capitals. The Latin names fit the name column in one line (checked by the generator against the 154 px name column) and are playful inventions, except Nepeta cataria, which is real catnip. A streak counts days with at least one finished session. New plants are appended to the plant list after catnip, so stored records keep their meaning.
 
 ## Motion and sound
 

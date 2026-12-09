@@ -68,7 +68,7 @@ Pressed state for every control: bg (or border and label) turns overprint for 12
 
 **Month dots.** Each day: an orange filled circle of size s (s = 0 for no plates; otherwise 6 + 3 × level, level 1 to 4 by count quartile of the month) centred at (19, 17) in the 30 x 28 cell, and a 1.5 → 1 px blue ring of the same size 2 px right and 1.5 → 2 px up. A day with no plates shows only a 2 px blue dot.
 
-**Week leaves.** `herb_img_leaf_fill` (orange on goal-met days, paper otherwise) under `herb_img_leaf_line` (blue), stacked upward with 1 px gaps; at most 8 per day, the count above is the real number.
+**Week leaves.** `herb_img_leaf_fill` (orange for every finished session, on every day, goal met or not) under `herb_img_leaf_line` (blue), stacked upward with 1 px gaps; at most 8 per day, the count above is the real number.
 
 **"+3" on Today.** When a day has more sessions than cells, the 8th cell (x 162, y 129, 46 x 78) holds an outline pill 40 x 36, radius 18, `mono_sb_12` "+N", centred horizontally with its bottom 3 px above the time label; it opens Today page two.
 
@@ -81,14 +81,14 @@ Pressed state for every control: bg (or border and label) turns overprint for 12
 **Session detail text.** The facts column has these lines:
 - The time range carries AM/PM on the end time only in 12-hour mode ("11:10 – 11:35 AM").
 - The minutes line.
-- "Nth so far", which uses the plant's last word ("12TH FERN SO FAR"). Morning glory, sweet pea and study leaf use their full name, because the last word alone reads wrong.
+- "Nth so far", which uses the plant's last word ("12TH FERN SO FAR"). Morning glory, sweet pea and study leaf use their full name, because the last word alone reads wrong. When the line would run past 25 characters (154 px), " SO FAR" is left out, as in "100TH MORNING GLORY".
 - At most one extra line: "PAW PRINT", "MISPRINT", or "MISPRINT · PAW PRINT".
 
 An unfinished session shows the title "Unfinished" and the lines "N OF 25 MIN" and "STOPPED EARLY". A 0-minute unfinished session (recovered after a power loss) shows the seed on the sheet instead of strokes. Its title is still "Unfinished", and its two lines are "STARTED 7:00" and "INTERRUPTED". On a past day's page, the header button reads "‹ back" and the title "WED 9 DEC · PAGE 2 OF 3".
 
 **Stop this session? under a minute.** The body reads "Under a minute in. Nothing is kept.", and stop saves no session. The buttons and layout are the same as the drawn screen.
 
-**Plant names.** Common names are at most 14 letters (the generator checks this): one line of `fr_sbi_22` in the 154 to 160 px title column on the break, New plant, Plant card and Session detail, and the Plants cell shows the same name in capitals (`mono_sb_10`, up to about 92 px). No wrapping rule is needed.
+**Plant names.** Common names are at most 14 letters (the generator checks this): one line of `fr_sbi_22` in the 154 to 160 px title column on the break, New plant, Plant card and Session detail, and the Plants cell shows the same name in capitals (`mono_sb_10`, up to about 92 px). No wrapping rule is needed. Latin names must fit the 154 px name column in `fr_i_18` after the firmware's 1 px letter squeeze: width − (letters − 1) ≤ 154. Width is measured from the generated font without kerning, and the generator checks this. The widest is "Amanita autumnalis" at about 165 px.
 
 **Near-milestone line.** "3 sessions to something new." in `fr_r_13` under Start timer, only when the next milestone plant is 5 or fewer sessions away. The count includes the session that grows the plant.
 
