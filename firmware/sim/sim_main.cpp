@@ -872,6 +872,22 @@ int main(int argc, char** argv) {
     settle(app);
   }
 
+  // Review of PR 26: a tap guard never comes back. On Ready for 25 days (the
+  // signed compare wrapped after 24.9), "Start timer" still starts.
+  {
+    app.onTouch();
+    check(screens.kind() == ui::Screens::Kind::Ready, "25 days on Ready: setup");
+    for (int i = 0; i < 25; ++i) lv_tick_inc(86400000u);
+    lv_timer_handler();
+    tap(218, 136, app);  // Start timer
+    settle(app);
+    check(app.timer().mode() == core::Mode::Focus, "after 25 days on one screen, a tap still works");
+    app.onPause();
+    app.onStopAsked();
+    app.onStopNow();  // under a minute: nothing kept
+    settle(app);
+  }
+
   // ui-spec, Paused: a stop under a minute keeps nothing, by tap or by the
   // pause limit (review of PR 26).
   {

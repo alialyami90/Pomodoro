@@ -11,8 +11,14 @@ struct CbCtx {
   void (Actions::*fn)();
 };
 
-uint32_t gGuardUntil = 0;
-bool guarded() { return static_cast<int32_t>(gGuardUntil - lv_tick_get()) > 0; }
+// The guard stays over once it is over, however long a screen stays up: a
+// signed "until" compare turns true again after 2^31 ms (24.9 days) and would
+// lock every tap (review of PR 26).
+uint32_t gGuardFrom = 0, gGuardMs = 0;
+bool guarded() {
+  if (gGuardMs && lv_tick_elaps(gGuardFrom) >= gGuardMs) gGuardMs = 0;
+  return gGuardMs != 0;
+}
 
 // Tap handler that calls an Actions member. The context lives as long as the screen.
 void onClicked(lv_event_t* e) {
@@ -43,7 +49,10 @@ void bindTap(lv_obj_t* obj, Actions& a, void (Actions::*fn)()) {
   lv_obj_add_event_cb(obj, freeCtx, LV_EVENT_DELETE, c);
 }
 
-void guardTaps(uint32_t ms) { gGuardUntil = lv_tick_get() + ms; }
+void guardTaps(uint32_t ms) {
+  gGuardFrom = lv_tick_get();
+  gGuardMs = ms;
+}
 
 void bindTapIndex(lv_obj_t* obj, Actions& a, void (Actions::*fn)(uint8_t), uint8_t index) {
   IdxCtx* c = static_cast<IdxCtx*>(lv_malloc(sizeof(IdxCtx)));
