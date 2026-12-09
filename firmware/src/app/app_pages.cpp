@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "app.h"
+#include "ui/plant_text.h"
 
 namespace app {
 
@@ -80,17 +81,58 @@ void App::onOpenHistory() {
 
 void App::openWrapups(const core::WrapupTargets& t, uint8_t page) {
   wrapTargets_ = t;
+  // A due week, month or year with no sessions shows the current one instead
+  // (UI review of PR 26: no "YEAR · 2025" with nothing in it).
+  const core::DayNum d = today();
+  const int deh = settings_.dayEndHour;
+  if (history_.range(t.week, t.week + 6, deh).plates == 0) wrapTargets_.week = core::weekStartOf(d, settings_.weekStart);
+  if (history_.range(core::monthFirstDay(t.month), core::monthLastDay(t.month), deh).plates == 0)
+    wrapTargets_.month = core::monthKey(d);
+  const core::YearTotal* y = history_.year(t.year);
+  if (!y || y->plates == 0) wrapTargets_.year = core::civilFromDays(d).year;
   wrapPage_ = page;
-  showWrapupPage();
+  todayPage_ = 0;
+  showWrapupPage(true);
 }
 
-void App::showWrapupPage() {
-  static ui::WrapupModel m;  // about 300 bytes; static keeps it off the loop task stack
+void App::showWrapupPage(bool animate) {
+  static ui::WrapupModel m;  // about 400 bytes; static keeps it off the loop task stack
   memset(&m, 0, sizeof(m));
   buildWrapup(m);
+  m.animate = animate;
   screens_.showWrapup(wrapPage_, m);
   markPageSeen(wrapPage_);
   if (settings_.chime == core::Chime::Full) p_.play(Sound::Page);
+}
+
+size_t App::daySessions(core::Plate* out, size_t cap) const {
+  const size_t n = history_.platesOn(wrapTargets_.day, settings_.dayEndHour, out, cap);
+  for (size_t i = 1; i < n; ++i)  // time order (kept plates are nearly sorted)
+    for (size_t j = i; j > 0 && out[j].start < out[j - 1].start; --j) {
+      const core::Plate t = out[j];
+      out[j] = out[j - 1];
+      out[j - 1] = t;
+    }
+  return n;
+}
+
+size_t App::dayEntries(const core::Plate* pl, size_t n, int8_t* out, size_t cap) const {
+  size_t k = 0, finished = 0;
+  for (size_t i = 0; i < n && k < cap; ++i)
+    if (pl[i].finished) {
+      out[k++] = static_cast<int8_t>(i);
+      ++finished;
+    }
+  // Boxes only fill what is left of the first page after every session, and
+  // only on today's page: a past day shows only what was done (ui-spec "Past days").
+  const core::DaySummary s = history_.day(wrapTargets_.day);
+  const size_t goal = s.goal ? s.goal : settings_.dailyGoal;
+  const size_t toGo = wrapTargets_.day == today() && goal > finished ? goal - finished : 0;
+  const size_t room = n < 8 ? 8 - n : 0;
+  for (size_t b = 0; b < toGo && b < room && k < cap; ++b) out[k++] = -1;
+  for (size_t i = 0; i < n && k < cap; ++i)
+    if (!pl[i].finished) out[k++] = static_cast<int8_t>(i);
+  return k;
 }
 
 void App::markPageSeen(uint8_t page) {
@@ -135,72 +177,73 @@ void App::buildWrapup(ui::WrapupModel& m) const {
   const int deh = settings_.dayEndHour;
   m.goal = settings_.dailyGoal;
 
-  // ---- Day
+  // ---- Day (Today and its later pages)
   {
     const core::DayNum d = wrapTargets_.day;
     const core::Date c = core::civilFromDays(d);
-    snprintf(m.dayTitle, sizeof(m.dayTitle), "HERBARIUM \xC2\xB7 %s %d %s", kDayShort[core::weekday(d)], c.day,
-             kMonShort[c.month - 1]);
     const core::DaySummary s = history_.day(d);
     m.dayCount = s.plates;
     if (s.goal) m.goal = s.goal;
     m.sketches = s.sketches;
     m.dayMinutes = s.minutes;
     m.streak = history_.currentStreak(d);
-    core::Plate plates[64];
-    const size_t n = history_.platesOn(d, deh, plates, 64);
+    static core::Plate plates[64];
+    const size_t n = daySessions(plates, 64);
+    m.daySessions = static_cast<uint8_t>(n);
     uint32_t seen = 0;
-    uint8_t finished = 0;
-    for (size_t i = 0; i < n; ++i) {
-      if (!plates[i].finished) continue;
-      ++finished;
-      if (plates[i].species < core::kSpeciesCap) seen |= 1u << plates[i].species;
-    }
-    // Page order (F25, reference "Unfinished sketch"): finished plates, empty
-    // boxes for the plates still to go, then sketches. Sketches keep their
-    // cells: the boxes only fill what is left after plates and sketches. Past
-    // 8 cells the rest is "+N MORE" (5 finished, goal 8, 1 sketch: 5 + 2 + 1).
-    auto addCell = [&](const core::Plate* pl) {
-      if (m.cellCount >= 8) {
-        if (pl) ++m.more;
-        return;
-      }
-      ui::WrapupModel::Cell& cell = m.cells[m.cellCount++];
-      cell.toGo = pl == nullptr;
-      if (!pl) return;
-      cell.species = pl->species;
-      cell.finished = pl->finished != 0;
-      {
-        const core::LocalTime t = pl->start;
-        int h = core::hourOf(t);
-        const int mi = static_cast<int>(core::floorDiv(t, 60) % 60 + 60) % 60;
-        if (settings_.clock24h) {
-          snprintf(cell.time, sizeof(cell.time), "%02d:%02d", h, mi);
-        } else {
-          const char ap = h < 12 ? 'a' : 'p';
-          h %= 12;
-          if (h == 0) h = 12;
-          snprintf(cell.time, sizeof(cell.time), "%d:%02d%c", h, mi, ap);
-        }
-      }
-    };
     for (size_t i = 0; i < n; ++i)
-      if (plates[i].finished) addCell(&plates[i]);
-    const int sketchCells = static_cast<int>(n) - finished;
-    const int toGo = m.goal > finished ? m.goal - finished : 0;
-    const int roomForBoxes = 8 - finished - sketchCells;
-    for (int k = 0; k < toGo && k < roomForBoxes; ++k) addCell(nullptr);
-    for (size_t i = 0; i < n; ++i)
-      if (!plates[i].finished) addCell(&plates[i]);
+      if (plates[i].finished && plates[i].species < core::kSpeciesCap) seen |= 1u << plates[i].species;
     m.daySpecies = static_cast<uint8_t>(popcount32(seen));
+    // Page order (F25): finished sessions, a box per session still to go,
+    // then unfinished ones. Each page holds 8 cells; with more left, the 8th
+    // is a "+N" button to the next page.
+    int8_t entries[80];
+    const size_t total = dayEntries(plates, n, entries, 80);
+    uint8_t pages = 1;
+    for (size_t rem = total; rem > 8; rem -= 7) ++pages;
+    m.todayPage = todayPage_ < pages ? todayPage_ : static_cast<uint8_t>(pages - 1);
+    const size_t from = static_cast<size_t>(m.todayPage) * 7;
+    const size_t left = total - from;
+    const size_t shown = left > 8 ? 7 : left;
+    m.dayIsToday = d == today();
+    if (m.todayPage == 0) {
+      if (m.dayIsToday)
+        snprintf(m.dayTitle, sizeof(m.dayTitle), "TODAY \xC2\xB7 %s %d %s", kDayShort[core::weekday(d)], c.day,
+                 kMonShort[c.month - 1]);
+      else
+        snprintf(m.dayTitle, sizeof(m.dayTitle), "%s %d %s", kDayLong[core::weekday(d)], c.day, kMonShort[c.month - 1]);
+    } else {
+      if (m.dayIsToday)
+        snprintf(m.dayTitle, sizeof(m.dayTitle), "TODAY \xC2\xB7 PAGE %u OF %u", m.todayPage + 1u, pages);
+      else
+        snprintf(m.dayTitle, sizeof(m.dayTitle), "%s %d %s \xC2\xB7 PAGE %u OF %u", kDayShort[core::weekday(d)], c.day,
+                 kMonShort[c.month - 1], m.todayPage + 1u, pages);
+    }
+    for (size_t k = 0; k < shown; ++k) {
+      ui::WrapupModel::Cell& cell = m.cells[m.cellCount++];
+      const int8_t e = entries[from + k];
+      cell.toGo = e < 0;
+      if (e < 0) continue;
+      const core::Plate& pl = plates[e];
+      cell.session = static_cast<uint8_t>(e);
+      cell.species = pl.species;
+      cell.finished = pl.finished != 0;
+      cell.misprint = (pl.flags & core::kPlateMisprint) != 0;
+      const uint8_t planned = settings_.focusMin ? settings_.focusMin : 25;
+      cell.permille = static_cast<uint16_t>(pl.minutes >= planned ? 1000 : pl.minutes * 1000u / planned);
+      formatClock(cell.time, sizeof(cell.time), pl.start, false);
+    }
+    if (left > 8)
+      for (size_t k = from + 7; k < total; ++k)
+        if (entries[k] >= 0) ++m.more;
   }
 
   // ---- Week
   {
     const core::DayNum w0 = wrapTargets_.week;
     const core::Date a = core::civilFromDays(w0), b = core::civilFromDays(w0 + 6);
-    snprintf(m.weekTitle, sizeof(m.weekTitle), "FOLIO \xC2\xB7 %s %d \xE2\x80\x93 %s %d", kMonShort[a.month - 1], a.day,
-             kMonShort[b.month - 1], b.day);
+    snprintf(m.weekTitle, sizeof(m.weekTitle), "WEEK \xC2\xB7 %s %d\xE2\x80\x93%s%s%d", kMonShort[a.month - 1], a.day,
+             a.month == b.month ? "" : kMonShort[b.month - 1], a.month == b.month ? "" : " ", b.day);
     for (int i = 0; i < 7; ++i) {
       const core::DaySummary s = history_.day(w0 + i);
       m.weekCounts[i] = s.plates;
@@ -226,8 +269,7 @@ void App::buildWrapup(ui::WrapupModel& m) const {
     m.monthMinutes = r.minutes;
     m.monthNewSpecies = static_cast<uint8_t>(popcount32(r.newSpeciesMask));
     const int mon = static_cast<int>(((key % 12) + 12) % 12);
-    snprintf(m.monthTitle, sizeof(m.monthTitle), "FLORA \xC2\xB7 %s \xC2\xB7 %u OF %u", kMonLong[mon], r.activeDays,
-             m.monthDays);
+    snprintf(m.monthTitle, sizeof(m.monthTitle), "MONTH \xC2\xB7 %s", kMonLong[mon]);
     const core::RangeStats prev = history_.range(core::monthFirstDay(key - 1), core::monthLastDay(key - 1), deh);
     m.monthPctVsPrev = INT16_MIN;
     if (prev.plates > 0) {
@@ -252,6 +294,16 @@ void App::buildWrapup(ui::WrapupModel& m) const {
       const int32_t key = m.year * 12 + i;
       m.yearMonths[i] = static_cast<uint16_t>(history_.range(core::monthFirstDay(key), core::monthLastDay(key), deh).plates);
     }
+    // The index lists months from the first with a session to this month
+    // (December for a past year).
+    const core::Date now = core::civilFromDays(today());
+    m.yearLastMonth = static_cast<uint8_t>(now.year == m.year ? now.month - 1 : 11);
+    m.yearFirstMonth = m.yearLastMonth;
+    for (int i = 0; i <= m.yearLastMonth; ++i)
+      if (m.yearMonths[i]) {
+        m.yearFirstMonth = static_cast<uint8_t>(i);
+        break;
+      }
   }
 
   m.foundMask = history_.foundMask();
@@ -260,8 +312,11 @@ void App::buildWrapup(ui::WrapupModel& m) const {
 void App::onSwipe(int dir) {
   const ui::Screens::Kind k = screens_.kind();
   if (k == ui::Screens::Kind::Wrapup) {
+    // History turns through its four pages; Today's later pages and the old
+    // species page do not swipe.
+    if (wrapPage_ >= ui::kHistoryPages || (wrapPage_ == ui::kPageDay && todayPage_ > 0)) return;
     const int next = wrapPage_ + (dir > 0 ? 1 : -1);
-    if (next < 0 || next >= ui::kPageCount) return;
+    if (next < 0 || next >= ui::kHistoryPages) return;
     wrapPage_ = static_cast<uint8_t>(next);
     showWrapupPage();
   } else if (k == ui::Screens::Kind::Settings) {
@@ -270,6 +325,96 @@ void App::onSwipe(int dir) {
     settingsPage_ = static_cast<uint8_t>(next);
     showSettingsPage();
   }
+}
+
+// Screens opened by a tap whose buttons sit under the finger ignore taps for
+// 400 ms (review: no double tap goes through).
+void App::onMoreSessions() {
+  ++todayPage_;
+  showWrapupPage();
+  ui::guardTaps(400);
+}
+
+void App::onCell(uint8_t cell) {
+  static ui::WrapupModel m;
+  memset(&m, 0, sizeof(m));
+  buildWrapup(m);
+  if (cell >= m.cellCount || m.cells[cell].toGo) return;
+  sessionIdx_ = m.cells[cell].session;
+  showSession();
+  ui::guardTaps(400);
+}
+
+void App::onBackToToday() {
+  if (screens_.kind() == ui::Screens::Kind::Wrapup) todayPage_ = 0;  // from a later page: the first
+  wrapPage_ = ui::kPageDay;
+  showWrapupPage();
+  ui::guardTaps(400);
+}
+
+void App::onPrevSession() {
+  if (sessionIdx_ == 0) return;
+  --sessionIdx_;
+  showSession();
+}
+
+void App::onNextSession() {
+  ++sessionIdx_;
+  showSession();
+}
+
+void App::showSession() {
+  static core::Plate plates[64];
+  const size_t n = daySessions(plates, 64);
+  if (n == 0) {
+    onBackToToday();
+    return;
+  }
+  if (sessionIdx_ >= n) sessionIdx_ = static_cast<uint8_t>(n - 1);
+  const core::Plate& pl = plates[sessionIdx_];
+  ui::SessionModel m{};
+  m.species = pl.species;
+  m.finished = pl.finished != 0;
+  m.misprint = (pl.flags & core::kPlateMisprint) != 0;
+  m.paw = (pl.flags & core::kPlatePaw) != 0;
+  const uint8_t planned = settings_.focusMin ? settings_.focusMin : 25;
+  m.permille = static_cast<uint16_t>(pl.minutes >= planned ? 1000 : pl.minutes * 1000u / planned);
+  m.no = static_cast<uint8_t>(sessionIdx_ + 1);
+  m.of = static_cast<uint8_t>(n);
+  m.dayIsToday = wrapTargets_.day == today();
+  const core::LocalTime end = pl.start + pl.minutes * 60u;
+  formatClock(m.stampTime, sizeof(m.stampTime), end, false);
+  const core::Date dd = core::civilFromDays(core::logicalDay(pl.start, settings_.dayEndHour));
+  snprintf(m.stampDate, sizeof(m.stampDate), "%d %s", dd.day, kMonShort[dd.month - 1]);
+  char a[12], b[12];
+  formatClock(a, sizeof(a), pl.start, false);
+  formatClock(b, sizeof(b), end, true);  // "6:30 – 6:55 AM" in 12-hour mode
+  snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "%s \xE2\x80\x93 %s", a, b);
+  if (m.finished) {
+    snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "%u MIN FOCUS", pl.minutes);
+    char name[20], ord[8];  // common names are at most 14 letters
+    ui::plantNameCaps(name, sizeof(name), pl.species);
+    // The plant's last word ("12TH FERN SO FAR"), but the full name where the
+    // last word alone reads oddly (UI review of PR 26).
+    const char* last = strrchr(name, ' ');
+    const core::Species sp = static_cast<core::Species>(pl.species);
+    if (sp == core::Species::MorningGlory || sp == core::Species::SweetPea || sp == core::Species::StudyLeaf)
+      last = nullptr;
+    const unsigned nth = history_.grownUpTo(pl.species, pl.start);
+    const unsigned t = nth % 100, u = nth % 10;
+    snprintf(ord, sizeof(ord), "%u%s", nth,
+             (t >= 11 && t <= 13) ? "TH" : u == 1 ? "ST" : u == 2 ? "ND" : u == 3 ? "RD" : "TH");
+    char* f = m.facts[m.factCount++];
+    snprintf(f, sizeof(m.facts[0]), "%s %s SO FAR", ord, last ? last + 1 : name);
+    if (strlen(f) > 25) snprintf(f, sizeof(m.facts[0]), "%s %s", ord, last ? last + 1 : name);  // 154 px
+    if (m.paw && m.misprint) snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "MISPRINT \xC2\xB7 PAW PRINT");
+    else if (m.paw) snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "PAW PRINT");
+    else if (m.misprint) snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "MISPRINT");
+  } else {
+    snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "%u OF %u MIN", pl.minutes, planned);
+    snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "STOPPED EARLY");
+  }
+  screens_.showSession(m);
 }
 
 void App::onBackToReady() {

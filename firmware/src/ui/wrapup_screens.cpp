@@ -1,4 +1,5 @@
-// Wrap-ups (Day, Week, Month, Year, Species), Settings and Welcome.
+// The old Species page (until the Plants section), Settings and Welcome.
+// History is in history_screens.cpp.
 // Layout: docs/ui/screens.md; recipes: docs/ui/build-notes.md.
 #include <limits.h>
 #include <stdio.h>
@@ -15,9 +16,6 @@
 namespace ui {
 
 namespace {
-
-const char* kMonthNames[] = {"January", "February", "March",     "April",   "May",      "June",
-                             "July",    "August",   "September", "October", "November", "December"};
 
 struct SwipeCtx {
   Actions* a;
@@ -68,252 +66,20 @@ void Screens::enableSwipe(lv_obj_t* s) {
   lv_obj_add_event_cb(s, [](lv_event_t* e) { lv_free(lv_event_get_user_data(e)); }, LV_EVENT_DELETE, c);
 }
 
-void Screens::showWrapup(uint8_t page, const WrapupModel& m) {
-  const bool year = page == kPageYear;
-  lv_obj_t* s = begin(year ? orange() : paper(), Kind::Wrapup);
-  switch (page) {
-    case kPageDay: buildDay(s, m); break;
-    case kPageWeek: buildWeek(s, m); break;
-    case kPageMonth: buildMonth(s, m); break;
-    case kPageYear: buildYear(s, m); break;
-    default: buildSpecies(s, m); break;
-  }
-  pagerDots(s, page, kPageCount, year ? overprint() : blue());
-  enableSwipe(s);
-}
-
-// ---- Day: herbarium page of up to 8 plates ----
-void Screens::buildDay(lv_obj_t* s, const WrapupModel& m) {
-  const Fonts& F = fonts();
-  backLink(s, actions_, "\xE2\x80\xB9 READY", blue(), m.dayTitle);
-  // Finished plates, then empty boxes for the plates still to go, then sketches (F25).
-  for (int i = 0; i < m.cellCount && i < 8; ++i) {
-    const int x = 12 + (i % 4) * 50, y = 36 + (i / 4) * 92;
-    const WrapupModel::Cell& c = m.cells[i];
-    if (c.toGo) {
-      dashedRect(s, x, y, 46, 88, blue());
-      label(s, F.mono10b, blue(), x + 20, y + 71, "\xE2\x80\x94");
-      continue;
-    }
-    if (c.finished) frameBox(s, x, y, 46, 88, blue());
-    else dashedRect(s, x, y, 46, 88, blue());  // sketch: dotted frame
-    plateThumb(s, c.species, ThumbSize::Day, x + 3, y + 19, blue(), c.finished);
-    label(s, F.mono10b, blue(), x + 8, y + 71, c.time);
-  }
-  char n[8];
-  snprintf(n, sizeof(n), "%u", m.dayCount);
-  lv_obj_t* big = label(s, &herb_font_fr_sb_52, orange(), 218, 36, n);
-  lv_obj_update_layout(big);
-  char g[8];
-  snprintf(g, sizeof(g), "/%u", m.goal);
-  label(s, &herb_font_fr_sb_24, blue(), 218 + lv_obj_get_width(big) + 2, 55, g);
-  label(s, F.mono10, blue(), 218, 87, "PLATES DRAWN");
-  lv_obj_t* rule = box(s, 218, 105, 90, 1);
-  lv_obj_set_style_bg_color(rule, blue(), 0);
-  lv_obj_set_style_bg_opa(rule, LV_OPA_COVER, 0);
-  char stats[96];
-  if (m.sketches > 0) {  // reference "Unfinished sketch": the note replaces the stats (F25)
-    snprintf(stats, sizeof(stats), "+%u SKETCH%s", m.sketches, m.sketches == 1 ? "" : "ES");
-    label(s, F.mono10, blue(), 218, 109, stats);
-    para(s, F.body13, blue(), 218, 129, 90, "Sketches stay in the book but never count.");
-  } else {
-    const unsigned h = m.dayMinutes / 60, mi = m.dayMinutes % 60;
-    snprintf(stats, sizeof(stats), "%uH %uM FOCUSED\nSTREAK %u DAY%s\n%u SPECIES", h, mi, m.streak,
-             m.streak == 1 ? "" : "S", m.daySpecies);
-    lv_obj_t* st = label(s, F.mono10, blue(), 218, 109, stats);
-    lv_obj_set_style_text_line_space(st, 3, 0);
-  }
-  if (m.more) {  // also on a day with sketches (F25)
-    char more[16];
-    snprintf(more, sizeof(more), "+%u MORE", m.more);
-    label(s, F.mono10b, orange(), 218, 196, more);
-  }
-}
-
-// ---- Week: folio of pressed leaves ----
-void Screens::buildWeek(lv_obj_t* s, const WrapupModel& m) {
-  const Fonts& F = fonts();
-  backLink(s, actions_, "\xE2\x80\xB9 READY", blue(), m.weekTitle);
-  lv_obj_t* base = box(s, 12, 186, 296, 1);
-  lv_obj_set_style_bg_color(base, blue(), 0);
-  lv_obj_set_style_bg_opa(base, LV_OPA_COVER, 0);
-  for (int d = 0; d < 7; ++d) {
-    const int cx = 18 + d * 43;  // column x (leaf frame 26 wide)
-    const int n = m.weekCounts[d];
-    const int shown = n > 8 ? 8 : n;
-    for (int i = 0; i < shown; ++i) {
-      const int y = 172 - i * 15;
-      if (m.weekGoal[d]) {
-        lv_obj_t* f = lv_image_create(s);
-        lv_image_set_src(f, &herb_img_leaf_fill);
-        lv_obj_set_pos(f, cx + HERB_LEAF_FILL_X, y + HERB_LEAF_FILL_Y);
-        lv_obj_set_style_image_recolor(f, orange(), 0);
-        lv_obj_set_style_image_recolor_opa(f, LV_OPA_COVER, 0);
-      }
-      lv_obj_t* l = lv_image_create(s);
-      lv_image_set_src(l, &herb_img_leaf_line);
-      lv_obj_set_pos(l, cx + HERB_LEAF_LINE_X, y + HERB_LEAF_LINE_Y);
-      lv_obj_set_style_image_recolor(l, blue(), 0);
-      lv_obj_set_style_image_recolor_opa(l, LV_OPA_COVER, 0);
-    }
-    if (n > 0) {
-      char c[6];
-      snprintf(c, sizeof(c), "%d", n);
-      lv_obj_t* cl = label(s, &herb_font_fr_sb_13, blue(), 0, 172 - shown * 15 + 15 - 22, c);
-      lv_obj_update_layout(cl);
-      lv_obj_set_x(cl, cx + 13 - lv_obj_get_width(cl) / 2);
-    }
-    char letter[2] = {m.weekLetters[d], 0};
-    label(s, F.mono10b, blue(), cx + 8, 190, letter);
-  }
-  char tot[40];
-  snprintf(tot, sizeof(tot), "%lu %s \xC2\xB7 %luH %luM", static_cast<unsigned long>(m.weekPlates),
-           m.weekPlates == 1 ? "PLATE" : "PLATES",
-           static_cast<unsigned long>(m.weekMinutes / 60), static_cast<unsigned long>(m.weekMinutes % 60));
-  label(s, F.mono10b, blue(), 12, 211, tot);
-  if (m.weekBest[0]) {
-    char best[32];
-    snprintf(best, sizeof(best), "BEST: %s", m.weekBest);
-    lv_obj_t* b = label(s, F.mono10b, blue(), 0, 211, best);
-    lv_obj_update_layout(b);
-    lv_obj_set_x(b, kW - kMarginX - lv_obj_get_width(b));
-  }
-}
-
-// ---- Month: flora calendar of off-register ink dots ----
-void Screens::buildMonth(lv_obj_t* s, const WrapupModel& m) {
-  const Fonts& F = fonts();
-  backLink(s, actions_, "\xE2\x80\xB9 READY", blue(), m.monthTitle);
-  const float colW = 31.43f;
-  for (int c = 0; c < 7; ++c) {
-    char l[2] = {m.weekdayLetters[c], 0};
-    lv_obj_t* hl = label(s, F.mono10b, blue(), 0, 34, l);
-    lv_obj_update_layout(hl);
-    lv_obj_set_x(hl, 12 + static_cast<int>(c * colW + (colW - lv_obj_get_width(hl)) / 2));
-  }
-  const int goal = m.goal ? m.goal : 8;
-  for (int d = 0; d < m.monthDays; ++d) {
-    const int cell = m.monthFirstCol + d;
-    const int col = cell % 7, row = cell / 7;
-    const int x = 12 + static_cast<int>(col * colW);
-    const int y = 48 + row * 34;
-    char num[4];
-    snprintf(num, sizeof(num), "%d", d + 1);
-    label(s, F.mono10, blue(), x + 1, y, num);
-    const int cx = x + 22, cy = y + 19;
-    const int n = m.monthCounts[d];
-    if (n == 0) {
-      lv_obj_t* dot = box(s, cx - 1, cy - 1, 2, 2);
-      lv_obj_set_style_bg_color(dot, blue(), 0);
-      lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, 0);
-      continue;
-    }
-    // Size by count relative to the goal: 9, 12, 15 or 18 px.
-    const int q = (n * 4 + goal - 1) / goal;  // 1..4+
-    const int dia = 6 + 3 * (q > 4 ? 4 : q);
-    lv_obj_t* fill = box(s, cx - dia / 2 - 3, cy - dia / 2 + 2, dia, dia);
-    lv_obj_set_style_radius(fill, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_color(fill, orange(), 0);
-    lv_obj_set_style_bg_opa(fill, LV_OPA_COVER, 0);
-    lv_obj_t* ring = box(s, cx - dia / 2, cy - dia / 2, dia, dia);
-    lv_obj_set_style_radius(ring, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_border_width(ring, 1, 0);
-    lv_obj_set_style_border_color(ring, blue(), 0);
-    lv_obj_set_style_border_opa(ring, LV_OPA_COVER, 0);
-  }
-  char n[12];
-  snprintf(n, sizeof(n), "%lu", static_cast<unsigned long>(m.monthPlates));
-  label(s, &herb_font_fr_sb_36, orange(), 242, 44, n);
-  char ph[40];
-  const unsigned long mh = (m.monthMinutes + 30) / 60;
-  snprintf(ph, sizeof(ph), "%s\n%lu %s", m.monthPlates == 1 ? "PLATE" : "PLATES", mh, mh == 1 ? "HOUR" : "HOURS");
-  lv_obj_t* pl = label(s, F.mono10, blue(), 242, 81, ph);
-  lv_obj_set_style_text_line_space(pl, 3, 0);
-  lv_obj_t* rule = box(s, 242, 114, 66, 1);
-  lv_obj_set_style_bg_color(rule, blue(), 0);
-  lv_obj_set_style_bg_opa(rule, LV_OPA_COVER, 0);
-  char more[64];
-  int k = 0;
-  if (m.monthPctVsPrev != INT16_MIN)
-    k = snprintf(more, sizeof(more), "%+d%%\nVS %s\n", m.monthPctVsPrev, m.prevMonthShort);
-  snprintf(more + k, sizeof(more) - k, "NEW: %u\nSPECIES", m.monthNewSpecies);
-  lv_obj_t* ml = label(s, F.mono10, blue(), 242, 119, more);
-  lv_obj_set_style_text_line_space(ml, 3, 0);
-}
-
-// ---- Year: the index of the flora book ----
-void Screens::buildYear(lv_obj_t* s, const WrapupModel& m) {
-  const Fonts& F = fonts();
-  char right[24];
-  snprintf(right, sizeof(right), "INDEX \xC2\xB7 %d", m.year);
-  backLink(s, actions_, "\xE2\x80\xB9 READY", overprint(), right);
-  char t[32];
-  snprintf(t, sizeof(t), "Flora of %d", m.year);
-  label(s, F.title22, overprint(), 12, 34, t);
-  char total[16];
-  const unsigned long p = m.yearPlates;
-  if (p >= 1000) snprintf(total, sizeof(total), "%lu,%03lu", p / 1000, p % 1000);
-  else snprintf(total, sizeof(total), "%lu", p);
-  label(s, F.digits60, paper(), 15, 66, total, -2);
-  label(s, F.digits60, overprint(), 12, 64, total, -2);
-  char ph[48];
-  const unsigned long yh = (m.yearMinutes + 30) / 60;
-  snprintf(ph, sizeof(ph), "%s PRESSED\n%lu %s", p == 1 ? "PLATE" : "PLATES", yh, yh == 1 ? "HOUR" : "HOURS");
-  label(s, F.mono10b, overprint(), 12, 128, ph);
-  lv_obj_t* rule = box(s, 12, 167, 150, 1);
-  lv_obj_set_style_bg_color(rule, overprint(), 0);
-  lv_obj_set_style_bg_opa(rule, LV_OPA_COVER, 0);
-  label(s, F.mono10b, overprint(), 12, 172, "MOST DRAWN");
-  if (m.yearMostDrawn < HERB_SPECIES_COUNT) label(s, F.italic18, overprint(), 12, 186, herb_species[m.yearMostDrawn].latin);
-  char ls[40];
-  snprintf(ls, sizeof(ls), "LONGEST STREAK %u DAY%s", m.yearLongestStreak, m.yearLongestStreak == 1 ? "" : "S");
-  label(s, F.mono10b, overprint(), 12, 210, ls);
-  int best = -1;
-  for (int i = 0; i < 12; ++i)
-    if (m.yearMonths[i] && (best < 0 || m.yearMonths[i] > m.yearMonths[best])) best = i;
-  for (int i = 0; i < 12; ++i) {
-    const int y = 40 + i * 15;
-    const lv_font_t* f = i == best ? F.mono10b : F.mono10;
-    lv_obj_t* name = label(s, f, overprint(), 174, y, kMonthNames[i]);
-    char c[8];
-    snprintf(c, sizeof(c), "%u", m.yearMonths[i]);
-    lv_obj_t* cnt = label(s, f, overprint(), 0, y, c);
-    lv_obj_update_layout(name);
-    lv_obj_update_layout(cnt);
-    const int cx = kW - kMarginX - lv_obj_get_width(cnt);
-    lv_obj_set_x(cnt, cx);
-    // Dotted leader between name and number.
-    const int x0 = 174 + lv_obj_get_width(name) + 4, x1 = cx - 4;
-    if (x1 > x0) {
-      lv_point_precise_t* pts = static_cast<lv_point_precise_t*>(lv_malloc(sizeof(lv_point_precise_t) * 2));
-      pts[0] = {0, 0};
-      pts[1] = {static_cast<lv_value_precise_t>(x1 - x0), 0};
-      lv_obj_t* l = lv_line_create(s);
-      lv_line_set_points(l, pts, 2);
-      lv_obj_set_pos(l, x0, y + 9);
-      lv_obj_set_style_line_color(l, overprint(), 0);
-      lv_obj_set_style_line_width(l, 1, 0);
-      lv_obj_set_style_line_dash_width(l, 1, 0);
-      lv_obj_set_style_line_dash_gap(l, 2, 0);
-      lv_obj_add_event_cb(l, [](lv_event_t* e) { lv_free(lv_event_get_user_data(e)); }, LV_EVENT_DELETE, pts);
-    }
-  }
-}
-
 // ---- Species collection ----
 void Screens::buildSpecies(lv_obj_t* s, const WrapupModel& m) {
   int found = 0;
   for (int i = 0; i < HERB_SPECIES_COUNT; ++i) found += (m.foundMask >> i) & 1;
   char right[32];
   snprintf(right, sizeof(right), "SPECIES \xC2\xB7 %d OF %d FOUND", found, static_cast<int>(HERB_SPECIES_COUNT));
-  backLink(s, actions_, "\xE2\x80\xB9 READY", blue(), right);
+  navHeader(s, actions_, "\xE2\x80\xB9 timer", &Actions::onBackToReady, right, blue(), 0, 0);
   // Collection order follows the mockup: commons, then time-gated, then rare.
   static const uint8_t order[HERB_SPECIES_COUNT] = {HERB_FOCALIS, HERB_FERN,   HERB_TULIP,
                                                     HERB_MONSTERA, HERB_DAISY, HERB_LAVENDER,
                                                     HERB_GINKGO,   HERB_TYPHA, HERB_NEPETA};
   for (int i = 0; i < HERB_SPECIES_COUNT; ++i) {
     const uint8_t sp = order[i];
-    const int x = 12 + (i % 5) * 60, y = 34 + (i / 5) * 97;
+    const int x = 12 + (i % 5) * 60, y = 44 + (i / 5) * 97;
     const bool has = (m.foundMask >> sp) & 1;
     if (has) frameBox(s, x, y, 56, 93, blue());
     else dashedRect(s, x, y, 56, 93, blue());

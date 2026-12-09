@@ -266,6 +266,14 @@ void App::finishPlate() {
 }
 
 void App::abandonPlate() {
+  // A session stopped under a minute (tap or the pause limit) leaves nothing:
+  // no record, no session number, the no-skip run untouched (ui-spec, Paused:
+  // "none if under a minute"). Power-loss recovery keeps its session.
+  if (timer_.lastFocusMinutes() == 0) {
+    p_.clearPending();
+    showReady();
+    return;
+  }
   core::Plate p{};
   p.start = static_cast<uint32_t>(plateStart_);
   p.minutes = timer_.lastFocusMinutes();

@@ -17,18 +17,16 @@ const OUT = path.join(ROOT, 'firmware/src/ui/assets');
 const REF = path.join(ROOT, 'docs/ui/reference');
 
 // Plate sizes. `scale` = screen px per plate unit. Stroke widths are in plate units, as in the mockups.
-// kinds: line = finished blue strokes, fill = orange ink (already shifted by FILL_OFFSET),
-//        todo = dotted "still to come" outline (draw at 55% opacity, LV_OPA_55 ~ 140).
+// kinds: line = finished blue strokes, fill = orange ink (already shifted by FILL_OFFSET).
+// No dotted "still to come" outline: the plant stays hidden until it grows (UI critique, PR 14).
 const SIZES = {
   l: { w: 124, h: 161, scale: 1.24, use: 'Focus, Paused, Pressed, New species, Plate detail, Press it early?, Welcome',
-    kinds: { line: { width: 2.4 }, fill: {}, todo: { width: 1.2, dash: '1.5 3' } } },
+    kinds: { line: { width: 2.4 }, fill: {} } },
   f: { w: 52, h: 68, scale: 0.52, use: 'Long-break folio cards', kinds: { line: { width: 4 }, fill: {} } },
   d: { w: 40, h: 52, scale: 0.4, use: 'Day herbarium cells (and +N page)',
-    kinds: { line: { width: 5 }, fill: {}, todo: { width: 2.2, dash: '2 5' } } },
+    kinds: { line: { width: 5 }, fill: {} } },
   s: { w: 36, h: 47, scale: 0.36, use: 'Species collection cells', kinds: { line: { width: 5 }, fill: {} } },
 };
-// Ready shows the same placeholder outline every time (the species stays a surprise).
-const READY = { id: 'focalis', w: 90, h: 117, scale: 0.9, width: 1.2, dash: '1.5 3' };
 
 const LEAF = { w: 26, h: 14, shape: 'M2 7 C8 0 18 0 24 7 C18 14 8 14 2 7 Z', rib: 'M2 7 L24 7', width: 1.5 };
 
@@ -270,12 +268,8 @@ extern const herb_species_t herb_species[HERB_SPECIES_COUNT];
     imgTable.push(row);
   }
 
-  // Ready placeholder + leaf
+  // Week leaf
   let misc = GUARD_OPEN + '\n';
-  const sp0 = SPECIES.find((s) => s.id === READY.id);
-  const rAlpha = await rasterize(page, svgFor(sp0.lines, { w: READY.w, h: READY.h, width: READY.width, dash: READY.dash }), READY.w, READY.h);
-  const rIm = crop(rAlpha, READY.w, READY.h);
-  misc += imageC('herb_img_ready_outline', rIm, `Ready placeholder: ${sp0.latin} dotted, ${READY.w}x${READY.h}`) + '\n';
   const leafLine = crop(await rasterize(page, svgFor([LEAF.shape + ' ' + LEAF.rib], { w: LEAF.w, h: LEAF.h, vw: LEAF.w, vh: LEAF.h, width: LEAF.width }), LEAF.w, LEAF.h), LEAF.w, LEAF.h);
   const leafFill = crop(await rasterize(page, svgFor([LEAF.shape], { w: LEAF.w, h: LEAF.h, vw: LEAF.w, vh: LEAF.h, fill: true }), LEAF.w, LEAF.h), LEAF.w, LEAF.h);
   misc += imageC('herb_img_leaf_line', leafLine, 'Week folio leaf outline 26x14') + '\n';
@@ -292,8 +286,7 @@ extern const herb_species_t herb_species[HERB_SPECIES_COUNT];
  * Each mask is cropped; place it at (frame_x + x, frame_y + y), where the frame is the plate's box on screen.
  * Sizes:
 ${sizeDoc}
- * Fill masks already include the 3,2 unit off-register shift. Draw order: fill (orange), then line (blue).
- * todo masks are the dotted outline; draw them at 55% opacity under the finished strokes. */
+ * Fill masks already include the 3,2 unit off-register shift. Draw order: fill (orange), then line (blue). */
 #pragma once
 #include "herb_species.h"
 #if defined(__has_include)
@@ -318,11 +311,8 @@ ${fields.map((f) => `    herb_mask_t ${f};`).join('\n')}
 } herb_plate_images_t;
 
 ${decl.join('\n')}
-extern const lv_image_dsc_t herb_img_ready_outline;   /* 90x117 frame, at (${rIm.x}, ${rIm.y}) */
 extern const lv_image_dsc_t herb_img_leaf_line;       /* 26x14 frame, at (${leafLine.x}, ${leafLine.y}) */
 extern const lv_image_dsc_t herb_img_leaf_fill;       /* 26x14 frame, at (${leafFill.x}, ${leafFill.y}) */
-#define HERB_READY_OUTLINE_X ${rIm.x}
-#define HERB_READY_OUTLINE_Y ${rIm.y}
 #define HERB_LEAF_LINE_X ${leafLine.x}
 #define HERB_LEAF_LINE_Y ${leafLine.y}
 #define HERB_LEAF_FILL_X ${leafFill.x}
@@ -342,19 +332,19 @@ extern const herb_plate_images_t herb_plate_images[HERB_SPECIES_COUNT];
   fs.writeFileSync(path.join(OUT, 'img', 'plate_table.c'), tbl);
 
   // ---------- preview sheets (composited in the real inks) ----------
-  const inks = { line: '#2F52A0', fill: '#FF6A2B', todo: '#2F52A0' };
+  const inks = { line: '#2F52A0', fill: '#FF6A2B' };
   for (const [sz, S] of Object.entries(SIZES)) {
     const shots = [];
     for (const sp of SPECIES) {
-      const layers = ['fill', 'todo', 'line'].filter((k) => S.kinds[k]).map((k) => ({ ...sheets[sz][`${sp.id}_${k}`].im, color: inks[k], opa: k === 'todo' ? 0.55 : 1, k }));
+      const layers = ['fill', 'line'].filter((k) => S.kinds[k]).map((k) => ({ ...sheets[sz][`${sp.id}_${k}`].im, color: inks[k], opa: 1, k }));
       shots.push(layers);
     }
     const pad = 8, zoom = sz === 'l' ? 2 : 3;
     const buf = await page.evaluate(({ shots, S, pad, zoom }) => {
-      // one column per species: [composite of fill+line] [todo alone]
+      // one column per species: fill + line
       const cw = S.w + pad, cols = shots.length;
       const c = document.createElement('canvas');
-      c.width = (cw * cols + pad) * zoom; c.height = (S.h * 2 + pad * 3) * zoom;
+      c.width = (cw * cols + pad) * zoom; c.height = (S.h + pad * 2) * zoom;
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#F6F1E6'; ctx.fillRect(0, 0, c.width, c.height);
       const put = (im, color, opa, ox, oy) => {
@@ -368,8 +358,7 @@ extern const herb_plate_images_t herb_plate_images[HERB_SPECIES_COUNT];
       };
       shots.forEach((layers, i) => {
         const ox = pad + i * cw;
-        layers.filter((l) => l.k !== 'todo').forEach((l) => put(l, l.color, l.opa, ox, pad));
-        layers.filter((l) => l.k === 'todo').forEach((l) => put(l, l.color, l.opa, ox, S.h + pad * 2));
+        layers.forEach((l) => put(l, l.color, l.opa, ox, pad));
       });
       return c.toDataURL('image/png').split(',')[1];
     }, { shots, S, pad, zoom });

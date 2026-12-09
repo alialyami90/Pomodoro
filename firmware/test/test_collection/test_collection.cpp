@@ -283,6 +283,20 @@ static void test_pending_keeps_undated() {
   TEST_ASSERT_TRUE(s.flags & kPlateEarlierBoot);
 }
 
+// Session detail: "3RD FERN SO FAR" counts the plant's sessions up to this one.
+static void test_grown_up_to() {
+  h->clear();
+  h->add(plate(2026, 12, 7, 9, 0, Species::PatienceFern), 8, DEH);
+  h->add(plate(2026, 12, 8, 9, 0, Species::PatienceFern), 8, DEH);
+  h->add(plate(2026, 12, 8, 10, 0, Species::PatienceFern, false), 8, DEH);  // unfinished: not counted
+  h->add(plate(2026, 12, 8, 11, 0, Species::PatienceFern), 8, DEH);
+  h->add(plate(2026, 12, 8, 12, 0, Species::FocusFlower), 8, DEH);
+  TEST_ASSERT_EQUAL_UINT16(1, h->grownUpTo(idOf(Species::PatienceFern), localFromCivil(2026, 12, 7, 9, 0)));
+  TEST_ASSERT_EQUAL_UINT16(2, h->grownUpTo(idOf(Species::PatienceFern), localFromCivil(2026, 12, 8, 9, 0)));
+  TEST_ASSERT_EQUAL_UINT16(3, h->grownUpTo(idOf(Species::PatienceFern), localFromCivil(2026, 12, 8, 11, 0)));
+  TEST_ASSERT_EQUAL_UINT16(1, h->grownUpTo(idOf(Species::FocusFlower), localFromCivil(2026, 12, 8, 12, 0)));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_counts_and_misprints);
@@ -301,5 +315,6 @@ int main(int, char**) {
   RUN_TEST(test_pending_keeps_undated);
   RUN_TEST(test_redate_keeps_old_longest_streaks);
   RUN_TEST(test_redate_with_a_full_day_table);
+  RUN_TEST(test_grown_up_to);
   return UNITY_END();
 }

@@ -130,6 +130,11 @@ void shot(const char* name) {
   lv_refr_now(nullptr);
   char path[512];
   snprintf(path, sizeof(path), "%s/%02d-%s.ppm", gOut.c_str(), ++gShot, name);
+  if (getenv("SIM_HEAP")) {
+    lv_mem_monitor_t mon;
+    lv_mem_monitor(&mon);
+    printf("heap %s: used %u peak %u\n", name, (unsigned)(mon.total_size - mon.free_size), (unsigned)mon.max_used);
+  }
   FILE* f = fopen(path, "wb");
   fprintf(f, "P6\n%d %d\n255\n", W, H);
   for (int i = 0; i < W * H; ++i) {
@@ -175,6 +180,13 @@ int main(int argc, char** argv) {
     void onOpenSettings() override { (*a)->onOpenSettings(); }
     void onBackToReady() override { (*a)->onBackToReady(); }
     void onSwipe(int d) override { (*a)->onSwipe(d); }
+    void onPrevPage() override { (*a)->onPrevPage(); }
+    void onNextPage() override { (*a)->onNextPage(); }
+    void onMoreSessions() override { (*a)->onMoreSessions(); }
+    void onBackToToday() override { (*a)->onBackToToday(); }
+    void onPrevSession() override { (*a)->onPrevSession(); }
+    void onNextSession() override { (*a)->onNextSession(); }
+    void onCell(uint8_t c) override { (*a)->onCell(c); }
     void onStep(uint8_t f, int d) override { (*a)->onStep(f, d); }
     void onChimeChange() override { (*a)->onChimeChange(); }
     void onClockFormat(bool h) override { (*a)->onClockFormat(h); }
@@ -318,17 +330,22 @@ int main(int argc, char** argv) {
   tap(59, 212, app);  // history -> wrap-ups opening on today
   settle(app);
   shot("wrapup-day");
-  for (int i = 0; i < 3; ++i) swipe(260, 60, 120, app);
+  tap(292, 22, app);  // › in the header
+  settle(app);
+  tap(292, 22, app);
+  settle(app);
+  tap(292, 22, app);
   settle(app);
   shot("wrapup-year");
-  swipe(260, 60, 120, app);
+  swipe(260, 60, 120, app);  // past the last page: stays on Year
   settle(app);
-  shot("wrapup-species");
+  check(screens.kind() == ui::Screens::Kind::Wrapup, "History: no page past Year");
   tap(30, 14, app);
   settle(app);
   tap(160, 212, app);  // plants (the old species page until part 4)
   settle(app);
   check(screens.kind() == ui::Screens::Kind::Wrapup, "plants button opens the plants page");
+  shot("wrapup-species");
   tap(30, 14, app);
   settle(app);
   tap(261, 212, app);  // settings
@@ -540,6 +557,147 @@ int main(int argc, char** argv) {
     settle(app);
   }
 
+  // Part 3 (History): the fullest Today (16 sessions, misprint, paw print,
+  // unfinished ones), its "+N" page, Session detail, and a full month, all
+  // inside the heap check. Taps that open a page cannot fall through to it.
+  {
+    app.onTouch();
+    app.history().clear();
+    const core::DayNum today = core::logicalDay(gLocal, 4);
+    const core::Date td = core::civilFromDays(today);
+    for (int k = 0; k < 16; ++k) {
+      core::Plate p{};
+      p.start = static_cast<uint32_t>(core::localFromCivil(td.year, td.month, td.day, 5, 0) + k * 1800);
+      p.minutes = k % 5 == 4 ? 12 : 25;
+      p.species = static_cast<uint8_t>((k * 7) % 32);
+      p.finished = k % 5 == 4 ? 0 : 1;
+      if (k == 2) p.flags = core::kPlateMisprint;
+      if (k == 3) p.flags = core::kPlatePaw | core::kPlateMisprint;  // both: "MISPRINT · PAW PRINT"
+      app.history().add(p, 8, 4);
+    }
+    // Every other day of the month gets sessions too (a full month page).
+    for (int d = 1; d <= 31; ++d) {
+      if (d == td.day || d == td.day + 1) continue;  // the next day stays empty (past-day check below)
+      const core::DayNum day = core::daysFromCivil(td.year, td.month, d);
+      if (core::civilFromDays(day).month != td.month) break;
+      for (int k = 0; k < 1 + d % 12; ++k) {
+        core::Plate p{};
+        p.start = static_cast<uint32_t>(core::localFromCivil(td.year, td.month, d, 6, 0) + k * 1800);
+        p.minutes = 25;
+        p.species = static_cast<uint8_t>((d + k) % 32);
+        p.finished = 1;
+        app.history().add(p, 8, 4);
+      }
+    }
+    check(screens.kind() == ui::Screens::Kind::Ready, "History setup: on Ready");
+    app.marks() = core::WrapupMarks{};
+    for (int w = 0; w < 4; ++w)
+      core::markSeen(static_cast<core::Wrapup>(w), gLocal, app.settings(), app.history(), app.marks());
+    tap(59, 212, app);  // history -> today
+    settle(app);
+    shot("history-today-full");
+    static ui::WrapupModel m;
+    m = ui::WrapupModel{};
+    app.wrapupModel(m);
+    check(m.cellCount == 7 && m.more == 9 && m.daySessions == 16,
+          "Today with 16 sessions: 7 cells, then \"+9\" in the eighth");
+    // Session numbers follow time order: the first cell is the first session.
+    check(m.cells[0].session == 0 && m.cells[6].session == 7, "Today cells carry their session in time order");
+    swipe(190, 30, 90, app);  // a swipe that starts on a session turns the page
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Wrapup, "swipe over a session cell turns the page, opens nothing");
+    shot("history-week-from-cell-swipe");
+    swipe(30, 190, 90, app);  // back to Today
+    settle(app);
+    tap(185, 170, app);  // +9
+    tap(185, 170, app, 60);  // a second tap 140 ms later, on the cell under the finger
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Wrapup, "double tap on +N stays on page two");
+    shot("history-today-page-two");
+    m = ui::WrapupModel{};
+    app.wrapupModel(m);
+    check(m.todayPage == 1 && m.cellCount == 7 && m.more == 2, "page two: 7 more cells, then \"+2\"");
+    check(m.dayCount == 13 && m.dayIsToday, "page two counts finished sessions only (13 of 16)");
+    swipe(300, 230, 225, app);  // page two does not swipe
+    settle(app);
+    m = ui::WrapupModel{};
+    app.wrapupModel(m);
+    check(screens.kind() == ui::Screens::Kind::Wrapup && m.todayPage == 1, "page two: no swipe");
+    tap(40, 22, app);  // ‹ today
+    settle(app);
+    tap(35, 86, app);  // the first session
+    tap(35, 86, app, 60);  // second tap: falls on the plate, nothing under it to fire
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Session, "tap a session: Session detail");
+    shot("session-first");
+    tap(270, 203, app);  // next ›
+    settle(app);
+    tap(270, 203, app);
+    settle(app);
+    tap(270, 203, app);
+    settle(app);
+    shot("session-paw");
+    tap(190, 203, app);  // ‹ prev
+    settle(app);
+    shot("session-misprint");
+    for (int i = 0; i < 2; ++i) {
+      tap(270, 203, app);
+      settle(app);
+    }
+    shot("session-unfinished");
+    tap(40, 22, app);  // ‹ today
+    tap(40, 22, app, 60);  // second tap lands on ‹ timer: ignored
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Wrapup, "double tap on ‹ today stays on Today");
+    tap(292, 22, app);
+    settle(app);
+    tap(292, 22, app);
+    settle(app);
+    shot("history-month-full");
+    tap(30, 14, app);
+    settle(app);
+
+    // The next morning, with only the day wrap-up waiting: History opens on
+    // yesterday. A past day shows no boxes to go, "‹ back" and its own date
+    // on page two; the due year (2025, empty) gives way to this year.
+    const int64_t shiftBefore = gLocalShift;
+    gLocalShift += core::localFromCivil(td.year, td.month, td.day, 10, 0) + 86400 - gLocal;
+    advance(0, app);
+    app.onTouch();
+    app.marks() = core::WrapupMarks{};
+    app.marks().day = today - 1;
+    for (int w = 1; w < 4; ++w)
+      core::markSeen(static_cast<core::Wrapup>(w), gLocal, app.settings(), app.history(), app.marks());
+    app.onBackToReady();
+    app.onOpenHistory();
+    settle(app);
+    shot("history-past-day");
+    m = ui::WrapupModel{};
+    app.wrapupModel(m);
+    bool noBoxes = true;
+    for (int i = 0; i < m.cellCount; ++i) noBoxes = noBoxes && !m.cells[i].toGo;
+    check(!m.dayIsToday && noBoxes && m.daySessions == 16, "past day: only what was done, no boxes to go");
+    check(m.year == td.year && m.yearPlates > 0, "an empty due year gives way to this year");
+    tap(185, 140, app);  // "+9": anywhere in its cell
+    settle(app);
+    shot("history-past-day-page-two");
+    m = ui::WrapupModel{};
+    app.wrapupModel(m);
+    check(m.todayPage == 1 && strstr(m.dayTitle, "PAGE 2 OF 3") && strncmp(m.dayTitle, "TODAY", 5) != 0,
+          "past day page two: its date, not TODAY");
+    tap(40, 22, app);  // ‹ back
+    settle(app);
+    for (int i = 0; i < 3; ++i) {
+      tap(292, 22, app);
+      settle(app);
+    }
+    shot("history-year-with-sessions");
+    tap(30, 14, app);
+    settle(app);
+    gLocalShift = shiftBefore;
+    advance(0, app);
+  }
+
   // Clock never set (spec): a session on the unset clock is saved undated,
   // then re-dated to real time when the clock is set.
   {
@@ -677,6 +835,83 @@ int main(int argc, char** argv) {
     app.onAddToCollection();
     settle(app);
     check(screens.kind() == ui::Screens::Kind::Ready, "then its button goes to Ready");
+  }
+
+  // Review of PR 26: every new kind of screen ignores taps for 400 ms, so a
+  // double tap (two taps 130 ms apart) cannot press what opened under it.
+  {
+    app.onTouch();
+    app.history().clear();
+    app.onStart();
+    advance(26u * 60u * 1000u, app);
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::NewPlant, "double tap on New plant: setup");
+    tap(228, 200, app);  // add to collection
+    tap(228, 200, app);  // lands on "skip break"
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Break && app.timer().isBreak(),
+          "double tap on \"add to collection\": the break is not skipped");
+    app.onSkipBreak();
+    settle(app);
+    tap(40, 200, app);  // history
+    tap(40, 200, app);  // lands on a Today cell
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Wrapup, "double tap on \"history\": no Session detail");
+    tap(30, 14, app);
+    settle(app);
+    const core::Settings before = app.settings();
+    tap(261, 212, app);  // settings
+    tap(261, 212, app);  // lands on a setting
+    settle(app);
+    const core::Settings& after = app.settings();
+    check(screens.kind() == ui::Screens::Kind::Settings && after.chime == before.chime &&
+              after.focusMin == before.focusMin && after.shortMin == before.shortMin &&
+              after.longMin == before.longMin && after.dailyGoal == before.dailyGoal,
+          "double tap on \"settings\": no setting changes");
+    tap(30, 14, app);
+    settle(app);
+  }
+
+  // Review of PR 26: a tap guard never comes back. On Ready for 25 days (the
+  // signed compare wrapped after 24.9), "Start timer" still starts.
+  {
+    app.onTouch();
+    check(screens.kind() == ui::Screens::Kind::Ready, "25 days on Ready: setup");
+    for (int i = 0; i < 25; ++i) lv_tick_inc(86400000u);
+    lv_timer_handler();
+    tap(218, 136, app);  // Start timer
+    settle(app);
+    check(app.timer().mode() == core::Mode::Focus, "after 25 days on one screen, a tap still works");
+    app.onPause();
+    app.onStopAsked();
+    app.onStopNow();  // under a minute: nothing kept
+    settle(app);
+  }
+
+  // ui-spec, Paused: a stop under a minute keeps nothing, by tap or by the
+  // pause limit (review of PR 26).
+  {
+    app.onTouch();
+    const core::DayNum d = core::logicalDay(gLocal, 4);
+    const core::DaySummary before = app.history().day(d);
+    app.onStart();
+    advance(40000, app);
+    app.onPause();
+    app.onStopAsked();
+    settle(app);
+    shot("stop-question-under-a-minute");
+    app.onStopNow();
+    settle(app);
+    app.onTouch();
+    app.onStart();
+    advance(20000, app);
+    app.onPause();
+    advance(31u * 60u * 1000u, app);  // the pause limit
+    settle(app);
+    const core::DaySummary after = app.history().day(core::logicalDay(gLocal, 4));
+    check(screens.kind() == ui::Screens::Kind::Ready && after.sketches == before.sketches &&
+              after.plates == before.plates,
+          "a session stopped under a minute (tap or pause limit) saves nothing");
   }
 
   // Review of PR 23: the 70% heap check must see the worst case, pausing and

@@ -98,6 +98,13 @@ struct Forward : ui::Actions {
   void onOpenSettings() override { theApp->onOpenSettings(); }
   void onBackToReady() override { theApp->onBackToReady(); }
   void onSwipe(int d) override { theApp->onSwipe(d); }
+  void onPrevPage() override { theApp->onPrevPage(); }
+  void onNextPage() override { theApp->onNextPage(); }
+  void onMoreSessions() override { theApp->onMoreSessions(); }
+  void onBackToToday() override { theApp->onBackToToday(); }
+  void onPrevSession() override { theApp->onPrevSession(); }
+  void onNextSession() override { theApp->onNextSession(); }
+  void onCell(uint8_t c) override { theApp->onCell(c); }
   void onStep(uint8_t f, int d) override { theApp->onStep(f, d); }
   void onChimeChange() override { theApp->onChimeChange(); }
   void onClockFormat(bool h) override { theApp->onClockFormat(h); }

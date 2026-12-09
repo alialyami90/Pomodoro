@@ -154,6 +154,10 @@ class History {
   Collection& collection() { return col_; }
   const Collection& collection() const { return col_; }
   bool misprintFound(uint8_t sp) const { return sp < kSpeciesCap && col_.misprints[sp] > 0; }
+  // Session detail's "12TH FERN SO FAR": finished sessions of the plant up to
+  // and including the one that started at `start` (all time, from the counts,
+  // less the kept sessions after it).
+  uint16_t grownUpTo(uint8_t sp, LocalTime start) const;
   // A break was skipped: the no-skip run starts again (sweet pea).
   void breakSkipped() { col_.runCount = 0; }
 

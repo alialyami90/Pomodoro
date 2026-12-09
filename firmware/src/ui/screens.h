@@ -10,6 +10,10 @@ namespace ui {
 
 class PlateView;
 
+// Ignore every bound tap for the next ms: a screen opened by a tap whose own
+// buttons sit under that finger (no double tap goes through).
+void guardTaps(uint32_t ms);
+
 // Taps reported to the app.
 class Actions {
  public:
@@ -27,7 +31,15 @@ class Actions {
   virtual void onOpenHistory() = 0;    // Ready's button row
   virtual void onOpenPlants() = 0;
   virtual void onOpenSettings() = 0;
-  // History and settings
+  // History (header buttons and pages)
+  virtual void onPrevPage() = 0;       // ‹ in a navigation header (like a swipe right)
+  virtual void onNextPage() = 0;       // ›
+  virtual void onCell(uint8_t cell) = 0;  // a session on Today: Session detail
+  virtual void onMoreSessions() = 0;   // "+N" on Today: the next Today page
+  virtual void onBackToToday() = 0;    // "‹ today" on Today page two and Session detail
+  virtual void onPrevSession() = 0;    // Session detail "‹ prev"
+  virtual void onNextSession() = 0;    // "next ›"
+  // Settings and the rest
   virtual void onBackToReady() = 0;    // "‹ READY"
   virtual void onSwipe(int dir) = 0;   // -1 = swipe right (previous page), +1 = swipe left (next)
   virtual void onStep(uint8_t field, int dir) = 0;  // settings stepper, see SettingField
@@ -71,12 +83,16 @@ struct SettingsModel {
   char timeZone[40];
 };
 
-// Wrap-up pages, in swipe order (spec "Wrap-ups (one set of pages)").
-enum WrapupPage : uint8_t { kPageDay, kPageWeek, kPageMonth, kPageYear, kPageSpecies, kPageCount };
+// History pages, in swipe order (Today, Week, Month, Year). kPageSpecies is the
+// old collection page the plants button opens until the Plants section is built.
+enum WrapupPage : uint8_t { kPageDay, kPageWeek, kPageMonth, kPageYear, kHistoryPages = 4, kPageSpecies = 4, kPageCount };
 
 struct WrapupModel {
-  // Day
-  char dayTitle[32];        // "HERBARIUM · TUE 8 DEC"
+  // Today
+  char dayTitle[32];        // "TODAY · TUE 8 DEC", or "TODAY · PAGE 2 OF 2"
+  uint8_t todayPage;        // 0 = the History page; later pages hold the sessions past the first cells
+  bool dayIsToday;          // a past day (a waiting wrap-up): "‹ back", no boxes to go
+  uint8_t daySessions;      // finished and unfinished, for "11 SESSIONS TODAY" on later pages
   uint8_t dayCount, goal, sketches;
   uint16_t dayMinutes, streak;
   uint8_t daySpecies;       // distinct species today
@@ -85,20 +101,24 @@ struct WrapupModel {
   uint8_t cellCount;        // up to 8
   struct Cell {
     uint8_t species;
-    bool finished;          // pressed plate
-    bool toGo;              // empty dashed box: a plate still to go today
+    bool finished;          // finished session
+    bool toGo;              // empty dashed box: a session still to go today
+    bool misprint;
+    uint16_t permille;      // unfinished: how much of the drawing it got
+    uint8_t session;        // its place in the day, in time order (Session detail)
     char time[8];
   } cells[8];
-  uint8_t more;             // plates and sketches beyond the 8 cells
+  uint8_t more;             // sessions after these cells: the 8th cell is a "+N" button
+  bool animate;             // History opened (not a page turn): cells and dots appear in order
   // Week
-  char weekTitle[40];       // "FOLIO · NOV 29 – DEC 5"
+  char weekTitle[40];       // "WEEK · NOV 29–DEC 5"
   uint8_t weekCounts[7];
   bool weekGoal[7];
   char weekLetters[8];      // "SMTWTFS" from the week start
   uint32_t weekPlates, weekMinutes;
   char weekBest[16];        // "WEDNESDAY" or ""
   // Month
-  char monthTitle[48];      // "FLORA · NOVEMBER · 24 OF 30"
+  char monthTitle[48];      // "MONTH · NOVEMBER"
   uint8_t monthFirstCol;    // column of day 1 (0 = first column)
   uint8_t monthDays;
   uint8_t monthCounts[31];
@@ -112,6 +132,8 @@ struct WrapupModel {
   uint32_t yearPlates, yearMinutes;
   uint16_t yearMonths[12];
   uint8_t yearMostDrawn;    // 0xFF if none
+  uint8_t yearFirstMonth;   // index of months listed from here (the first with a session)
+  uint8_t yearLastMonth;    // to here (this month for the current year)
   uint16_t yearLongestStreak;
   // Species
   uint32_t foundMask;
@@ -160,6 +182,18 @@ struct NewPlantModel {
   uint8_t found;        // plants found including this one
 };
 
+// Session detail: one session full size, from Today.
+struct SessionModel {
+  uint8_t species;
+  bool finished, misprint, paw;
+  uint16_t permille;        // unfinished: strokes it got
+  bool dayIsToday;          // "‹ today", else "‹ back"
+  uint8_t no, of;           // "SESSION 4 OF 6"
+  char stampTime[8], stampDate[8];
+  char facts[4][40];        // "11:10 – 11:35", "25 MIN FOCUS", "12TH FERN SO FAR", "PAW PRINT"
+  uint8_t factCount;
+};
+
 // A settings value drawn centred between its - and + buttons.
 struct ValueRef {
   lv_obj_t* value = nullptr;
@@ -191,6 +225,7 @@ class Screens {
   // The break ran out under New plant: header "BREAK OVER".
   void newPlantBreakOver();
   void showWrapup(uint8_t page, const WrapupModel& m);
+  void showSession(const SessionModel& m);
   void showSettings(uint8_t page, const SettingsModel& m);
   // Update the stepper values in place (a held stepper keeps repeating).
   void refreshSettings(const SettingsModel& m);
@@ -200,7 +235,7 @@ class Screens {
   void refreshSetTime(const SetTimeModel& m);
 
   enum class Kind : uint8_t {
-    None, Ready, Focus, Paused, StopQuestion, FinishEarly, Break, NewPlant, Wrapup, Settings, Welcome, SetTime
+    None, Ready, Focus, Paused, StopQuestion, FinishEarly, Break, NewPlant, Wrapup, Session, Settings, Welcome, SetTime
   };
   Kind kind() const { return kind_; }
 
