@@ -133,7 +133,7 @@ Ready → Start timer → Focus → (bell) → New plant, only the first time a 
 - **Paused**
   - Tap **resume** → **Focus**, picking up where it stopped
   - Tap **stop** → **Stop this session?** → stop saves an unfinished session (none if under a minute) → **Ready**
-  - Paused for 30 min → stops on its own the same way; the line under the title counts down to it
+  - Paused for 30 min → stops on its own the same way (a session under a minute saves nothing); the line under the title counts down to it
 - **New plant**
   - Tap **add to collection** → the break, which has been counting down in the header all along
   - If the break runs out first, the bell rings once, the header reads "BREAK OVER", and add to collection goes to **Ready**
@@ -176,6 +176,7 @@ Each history page shows itself once at the end of its period (day, week, month, 
 - Steppers repeat when held, 4 steps a second.
 - The erase button fills with overprint from left to right over the 3-second hold.
 - Taps outside any control do nothing, so a brushed screen never starts or ends anything.
+- Taps are ignored for 400 ms whenever a new kind of screen opens, so the tap that opened it can't also press something on it.
 
 ### Edge cases
 
