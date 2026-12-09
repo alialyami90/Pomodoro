@@ -78,7 +78,7 @@ After pause. Ground: **paper**. Source: `docs/ui/mockups/HerbFlow.dc.html`.
 
 ## Stop this session?
 
-Tap stop on Paused. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
+Tap stop on Paused. Under a minute the body reads "Under a minute in. Nothing is kept." and nothing is saved (build-notes). Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
 
 ![Stop this session?](reference/stop-this-session@2x.png)
 
@@ -289,7 +289,7 @@ Today page 2 when there are more sessions than cells. Ground: **paper**. Source:
 
 ## Session detail
 
-Tap a plant on the Today page. Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
+Tap a plant on the Today page. Unfinished and 0-minute sessions, the AM/PM and "so far" wording, and the past-day header are in build-notes, "Session detail text". Ground: **paper**. Source: `docs/ui/mockups/HerbExtras.dc.html`.
 
 ![Session detail](reference/session-detail@2x.png)
 
