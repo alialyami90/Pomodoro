@@ -19,6 +19,8 @@ Screens::~Screens() {
   delete plate_;
 }
 
+static constexpr uint32_t kQuestionGuardMs = 400;
+
 lv_obj_t* Screens::begin(lv_color_t ground, Kind k) {
   delete plate_;
   plate_ = nullptr;
@@ -39,6 +41,11 @@ lv_obj_t* Screens::begin(lv_color_t ground, Kind k) {
   lv_screen_load(screen_);
   // The old screen may still be handling the tap that got us here (F21).
   if (old) lv_obj_delete_async(old);
+  // A new kind of screen opened (mostly by a tap): its buttons may sit under
+  // the finger, so taps are ignored for 400 ms and a double tap or a bouncing
+  // touch cannot press them unread (review of PR 26). Page turns, prev / next
+  // and steppers keep the kind and stay quick.
+  if (k != kind_) guardTaps(kQuestionGuardMs);
   kind_ = k;
   return screen_;
 }
@@ -240,23 +247,6 @@ static void fadeDigits(const Digits& d, lv_opa_t from, lv_opa_t to, uint32_t ms)
   lv_anim_start(&a);
 }
 
-// The questions' second button sits under the finger that asked: taps are
-// ignored for the first 400 ms, so a double tap or a bouncing touch cannot
-// answer them unread (review of PR 23). The anim goes with the button.
-static constexpr uint32_t kQuestionGuardMs = 400;
-static void guardTaps(lv_obj_t* btn) {
-  lv_obj_remove_flag(btn, LV_OBJ_FLAG_CLICKABLE);
-  lv_anim_t a;
-  lv_anim_init(&a);
-  lv_anim_set_var(&a, btn);
-  lv_anim_set_values(&a, 0, 1);
-  lv_anim_set_duration(&a, 1);
-  lv_anim_set_delay(&a, kQuestionGuardMs);
-  lv_anim_set_exec_cb(&a, [](void*, int32_t) {});
-  lv_anim_set_completed_cb(&a, [](lv_anim_t* an) { lv_obj_add_flag(static_cast<lv_obj_t*>(an->var), LV_OBJ_FLAG_CLICKABLE); });
-  lv_anim_start(&a);
-}
-
 static constexpr lv_opa_t kPausedOpa = 115;  // 45%
 static constexpr lv_opa_t kFullOpa = LV_OPA_COVER;
 static constexpr uint32_t kPauseFadeMs = 300;
@@ -358,7 +348,7 @@ void Screens::showStopQuestion(uint8_t minutesIn) {
   buildPlate(s, kPausedOpa);
   frText(s, F.title22, 22, 1.05f, blue(), 148, 40, 160, "Stop this session?");
   char msg[80];
-  if (minutesIn == 0) snprintf(msg, sizeof(msg), "Under a minute in. It stays on today's page but won't count.");
+  if (minutesIn == 0) snprintf(msg, sizeof(msg), "Under a minute in. Nothing is kept.");  // ui-spec: none if under a minute
   else snprintf(msg, sizeof(msg), "%u minute%s in. It stays on today's page but won't count.", minutesIn,
                 minutesIn == 1 ? "" : "s");
   frText(s, F.body14, 14, 1.35f, blue(), 148, 92.2f, 160, msg);
@@ -366,8 +356,6 @@ void Screens::showStopQuestion(uint8_t minutesIn) {
   bindTap(keep, actions_, &Actions::onKeepGoing);
   lv_obj_t* stop = pill(s, 148, 197, 160, "stop", blue(), paper(), false);
   bindTap(stop, actions_, &Actions::onStopNow);
-  guardTaps(keep);
-  guardTaps(stop);
 }
 
 void Screens::showFinishEarly(uint8_t minutesLeft) {
@@ -385,8 +373,6 @@ void Screens::showFinishEarly(uint8_t minutesLeft) {
   bindTap(keep, actions_, &Actions::onKeepGoing);
   lv_obj_t* now = pill(s, 148, 178, 160, "finish now", blue(), paper(), false);
   bindTap(now, actions_, &Actions::onFinishNow);
-  guardTaps(keep);
-  guardTaps(now);
 }
 
 // --------------------------------------------------------------- Breaks ----

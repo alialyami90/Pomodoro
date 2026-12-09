@@ -837,6 +837,67 @@ int main(int argc, char** argv) {
     check(screens.kind() == ui::Screens::Kind::Ready, "then its button goes to Ready");
   }
 
+  // Review of PR 26: every new kind of screen ignores taps for 400 ms, so a
+  // double tap (two taps 130 ms apart) cannot press what opened under it.
+  {
+    app.onTouch();
+    app.history().clear();
+    app.onStart();
+    advance(26u * 60u * 1000u, app);
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::NewPlant, "double tap on New plant: setup");
+    tap(228, 200, app);  // add to collection
+    tap(228, 200, app);  // lands on "skip break"
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Break && app.timer().isBreak(),
+          "double tap on \"add to collection\": the break is not skipped");
+    app.onSkipBreak();
+    settle(app);
+    tap(40, 200, app);  // history
+    tap(40, 200, app);  // lands on a Today cell
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Wrapup, "double tap on \"history\": no Session detail");
+    tap(30, 14, app);
+    settle(app);
+    const core::Settings before = app.settings();
+    tap(261, 212, app);  // settings
+    tap(261, 212, app);  // lands on a setting
+    settle(app);
+    const core::Settings& after = app.settings();
+    check(screens.kind() == ui::Screens::Kind::Settings && after.chime == before.chime &&
+              after.focusMin == before.focusMin && after.shortMin == before.shortMin &&
+              after.longMin == before.longMin && after.dailyGoal == before.dailyGoal,
+          "double tap on \"settings\": no setting changes");
+    tap(30, 14, app);
+    settle(app);
+  }
+
+  // ui-spec, Paused: a stop under a minute keeps nothing, by tap or by the
+  // pause limit (review of PR 26).
+  {
+    app.onTouch();
+    const core::DayNum d = core::logicalDay(gLocal, 4);
+    const core::DaySummary before = app.history().day(d);
+    app.onStart();
+    advance(40000, app);
+    app.onPause();
+    app.onStopAsked();
+    settle(app);
+    shot("stop-question-under-a-minute");
+    app.onStopNow();
+    settle(app);
+    app.onTouch();
+    app.onStart();
+    advance(20000, app);
+    app.onPause();
+    advance(31u * 60u * 1000u, app);  // the pause limit
+    settle(app);
+    const core::DaySummary after = app.history().day(core::logicalDay(gLocal, 4));
+    check(screens.kind() == ui::Screens::Kind::Ready && after.sketches == before.sketches &&
+              after.plates == before.plates,
+          "a session stopped under a minute (tap or pause limit) saves nothing");
+  }
+
   // Review of PR 23: the 70% heap check must see the worst case, pausing and
   // resuming with the plant of the most sub-paths fully drawn.
   {
