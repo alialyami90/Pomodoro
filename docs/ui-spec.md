@@ -73,7 +73,7 @@ Every screen is in [`docs/ui/screens.md`](ui/screens.md) with a picture and exac
 | Ready | Paper | Idle, after a break, at power-on | Header: date and time of day (information only). An empty dashed sheet with a seed dot and "SESSION 4", goal boxes and "3 OF 8 TODAY" under it. "What will grow next?", "25 min focus, then 5 off.", Start timer, and "N sessions to something new." when a milestone plant is 5 or fewer sessions away. A bottom row of three buttons: history (orange dot when a summary is unseen), plants 11/32, settings. |
 | Focus | Paper | During focus | Header "FOCUS · SESSION 4" and "ENDS 11:07". The plant drawing itself, "Something is growing." / "NAMED AT THE END", timer 60 px, minute scale across the column, pause (finish joins it in the last 5 minutes). |
 | Paused | Paper | After pause | Drawing and timer faded to 45%, "Paused", "STOPS IN 28 MIN IF LEFT", resume and stop. |
-| Stop this session? | Paper | Tap stop | "18 minutes in. It stays on today's page but won't count." keep going (filled) / stop. Taps are ignored for the first 400 ms so a double tap can't answer it. |
+| Stop this session? | Paper | Tap stop | "18 minutes in. It stays on today's page but won't count." keep going (filled) / stop. Under a minute it reads "Under a minute in. Nothing is kept." and stopping saves nothing. Taps are ignored for the first 400 ms so a double tap can't answer it. |
 | Finish early? | Paper | Tap finish in the last 5 minutes | "4 minutes left. It still counts." keep going (filled) / finish now. Taps are ignored for the first 400 ms. |
 | New plant | Paper | Focus ends on a plant never found before | Header "NEW PLANT" and the break countdown. Plant in an orange ring, common name, Latin name, how it was found ("FEAT · 7-DAY STREAK"), a line of fun, "12 OF 32 PLANTS FOUND", add to collection. Stays until tapped. |
 | Short break | Blue | Focus finished | Finished plant in paper lines with orange fill and stamp. Title is the plant's name, "SESSION DONE", "Five-minute break. Look out a window.", 5-minute timer, skip break. |
@@ -84,7 +84,7 @@ Every screen is in [`docs/ui/screens.md`](ui/screens.md) with a picture and exac
 | Year | Orange | History page 4; also on New Year's Eve | "Flora of 2026": total sessions and hours, the index of months (from the first month with a session), most-found plant, longest streak. |
 | Plants | Paper | Tap "plants" on Ready | Six pages (common, hours and days, seasons in two pages, milestones, feats): found plants with how often they grew, "?" and a hint for the rest, progress toward the next milestone. |
 | Settings | Paper | Tap "settings" on Ready | Timings: focus, short break, long break, long break every Nth, daily goal, sound. Device (page 2): Wi-Fi, time zone, clock format, brightness, erase all history. |
-| Unfinished session | Paper | A session stopped early | A Today cell in a dotted frame with only the strokes it got. Shows but never counts. |
+| Unfinished session | Paper | A session stopped early | A Today cell in a dotted frame with only the strokes it got. Shows but never counts. A 0-minute session (recovered after a power loss) shows the seed dot in the dotted frame instead. |
 
 Supporting screens: Phone setup and Phone setup timed out (from Settings), Session detail (a session full size, from Today), Plant card (from Plants), Today page two (+N more), Welcome and Wi-Fi setup, Set the time (by hand), and Ready while the clock has never been set ("CLOCK NOT SET" in the header, a "set clock to save ›" button in place of the timings line).
 
@@ -269,7 +269,7 @@ If two unfound window plants are open at once (morning glory and tulip at 7 AM),
 
 The line of fun shows on New plant under how the plant was found, in `fr_r_13`. Each line fits in two lines of the 160 px column (measured). All 32 plants are drawn.
 
-Common names are at most 14 letters, so they fit the 22 px title column on one line and the Plants cell in capitals. The Latin names fit the name column in one line (at most 171 px in `fr_i_18`, checked by the generator) and are playful inventions, except Nepeta cataria, which is real catnip. A streak counts days with at least one finished session. New plants are appended to the plant list after catnip, so stored records keep their meaning.
+Common names are at most 14 letters, so they fit the 22 px title column on one line and the Plants cell in capitals. The Latin names fit the name column in one line (checked by the generator against the 154 px name column) and are playful inventions, except Nepeta cataria, which is real catnip. A streak counts days with at least one finished session. New plants are appended to the plant list after catnip, so stored records keep their meaning.
 
 ## Motion and sound
 
