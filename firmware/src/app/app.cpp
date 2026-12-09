@@ -59,9 +59,23 @@ void App::onClockSyncFailed() {
   screens_.showWelcome("herbarium-setup");
 }
 
-void App::onSetupClosed() {
-  // The setup network is gone: Welcome must not keep pointing to it (review F7).
-  if (screens_.kind() == ui::Screens::Kind::Welcome) showReady();
+void App::onSetupClosed(bool timedOut) {
+  // The setup network is gone: no screen may keep pointing to it (review F7).
+  const ui::Screens::Kind k = screens_.kind();
+  setupFromWelcome_ = k == ui::Screens::Kind::Welcome;
+  if (k == ui::Screens::Kind::Welcome) {
+    if (timedOut) screens_.showPhoneSetupTimedOut(true);
+    else showReady();  // the phone sent its details; the clock sync follows
+  } else if (k == ui::Screens::Kind::PhoneSetup) {
+    if (timedOut) {
+      screens_.showPhoneSetupTimedOut(false);
+    } else {
+      // "Saved" for 2 s, then back to Settings (ui-spec "How the screens are linked").
+      screens_.phoneSetupSaved();
+      setupSaved_ = true;
+      setupSavedAtMs_ = p_.millis();
+    }
+  }
 }
 
 // ------------------------------------------------------------------ screens
@@ -168,7 +182,8 @@ void App::showBreak(bool animate) {
 void App::playLater(Sound s, uint32_t delayMs) {
   if (settings_.chime == core::Chime::Off) return;
   soundLater_ = s;
-  soundAtMs_ = p_.millis() + delayMs;
+  soundFromMs_ = p_.millis();
+  soundDelayMs_ = delayMs;
   soundDue_ = true;
 }
 
@@ -342,7 +357,7 @@ void App::update() {
   const uint32_t now = p_.millis();
   handle(timer_.tick(now));
 
-  if (soundDue_ && static_cast<int32_t>(now - soundAtMs_) >= 0) {
+  if (soundDue_ && now - soundFromMs_ >= soundDelayMs_) {
     soundDue_ = false;
     if (settings_.chime != core::Chime::Off) p_.play(soundLater_);
   }
@@ -383,6 +398,20 @@ void App::update() {
       }
     } else if (timer_.isBreak()) {
       screens_.breakTick(timer_.remainingSec(now));
+    } else if (screens_.kind() == ui::Screens::Kind::PhoneSetup) {
+      if (setupSaved_) {
+        if (now - setupSavedAtMs_ >= 2000u) {
+          setupSaved_ = false;
+          showSettingsPage();
+        }
+      } else {
+        const uint32_t left = p_.setupMsLeft();
+        const uint8_t min = static_cast<uint8_t>((left + 59999u) / 60000u);
+        if (min != setupMinutesShown_) {
+          setupMinutesShown_ = min;
+          screens_.phoneSetupTick(min);
+        }
+      }
     } else if (m == Mode::Ready) {
       if (screens_.kind() == ui::Screens::Kind::Ready && p_.clockValid()) {
         const core::LocalTime t = p_.localNow();
@@ -408,8 +437,8 @@ uint32_t App::msUntilDue() const {
   const Mode m = timer_.mode();
   if (m == Mode::Focus || timer_.isBreak()) due = timer_.remainingMs(now);
   if (soundDue_) {
-    const int32_t left = static_cast<int32_t>(soundAtMs_ - now);
-    const uint32_t l = left > 0 ? static_cast<uint32_t>(left) : 0;
+    const uint32_t gone = now - soundFromMs_;
+    const uint32_t l = gone >= soundDelayMs_ ? 0 : soundDelayMs_ - gone;
     if (l < due) due = l;
   }
   return due;

@@ -47,6 +47,12 @@ int gBacklight = 100;
 int gBells = 0;
 int gSounds[8] = {};
 int gHistorySaves = 0;
+int gSettingsSaves = 0;
+bool gSaveFailed = false;  // like Storage::failed(): set by a failed save, cleared by a good one
+bool gFailNextSave = false;
+bool gSetupActive = false;
+uint32_t gSetupAtMs = 0;
+bool gErased = false;
 
 class SimPlatform : public app::Platform {
  public:
@@ -67,13 +73,28 @@ class SimPlatform : public app::Platform {
   }
   void savePending(const core::PendingPlate&) override {}
   void clearPending() override {}
-  void saveSettings(const core::Settings&) override {}
+  void saveSettings(const core::Settings&) override {
+    ++gSettingsSaves;
+    gSaveFailed = gFailNextSave;
+    gFailNextSave = false;
+  }
+  bool saveFailed() override { return gSaveFailed; }
   void saveMarks(const core::WrapupMarks&) override {}
   void saveHistory(const core::History&, int) override { ++gHistorySaves; }
-  void eraseHistory() override {}
+  void eraseHistory() override { gErased = true; }
   bool clockValid() override { return gClockValid; }
   void setLocalTime(core::LocalTime) override {}
-  void startWifiSetup() override {}
+  void startWifiSetup() override {
+    gSetupActive = true;
+    gSetupAtMs = gMillis;
+  }
+  void stopWifiSetup() override { gSetupActive = false; }
+  uint32_t setupMsLeft() override {
+    if (!gSetupActive) return 0;
+    const uint32_t gone = gMillis - gSetupAtMs;
+    return gone >= 600000u ? 0 : 600000u - gone;
+  }
+  int8_t batteryPercent() override { return 82; }
   const char* wifiName() override { return "Greenhouse"; }
   const char* timeZoneName() override { return "Europe/Berlin"; }
 };
@@ -189,7 +210,11 @@ int main(int argc, char** argv) {
     void onCell(uint8_t c) override { (*a)->onCell(c); }
     void onStep(uint8_t f, int d) override { (*a)->onStep(f, d); }
     void onChimeChange() override { (*a)->onChimeChange(); }
-    void onClockFormat(bool h) override { (*a)->onClockFormat(h); }
+    void onClockFormat(uint8_t h) override { (*a)->onClockFormat(h); }
+    void onPlantCell(uint8_t c) override { (*a)->onPlantCell(c); }
+    void onBackToPlants() override { (*a)->onBackToPlants(); }
+    void onBackToSettings() override { (*a)->onBackToSettings(); }
+    void onTryAgain() override { (*a)->onTryAgain(); }
     void onResetHeld() override { (*a)->onResetHeld(); }
     void onWifiRow() override { (*a)->onWifiRow(); }
     void onTimeZoneRow() override { (*a)->onTimeZoneRow(); }
@@ -344,8 +369,8 @@ int main(int argc, char** argv) {
   settle(app);
   tap(160, 212, app);  // plants (the old species page until part 4)
   settle(app);
-  check(screens.kind() == ui::Screens::Kind::Wrapup, "plants button opens the plants page");
-  shot("wrapup-species");
+  check(screens.kind() == ui::Screens::Kind::Plants, "plants button opens the plants page");
+  shot("plants-first-look");
   tap(30, 14, app);
   settle(app);
   tap(261, 212, app);  // settings
@@ -356,10 +381,13 @@ int main(int argc, char** argv) {
   swipe(260, 60, 120, app);
   settle(app);
   shot("settings-device");
-  tap(150, 47, app);  // Wi-Fi row
+  tap(30, 14, app);  // ‹ timer
   settle(app);
+  gClockValid = false;     // as on a board whose clock was lost
+  app.onClockSyncFailed(); // the home Wi-Fi did not answer: Welcome opens the setup network
+  settle(app);
+  check(screens.kind() == ui::Screens::Kind::Welcome, "a failed clock sync on Ready opens Welcome");
   shot("welcome-wifi");
-  gClockValid = false;     // as on a board whose clock was never set
   tap(216, 210, app);      // set time by hand
   settle(app);
   tap(120, 71, app);       // month +
@@ -886,6 +914,15 @@ int main(int argc, char** argv) {
     app.onStopAsked();
     app.onStopNow();  // under a minute: nothing kept
     settle(app);
+    for (int i = 0; i < 50; ++i) lv_tick_inc(86400000u);  // and after 50
+    lv_timer_handler();
+    tap(218, 136, app);
+    settle(app);
+    check(app.timer().mode() == core::Mode::Focus, "after 50 days on one screen, a tap still works");
+    app.onPause();
+    app.onStopAsked();
+    app.onStopNow();
+    settle(app);
   }
 
   // ui-spec, Paused: a stop under a minute keeps nothing, by tap or by the
@@ -912,6 +949,185 @@ int main(int argc, char** argv) {
     check(screens.kind() == ui::Screens::Kind::Ready && after.sketches == before.sketches &&
               after.plates == before.plates,
           "a session stopped under a minute (tap or pause limit) saves nothing");
+  }
+
+  // Milestone 7 part 4: Plants with every plant found (heap per page),
+  // the Plant card of the biggest drawing, the next-milestone bar.
+  {
+    app.onTouch();
+    app.history().clear();
+    const core::DayNum today = core::logicalDay(gLocal, 4);
+    const core::Date td = core::civilFromDays(today);
+    for (int k = 0; k < 32 * 2; ++k) {
+      core::Plate p{};
+      p.start = static_cast<uint32_t>(core::localFromCivil(td.year, td.month, td.day, 4, 30) - 86400 * (k / 8 + 1) +
+                                      (k % 8) * 1800);
+      p.minutes = 25;
+      p.species = static_cast<uint8_t>(k % 32);
+      p.finished = 1;
+      if (k % 32 == 0 || k % 32 == 13) p.flags = core::kPlateMisprint;
+      app.history().add(p, 8, 4);
+    }
+    check(screens.kind() == ui::Screens::Kind::Ready, "Plants setup: on Ready");
+    tap(160, 212, app);  // plants
+    tap(160, 212, app, 60);  // second tap lands on a plant cell: guarded
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Plants, "double tap on \"plants\": no Plant card");
+    // To the first page, then every page with all 32 found.
+    for (int i = 0; i < 6; ++i) {
+      swipe(60, 260, 120, app);
+      settle(app);
+    }
+    static const char* kNames[] = {"plants-common", "plants-hours", "plants-spring-summer", "plants-autumn-winter",
+                                   "plants-milestones", "plants-feats"};
+    for (int pg = 0; pg < 6; ++pg) {
+      shot(kNames[pg]);
+      if (pg == 1) {
+        tap(60, 184, app);  // chamomile: the plant with the most strokes
+        settle(app);
+        check(screens.kind() == ui::Screens::Kind::PlantCard, "tap a found plant: its Plant card");
+        shot("plant-card-chamomile");
+        tap(46, 22, app);  // ‹ plants
+        settle(app);
+        check(screens.kind() == ui::Screens::Kind::Plants, "‹ plants goes back to its page");
+      }
+      tap(292, 22, app);  // ›
+      settle(app);
+    }
+    tap(30, 14, app);
+    settle(app);
+
+    // A new collection: 15 common sessions, so the fiddlehead (10) is next.
+    app.history().clear();
+    for (int k = 0; k < 15; ++k) {
+      core::Plate p{};
+      p.start = static_cast<uint32_t>(core::localFromCivil(td.year, td.month, td.day, 4, 30) - 86400 * (k + 1));
+      p.minutes = 25;
+      p.species = static_cast<uint8_t>(k % 4);
+      p.finished = 1;
+      app.history().add(p, 8, 4);
+    }
+    app.onOpenPlants();
+    settle(app);
+    for (int i = 0; i < 4; ++i) {
+      tap(292, 22, app);
+      settle(app);
+    }
+    shot("plants-milestones-bar");
+    tap(30, 14, app);
+    settle(app);
+  }
+
+  // Settings: saved once when leaving and only after a change; the
+  // save-failed sign shows on both pages and clears on the next good save.
+  {
+    app.onTouch();
+    const int saves = gSettingsSaves;
+    tap(261, 212, app);  // settings
+    settle(app);
+    tap(30, 14, app);    // leave without a change
+    settle(app);
+    check(gSettingsSaves == saves, "Settings: no change, no save");
+    tap(261, 212, app);
+    settle(app);
+    tap(136, 79, app);  // focus +
+    settle(app);
+    tap(136, 79, app);
+    settle(app);
+    advance(5000, app);
+    check(gSettingsSaves == saves, "Settings: nothing saved while the page is open");
+    gFailNextSave = true;
+    tap(30, 14, app);
+    settle(app);
+    check(gSettingsSaves == saves + 1, "Settings: one save when leaving after a change");
+    tap(261, 212, app);
+    settle(app);
+    shot("settings-save-failed");
+    tap(292, 22, app);
+    settle(app);
+    shot("settings-device-save-failed");
+    tap(46, 22, app);
+    settle(app);
+    tap(261, 212, app);
+    settle(app);
+    tap(30, 79, app);  // focus −
+    settle(app);
+    tap(30, 14, app);
+    settle(app);
+    check(!gSaveFailed, "the next good save clears the save-failed sign");
+    tap(261, 212, app);
+    settle(app);
+    shot("settings-timings-new");
+    tap(292, 22, app);
+    settle(app);
+    shot("settings-device-new");
+
+    // Phone setup (review F7): countdown, timed out, try again, saved.
+    tap(271, 62, app);  // Wi-Fi change
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::PhoneSetup && gSetupActive, "Wi-Fi change: Phone setup, network open");
+    advance(61000, app);
+    shot("phone-setup");
+    gSetupActive = false;
+    app.onSetupClosed(true);
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::PhoneSetupTimedOut, "no phone in 10 minutes: Phone setup timed out");
+    shot("phone-setup-timed-out");
+    tap(222, 165, app);  // try again
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::PhoneSetup && gSetupActive, "try again opens the network again");
+    gSetupActive = false;
+    app.onSetupClosed(false);  // the phone sent its details
+    advance(1000, app);
+    check(screens.kind() == ui::Screens::Kind::PhoneSetup, "Saved shows for 2 s");
+    advance(2100, app);  // the app checks once a second, so up to 3 s
+    check(screens.kind() == ui::Screens::Kind::Settings, "then back to Settings");
+    tap(271, 101, app);  // time zone change
+    settle(app);
+    tap(50, 22, app);    // ‹ settings
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Settings && !gSetupActive, "‹ settings closes the setup network");
+    tap(30, 14, app);
+    settle(app);
+  }
+
+  // A 0-minute session (power lost during focus) shows the seed.
+  {
+    app.onTouch();
+    app.history().clear();
+    core::Plate p{};
+    p.start = static_cast<uint32_t>(gLocal - 120);  // today, whatever the hour
+    p.minutes = 0;
+    p.species = 5;
+    p.finished = 0;
+    app.history().add(p, 8, 4);
+    tap(59, 212, app);
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Wrapup, "history opens on Today");
+    shot("history-power-loss-session");
+    tap(185, 168, app);  // unfinished sessions follow the empty goal cells: the last cell
+    settle(app);
+    check(screens.kind() == ui::Screens::Kind::Session, "the 0-minute cell opens Session detail");
+    shot("session-power-loss");
+    tap(40, 22, app);
+    settle(app);
+    tap(30, 14, app);
+    settle(app);
+  }
+
+  // Erase all history: held for 3 s.
+  {
+    app.onTouch();
+    gErased = false;
+    tap(261, 212, app);
+    settle(app);
+    tap(292, 22, app);
+    settle(app);
+    tap(264, 218, app, 1000);  // a short hold does nothing
+    check(!gErased && screens.kind() == ui::Screens::Kind::Settings, "erase: a 1 s hold does nothing");
+    tap(264, 218, app, 3200);
+    settle(app);
+    check(gErased && screens.kind() == ui::Screens::Kind::Ready, "erase: a 3 s hold erases and goes to Ready");
   }
 
   // Review of PR 23: the 70% heap check must see the worst case, pausing and

@@ -50,11 +50,115 @@ int popcount32(uint32_t v) {
 
 // ------------------------------------------------------------------ wrap-ups
 
+// ------------------------------------------------------------------ plants
+
+namespace {
+
+// Plants pages (ui-spec "Plants and collecting"): the plants of each page in
+// order, and the page's line under the header.
+struct PlantPage {
+  const char* subtitle;
+  uint8_t count;
+  core::Species plants[6];
+};
+using S = core::Species;
+const PlantPage kPlantPages[ui::kPlantPages] = {
+    {"COMMON \xC2\xB7 ANY SESSION", 6, {S::FocusFlower, S::PatienceFern, S::StudyLeaf, S::BreakDaisy, S::Clover, S::DeskIvy}},
+    {"HOURS AND DAYS \xC2\xB7 STARTED IN THEIR WINDOW", 6,
+     {S::MorningGlory, S::MorningTulip, S::NoonSunflower, S::Chamomile, S::QuietLavender, S::WeekendPoppy}},
+    {"SPRING AND SUMMER \xC2\xB7 IN THEIR SEASON", 4, {S::CherryBlossom, S::Crocus, S::Strawberry, S::WaterLily}},
+    {"AUTUMN AND WINTER \xC2\xB7 IN THEIR SEASON", 4, {S::Toadstool, S::Maple, S::Snowdrop, S::Holly}},
+    {"MILESTONES \xC2\xB7 TOTAL SESSIONS", 6, {S::Fiddlehead, S::MemoryGinkgo, S::CatTail, S::Bamboo, S::Bonsai, S::Yarrow}},
+    {"FEATS \xC2\xB7 THE SESSION AFTER", 6,
+     {S::Catnip, S::SweetPea, S::RevivalFern, S::Bluebell, S::Edelweiss, S::ForgetMeNot}},
+};
+const char* kTierTitle[] = {"PLANTS \xC2\xB7 COMMON", "PLANTS \xC2\xB7 HOURS AND DAYS", "PLANTS \xC2\xB7 SEASONS",
+                            "PLANTS \xC2\xB7 MILESTONES", "PLANTS \xC2\xB7 FEATS"};
+
+}  // namespace
+
 void App::onOpenPlants() {
-  // Until the Plants pages are built (milestone 7 part 4), the old species page.
-  core::WrapupTargets t = core::wrapupTargets(p_.localNow(), settings_, history_);
-  openWrapups(t, ui::kPageSpecies);
+  // On the page with the newest find (ui-spec "How the screens are linked").
+  plantsPage_ = 0;
+  core::DayNum newest = INT32_MIN;
+  for (uint8_t p = 0; p < ui::kPlantPages; ++p)
+    for (uint8_t i = 0; i < kPlantPages[p].count; ++i) {
+      const core::Species sp = kPlantPages[p].plants[i];
+      if (!((history_.foundMask() >> core::idOf(sp)) & 1u)) continue;
+      const core::DayNum d = history_.foundOn(sp);
+      if (d >= newest) {
+        newest = d;
+        plantsPage_ = p;
+      }
+    }
+  showPlantsPage();
 }
+
+void App::buildPlants(ui::PlantsModel& m) const {
+  const PlantPage& pg = kPlantPages[plantsPage_ < ui::kPlantPages ? plantsPage_ : 0];
+  m.page = plantsPage_;
+  snprintf(m.subtitle, sizeof(m.subtitle), "%s", pg.subtitle);
+  const uint32_t mask = history_.foundMask();
+  for (uint8_t i = 0; i < core::kSpeciesCount; ++i) m.found += (mask >> i) & 1u;
+  // The next milestone: the smallest one not found yet.
+  uint8_t next = core::kNoSpecies;
+  for (uint8_t i = 0; i < core::kSpeciesCount; ++i) {
+    const core::PlantRule& r = core::plantRule(i);
+    if (r.rule != core::Rule::TotalPlates || ((mask >> i) & 1u)) continue;
+    if (next == core::kNoSpecies || r.value < core::plantRule(next).value) next = i;
+  }
+  m.count = pg.count;
+  for (uint8_t i = 0; i < pg.count; ++i) {
+    ui::PlantsModel::Cell& c = m.cells[i];
+    const uint8_t sp = core::idOf(pg.plants[i]);
+    c.species = sp;
+    c.found = (mask >> sp) & 1u;
+    c.misprint = history_.misprintFound(sp);
+    c.grown = history_.collection().grown[sp];
+    c.bar = !c.found && sp == next;
+    c.barNow = history_.finishedTotal();
+    c.barOf = core::plantRule(sp).value;
+  }
+}
+
+void App::showPlantsPage() {
+  ui::PlantsModel m{};
+  buildPlants(m);
+  screens_.showPlants(m);
+  if (settings_.chime == core::Chime::Full) p_.play(Sound::Page);
+}
+
+void App::onPlantCell(uint8_t cell) {
+  ui::PlantsModel pm{};
+  buildPlants(pm);
+  if (cell >= pm.count || !pm.cells[cell].found) return;
+  plantsCell_ = cell;
+  const uint8_t sp = pm.cells[cell].species;
+  const core::PlantRule& r = core::plantRule(sp);
+  ui::PlantCardModel m{};
+  m.species = sp;
+  snprintf(m.title, sizeof(m.title), "%s", kTierTitle[static_cast<uint8_t>(r.tier) < 5 ? static_cast<uint8_t>(r.tier) : 0]);
+  char hint[24];
+  ui::plantHint(hint, sizeof(hint), sp);
+  if (r.tier == core::Tier::Common) snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "FOUND IN %s", hint);
+  else snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "FOUND: %s", hint);
+  const uint16_t g = pm.cells[cell].grown;
+  if (g == 1) snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "GROWN ONCE");
+  else snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "GROWN %u TIMES", g);
+  const core::DayNum d = history_.foundOn(static_cast<core::Species>(sp));
+  if (d > 0) {
+    const core::Date c = core::civilFromDays(d);
+    const core::Date now = core::civilFromDays(today());
+    if (c.year == now.year)
+      snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "FIRST FOUND %d %s", c.day, kMonShort[c.month - 1]);
+    else
+      snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "FIRST FOUND %d %s %d", c.day, kMonShort[c.month - 1], c.year);
+  }
+  snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "%s", history_.misprintFound(sp) ? "MISPRINT FOUND" : "NO MISPRINT YET");
+  screens_.showPlantCard(m);
+}
+
+void App::onBackToPlants() { showPlantsPage(); }
 
 void App::onOpenHistory() {
   // From the date on Ready. With a wrap-up waiting (the orange dot), open the
@@ -306,7 +410,6 @@ void App::buildWrapup(ui::WrapupModel& m) const {
       }
   }
 
-  m.foundMask = history_.foundMask();
 }
 
 void App::onSwipe(int dir) {
@@ -319,6 +422,11 @@ void App::onSwipe(int dir) {
     if (next < 0 || next >= ui::kHistoryPages) return;
     wrapPage_ = static_cast<uint8_t>(next);
     showWrapupPage();
+  } else if (k == ui::Screens::Kind::Plants) {
+    const int next = plantsPage_ + (dir > 0 ? 1 : -1);
+    if (next < 0 || next >= ui::kPlantPages) return;
+    plantsPage_ = static_cast<uint8_t>(next);
+    showPlantsPage();
   } else if (k == ui::Screens::Kind::Settings) {
     const int next = settingsPage_ + (dir > 0 ? 1 : -1);
     if (next < 0 || next > 1) return;
@@ -410,6 +518,11 @@ void App::showSession() {
     if (m.paw && m.misprint) snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "MISPRINT \xC2\xB7 PAW PRINT");
     else if (m.paw) snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "PAW PRINT");
     else if (m.misprint) snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "MISPRINT");
+  } else if (pl.minutes == 0) {
+    // Recovered after a power loss: how long it ran is not known (UI ruling on PR 26).
+    m.factCount = 0;
+    snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "STARTED %s", a);
+    snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "INTERRUPTED");
   } else {
     snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "%u OF %u MIN", pl.minutes, planned);
     snprintf(m.facts[m.factCount++], sizeof(m.facts[0]), "STOPPED EARLY");
@@ -440,6 +553,8 @@ ui::SettingsModel App::settingsModel() {
   m.brightness = settings_.brightness;
   m.chime = static_cast<uint8_t>(settings_.chime);
   m.clock24h = settings_.clock24h;
+  m.saveFailed = p_.saveFailed();
+  m.battery = p_.batteryPercent();
   snprintf(m.wifi, sizeof(m.wifi), "%s", p_.wifiName());
   snprintf(m.timeZone, sizeof(m.timeZone), "%s", p_.timeZoneName());
   return m;
@@ -511,9 +626,9 @@ void App::onChimeChange() {
   showSettingsPage();
 }
 
-void App::onClockFormat(bool h24) {
-  if (settings_.clock24h == h24) return;
-  settings_.clock24h = h24;
+void App::onClockFormat(uint8_t h24) {
+  if (settings_.clock24h == (h24 != 0)) return;
+  settings_.clock24h = h24 != 0;
   settingsDirty_ = true;
   showSettingsPage();
 }
@@ -528,11 +643,31 @@ void App::onResetHeld() {
   showReady();
 }
 
-void App::onWifiRow() {
+void App::onWifiRow() { openPhoneSetup(false); }
+
+void App::openPhoneSetup(bool fromWelcome) {
   leaveSettings();
+  setupFromWelcome_ = fromWelcome;
+  setupSaved_ = false;
+  setupMinutesShown_ = 0xFF;
   p_.startWifiSetup();
-  screens_.showWelcome("herbarium-setup");
+  if (fromWelcome) {
+    screens_.showWelcome("herbarium-setup");
+  } else {
+    setupMinutesShown_ = 10;
+    screens_.showPhoneSetup(10);
+  }
 }
+
+void App::onBackToSettings() {
+  // Leaving Phone setup closes the setup network: Wi-Fi goes off again.
+  if (screens_.kind() == ui::Screens::Kind::PhoneSetup) p_.stopWifiSetup();
+  setupSaved_ = false;
+  settingsPage_ = 1;  // back to Device, where the change came from
+  showSettingsPage();
+}
+
+void App::onTryAgain() { openPhoneSetup(setupFromWelcome_); }
 
 // The setup page reads the phone's time zone, so both rows open it.
 void App::onTimeZoneRow() { onWifiRow(); }

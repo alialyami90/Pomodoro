@@ -36,6 +36,7 @@ uint32_t joinAtMs = 0;
 bool syncAllowed = true;   // the app allows the daily sync (not during a focus)
 bool failedFlag = false;   // a join or sync failed (the app may open the portal)
 bool closedFlag = false;   // the setup portal closed (the app leaves Welcome)
+bool closedTimedOut = false;  // ... after 10 minutes with no phone (Phone setup timed out)
 bool portalAfterJoin = false;  // keep the portal open after a join attempt from it
 char ssid[33] = "";
 char pass[65] = "";
@@ -153,7 +154,7 @@ void handleSave() {
   portalAfterJoin = true;
   // Joining can move the access point to another channel; give the phone
   // time to get the "Saved" page first (review F19).
-  joinAtMs = millis() + 1500u;
+  joinAtMs = millis();  // elapsed times only: join 1.5 s from here
   joinPending = true;
 }
 
@@ -264,14 +265,17 @@ void wifiPoll() {
   if (server) {
     dns->processNextRequest();
     server->handleClient();
-    if (state == State::Portal && now - setupAtMs > kSetupTimeoutMs) wifiStopSetup();
+    if (state == State::Portal && now - setupAtMs > kSetupTimeoutMs) {
+      wifiStopSetup();
+      closedTimedOut = true;  // nobody sent anything: the app shows Phone setup timed out
+    }
   }
   switch (state) {
     case State::Off:
       if (syncAllowed && ssid[0] && now - lastSyncMs >= kSyncEveryMs) beginJoin();
       break;
     case State::Portal:
-      if (joinPending && static_cast<int32_t>(now - joinAtMs) >= 0) {
+      if (joinPending && now - joinAtMs >= 1500u) {
         joinPending = false;
         beginJoin();
       }
@@ -318,10 +322,18 @@ bool wifiTakeSyncFailed() {
   return f;
 }
 
-bool wifiTakeSetupClosed() {
+bool wifiTakeSetupClosed(bool* timedOut) {
   const bool f = closedFlag;
+  if (timedOut) *timedOut = closedTimedOut;
   closedFlag = false;
+  closedTimedOut = false;
   return f;
+}
+
+uint32_t wifiSetupMsLeft() {
+  if (!server) return 0;
+  const uint32_t gone = millis() - setupAtMs;
+  return gone >= kSetupTimeoutMs ? 0 : kSetupTimeoutMs - gone;
 }
 
 bool wifiTakeClockSynced() {

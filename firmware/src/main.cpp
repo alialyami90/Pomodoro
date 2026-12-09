@@ -75,6 +75,17 @@ class DevicePlatform : public app::Platform {
     services::clockSetUtc(static_cast<int64_t>(mktime(&lt)));
   }
   void startWifiSetup() override { services::wifiStartSetup(); }
+  void stopWifiSetup() override { services::wifiStopSetup(); }
+  uint32_t setupMsLeft() override { return services::wifiSetupMsLeft(); }
+  int8_t batteryPercent() override {
+    // Rough LiPo curve, 3.3 V empty to 4.2 V full; USB = "CHARGING". To be
+    // checked at bring-up (milestone 4) with the board's divider.
+    if (board::powerUsbConnected()) return 101;
+    const int mv = board::batteryMillivolts();
+    if (mv < 0) return -1;
+    const int p = (mv - 3300) * 100 / 900;
+    return static_cast<int8_t>(p < 0 ? 0 : p > 100 ? 100 : p);
+  }
   const char* wifiName() override { return services::wifiName(); }
   const char* timeZoneName() override { return services::clockZoneName(); }
 };
@@ -107,7 +118,11 @@ struct Forward : ui::Actions {
   void onCell(uint8_t c) override { theApp->onCell(c); }
   void onStep(uint8_t f, int d) override { theApp->onStep(f, d); }
   void onChimeChange() override { theApp->onChimeChange(); }
-  void onClockFormat(bool h) override { theApp->onClockFormat(h); }
+  void onClockFormat(uint8_t h) override { theApp->onClockFormat(h); }
+  void onPlantCell(uint8_t c) override { theApp->onPlantCell(c); }
+  void onBackToPlants() override { theApp->onBackToPlants(); }
+  void onBackToSettings() override { theApp->onBackToSettings(); }
+  void onTryAgain() override { theApp->onTryAgain(); }
   void onResetHeld() override { theApp->onResetHeld(); }
   void onWifiRow() override { theApp->onWifiRow(); }
   void onTimeZoneRow() override { theApp->onTimeZoneRow(); }
@@ -283,7 +298,8 @@ void loop() {
   services::wifiPoll();
   if (services::wifiTakeClockSynced()) theApp->onClockSet();
   if (services::wifiTakeSyncFailed()) theApp->onClockSyncFailed();
-  if (services::wifiTakeSetupClosed()) theApp->onSetupClosed();
+  bool setupTimedOut = false;
+  if (services::wifiTakeSetupClosed(&setupTimedOut)) theApp->onSetupClosed(setupTimedOut);
   theApp->update();
   bool closed;
   if (services::lidPoll(closed)) {

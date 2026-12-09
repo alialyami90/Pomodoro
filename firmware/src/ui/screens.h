@@ -39,13 +39,19 @@ class Actions {
   virtual void onBackToToday() = 0;    // "‹ today" on Today page two and Session detail
   virtual void onPrevSession() = 0;    // Session detail "‹ prev"
   virtual void onNextSession() = 0;    // "next ›"
+  // Plants
+  virtual void onPlantCell(uint8_t cell) = 0;  // a found plant: its Plant card
+  virtual void onBackToPlants() = 0;   // "‹ plants" on the Plant card
+  // Phone setup
+  virtual void onBackToSettings() = 0;  // "‹ settings" / "back to settings"
+  virtual void onTryAgain() = 0;        // Phone setup timed out: open the setup network again
   // Settings and the rest
-  virtual void onBackToReady() = 0;    // "‹ READY"
+  virtual void onBackToReady() = 0;    // "‹ timer"
   virtual void onSwipe(int dir) = 0;   // -1 = swipe right (previous page), +1 = swipe left (next)
   virtual void onStep(uint8_t field, int dir) = 0;  // settings stepper, see SettingField
   virtual void onChimeChange() = 0;
-  virtual void onClockFormat(bool h24) = 0;
-  virtual void onResetHeld() = 0;      // "hold 3 s to reset"
+  virtual void onClockFormat(uint8_t h24) = 0;  // 0 = 12 H, 1 = 24 H
+  virtual void onResetHeld() = 0;      // "hold 3 s": erase all history
   virtual void onWifiRow() = 0;
   virtual void onTimeZoneRow() = 0;
   // Setting the clock by hand (v1 works with no Wi-Fi)
@@ -77,15 +83,41 @@ struct SetTimeModel {
 
 struct SettingsModel {
   uint8_t focusMin, shortMin, longMin, longEvery, goal, brightness;
-  uint8_t chime;  // 0 soft, 1 off, 2 full (core::Chime)
+  uint8_t chime;  // 0 soft, 1 off, 2 loud (core::Chime)
   bool clock24h;
+  bool saveFailed;     // header "NOT SAVED: RESTART" with an orange dot (both pages)
+  int8_t battery;      // Device header "BATTERY 82%"; -1 unknown, 101 charging
   char wifi[33];
   char timeZone[40];
 };
 
-// History pages, in swipe order (Today, Week, Month, Year). kPageSpecies is the
-// old collection page the plants button opens until the Plants section is built.
-enum WrapupPage : uint8_t { kPageDay, kPageWeek, kPageMonth, kPageYear, kHistoryPages = 4, kPageSpecies = 4, kPageCount };
+// Plants: six pages (common, hours and days, spring and summer, autumn and
+// winter, milestones, feats), up to 6 cells each.
+constexpr uint8_t kPlantPages = 6;
+struct PlantsModel {
+  uint8_t page;
+  uint8_t found;             // "PLANTS 11/32"
+  char subtitle[48];         // "COMMON · ANY SESSION"
+  uint8_t count;             // cells on this page
+  struct Cell {
+    uint8_t species;
+    bool found;
+    bool misprint;           // its misprint is found: orange corner
+    uint16_t grown;          // "×41"
+    bool bar;                // the next milestone: a bar and "63/100"
+    uint32_t barNow, barOf;
+  } cells[6];
+};
+
+struct PlantCardModel {
+  uint8_t species;
+  char title[32];            // "PLANTS · COMMON"
+  char facts[4][40];         // "FOUND IN ANY SESSION", "GROWN 37 TIMES", ...
+  uint8_t factCount;
+};
+
+// History pages, in swipe order (Today, Week, Month, Year).
+enum WrapupPage : uint8_t { kPageDay, kPageWeek, kPageMonth, kPageYear, kHistoryPages = 4 };
 
 struct WrapupModel {
   // Today
@@ -135,8 +167,6 @@ struct WrapupModel {
   uint8_t yearFirstMonth;   // index of months listed from here (the first with a session)
   uint8_t yearLastMonth;    // to here (this month for the current year)
   uint16_t yearLongestStreak;
-  // Species
-  uint32_t foundMask;
 };
 
 struct ReadyModel {
@@ -225,6 +255,16 @@ class Screens {
   // The break ran out under New plant: header "BREAK OVER".
   void newPlantBreakOver();
   void showWrapup(uint8_t page, const WrapupModel& m);
+  void showPlants(const PlantsModel& m);
+  void showPlantCard(const PlantCardModel& m);
+  // Phone setup from Settings: the setup network is open ("CLOSES IN 9 MIN").
+  void showPhoneSetup(uint8_t minutesLeft);
+  void phoneSetupTick(uint8_t minutesLeft);
+  // The phone sent its details: "Saved." for 2 s, then the app goes back.
+  void phoneSetupSaved();
+  // No phone joined in 10 minutes. fromWelcome: "set time by hand" instead of
+  // "back to settings", no header button.
+  void showPhoneSetupTimedOut(bool fromWelcome);
   void showSession(const SessionModel& m);
   void showSettings(uint8_t page, const SettingsModel& m);
   // Update the stepper values in place (a held stepper keeps repeating).
@@ -235,7 +275,8 @@ class Screens {
   void refreshSetTime(const SetTimeModel& m);
 
   enum class Kind : uint8_t {
-    None, Ready, Focus, Paused, StopQuestion, FinishEarly, Break, NewPlant, Wrapup, Session, Settings, Welcome, SetTime
+    None, Ready, Focus, Paused, StopQuestion, FinishEarly, Break, NewPlant, Wrapup, Session, Plants, PlantCard,
+    Settings, Welcome, SetTime, PhoneSetup, PhoneSetupTimedOut
   };
   Kind kind() const { return kind_; }
 
@@ -247,7 +288,6 @@ class Screens {
   void buildWeek(lv_obj_t* s, const WrapupModel& m);
   void buildMonth(lv_obj_t* s, const WrapupModel& m);
   void buildYear(lv_obj_t* s, const WrapupModel& m);
-  void buildSpecies(lv_obj_t* s, const WrapupModel& m);
   // The plate column of Focus and the screens over it (Paused, the questions).
   void buildPlate(lv_obj_t* s, lv_opa_t opa);
   void buildScale(lv_obj_t* s, int bottom);
@@ -269,6 +309,7 @@ class Screens {
   lv_obj_t* readyTime_ = nullptr;
   lv_obj_t* pausedNote_ = nullptr;
   lv_obj_t* breakHeader_ = nullptr;  // New plant: "BREAK 04:12"
+  lv_obj_t* setupLeft_ = nullptr;    // Phone setup: "CLOSES IN 9 MIN"
   lv_obj_t* stamp_ = nullptr;
   lv_obj_t* cards_[4] = {};
   uint8_t cardCount_ = 0;

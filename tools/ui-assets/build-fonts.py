@@ -49,14 +49,13 @@ FONTS = [
     ('fr_sbi_22', ITALIC, 600, 22, LATIN, 'Species name (New species, Plate detail), "Press it early?", "Flora of 2026", welcome'),
     ('fr_i_24', ITALIC, 400, 24, LATIN, '"What will grow next?"'),
     ('fr_i_18', ITALIC, 400, 18, LATIN, 'Species name on Focus, "Ink drying…", year most drawn'),
-    ('fr_i_10', ITALIC, 400, 10, LATIN, 'Species names in the collection'),
     ('fr_r_14', ROMAN, 400, 14, LATIN, 'Messages'),
     ('fr_r_13', ROMAN, 400, 13, LATIN, 'Messages (smaller)'),
     ('fr_r_30', ROMAN, 400, 30, '0x3F', 'Locked species "?"'),
     ('fr_r_22', ROMAN, 400, 22, '0x2B,0x2212', 'Stepper + and −'),
     ('mono_sb_12', MONO_SB, None, 12, LATIN + ',0x2192', 'Pill labels'),
     ('mono_sb_10', MONO_SB, None, 10, LATIN + ',0x2192', 'Header labels, data, stamp'),
-    ('mono_r_10', MONO_R, None, 10, LATIN, 'Body data, calendar numbers'),
+    ('mono_r_10', MONO_R, None, 10, LATIN + ',0xD7', 'Body data, calendar numbers, "×N" on Plants'),
 ]
 
 

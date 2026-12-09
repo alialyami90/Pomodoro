@@ -94,7 +94,7 @@ void drawMonth(lv_event_t* e) {
     ld.color = blue();
     ld.opa = opa;
     ld.text = kDayNums[d];
-    lv_area_t la = {x + 1, y, x + 30, y + 13};
+    lv_area_t la = {x + 1, y + kMono10Shift, x + 30, y + 13 + kMono10Shift};
     lv_draw_label(layer, &ld, &la);
     const int cx = x + 19, cy = y + 18;  // fill centre
     lv_draw_rect_dsc_t rd;
@@ -131,11 +131,6 @@ void drawMonth(lv_event_t* e) {
 }  // namespace
 
 void Screens::showWrapup(uint8_t page, const WrapupModel& m) {
-  if (page == kPageSpecies) {
-    lv_obj_t* s = begin(paper(), Kind::Wrapup);
-    buildSpecies(s, m);
-    return;
-  }
   const bool year = page == kPageYear;
   lv_obj_t* s = begin(year ? orange() : paper(), Kind::Wrapup);
   switch (page) {
@@ -166,7 +161,7 @@ void Screens::buildDay(lv_obj_t* s, const WrapupModel& m) {
     if (c.toGo) {
       dashedRect(g, 0, 0, 46, 78, blue());
       lv_obj_t* d = label(g, F.mono10b, blue(), 0, 61, "\xE2\x80\x94");
-      lv_obj_align(d, LV_ALIGN_TOP_MID, 0, 61);
+      lv_obj_align(d, LV_ALIGN_TOP_MID, 0, 61 + kMono10Shift);
     } else {
       if (c.finished) frameBox(g, 0, 0, 46, 78, blue());
       else dashedRect(g, 0, 0, 46, 78, blue(), 1, 2);  // unfinished: dotted
@@ -178,7 +173,7 @@ void Screens::buildDay(lv_obj_t* s, const WrapupModel& m) {
         partialThumb(g, c.species, c.permille, 3, 9, 40, 52);
       }
       lv_obj_t* t = label(g, F.mono10b, blue(), 0, 61, c.time);
-      lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 61);
+      lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 61 + kMono10Shift);
       bindTapIndex(g, actions_, &Actions::onCell, static_cast<uint8_t>(i));
     }
     if (m.animate) appear(g, static_cast<uint32_t>(i));
@@ -207,7 +202,7 @@ void Screens::buildDay(lv_obj_t* s, const WrapupModel& m) {
     label(s, &herb_font_fr_sb_24, blue(), 218 + lv_obj_get_width(big) + 2,
           frauncesY(&herb_font_fr_sb_24, 24, 66 + 2.4f), g);
   }
-  label(s, F.mono10, blue(), 218, 99, later ? "SESSIONS TODAY" : "SESSIONS DONE");
+  label(s, F.mono10, blue(), 218, 99, later && m.dayIsToday ? "SESSIONS TODAY" : "SESSIONS DONE");
   rule(s, 218, 117, 90, blue());
   if (later) {
     char note[64];
@@ -456,6 +451,13 @@ void Screens::showSession(const SessionModel& m) {
     lv_obj_center(sl);
   } else {
     plate_->setProgress(m.permille, false);  // only the strokes it got
+    if (m.permille == 0) {
+      // Interrupted before a minute was drawn: the seed, as on Ready.
+      lv_obj_t* seed = box(s, 16 + 62 - 2, 52 + 154 - 2, 5, 5);
+      lv_obj_set_style_radius(seed, LV_RADIUS_CIRCLE, 0);
+      lv_obj_set_style_bg_color(seed, blue(), 0);
+      lv_obj_set_style_bg_opa(seed, LV_OPA_COVER, 0);
+    }
   }
 
   if (m.finished) {

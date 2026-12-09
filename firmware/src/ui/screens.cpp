@@ -177,7 +177,7 @@ void Screens::showReady(const ReadyModel& m) {
 void Screens::setReadyTime(const char* time) {
   if (kind_ == Kind::Ready && readyTime_) {
     lv_label_set_text(readyTime_, time);
-    lv_obj_align(readyTime_, LV_ALIGN_TOP_RIGHT, -kMarginX, kMarginTop);
+    lv_obj_align(readyTime_, LV_ALIGN_TOP_RIGHT, -kMarginX, kMarginTop + kMono10Shift);
   }
 }
 
@@ -539,7 +539,7 @@ void Screens::breakTick(uint32_t remainingSec) {
     char h[24];
     snprintf(h, sizeof(h), "BREAK %s", t);
     lv_label_set_text(breakHeader_, h);
-    lv_obj_align(breakHeader_, LV_ALIGN_TOP_RIGHT, -kMarginX, kMarginTop);
+    lv_obj_align(breakHeader_, LV_ALIGN_TOP_RIGHT, -kMarginX, kMarginTop + kMono10Shift);
     return;
   }
   if (kind_ != Kind::Break || !digits_.top) return;
@@ -613,7 +613,7 @@ void Screens::newPlantBreakOver() {
   if (kind_ != Kind::NewPlant || !breakHeader_) return;
   breakOver_ = true;
   lv_label_set_text(breakHeader_, "BREAK OVER");
-  lv_obj_align(breakHeader_, LV_ALIGN_TOP_RIGHT, -kMarginX, kMarginTop);
+  lv_obj_align(breakHeader_, LV_ALIGN_TOP_RIGHT, -kMarginX, kMarginTop + kMono10Shift);
 }
 
 }  // namespace ui

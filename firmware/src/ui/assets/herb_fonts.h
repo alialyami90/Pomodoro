@@ -26,14 +26,13 @@ LV_FONT_DECLARE(herb_font_fr_sbi_34);   /* 34 px: "Pressed.", "Long break." */
 LV_FONT_DECLARE(herb_font_fr_sbi_22);   /* 22 px: Species name (New species, Plate detail), "Press it early?", "Flora of 2026", welcome */
 LV_FONT_DECLARE(herb_font_fr_i_24);   /* 24 px: "What will grow next?" */
 LV_FONT_DECLARE(herb_font_fr_i_18);   /* 18 px: Species name on Focus, "Ink drying…", year most drawn */
-LV_FONT_DECLARE(herb_font_fr_i_10);   /* 10 px: Species names in the collection */
 LV_FONT_DECLARE(herb_font_fr_r_14);   /* 14 px: Messages */
 LV_FONT_DECLARE(herb_font_fr_r_13);   /* 13 px: Messages (smaller) */
 LV_FONT_DECLARE(herb_font_fr_r_30);   /* 30 px: Locked species "?" */
 LV_FONT_DECLARE(herb_font_fr_r_22);   /* 22 px: Stepper + and − */
 LV_FONT_DECLARE(herb_font_mono_sb_12);   /* 12 px: Pill labels */
 LV_FONT_DECLARE(herb_font_mono_sb_10);   /* 10 px: Header labels, data, stamp */
-LV_FONT_DECLARE(herb_font_mono_r_10);   /* 10 px: Body data, calendar numbers */
+LV_FONT_DECLARE(herb_font_mono_r_10);   /* 10 px: Body data, calendar numbers, "×N" on Plants */
 
 #ifdef __cplusplus
 }

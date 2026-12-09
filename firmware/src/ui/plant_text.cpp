@@ -65,4 +65,8 @@ const char* plantNote(uint8_t species) {
   return kNote[species < HERB_SPECIES_COUNT ? species : 0];
 }
 
+void plantHint(char* out, size_t cap, uint8_t species) {
+  snprintf(out, cap, "%s", herb_species[species < HERB_SPECIES_COUNT ? species : 0].rule_text);
+}
+
 }  // namespace ui
