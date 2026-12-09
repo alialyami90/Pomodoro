@@ -49,7 +49,7 @@ Without Wi-Fi, the time can be set by hand (Welcome > set time by hand, or tap C
 ## Status
 
 - **Firmware:** milestones 2, 3 and 5 are on `main` and run in the PC simulator: timer core with unit tests, all herbarium screens, wrap-ups, species, settings, NVS storage, Wi-Fi time sync and a set-the-time-by-hand page. V2 touch (CST3530) is supported.
-- **UI critique** (PR 14, spec and mockups merged): plain timer words, a hidden plant, 32 plants and History / Plants sections are specified in [docs/ui-spec.md](docs/ui-spec.md); all 32 plant drawings are generated (PR 17). Firmware part 1 of 4 (core and storage) is merged as PR 22; the new screens follow in parts 2 to 4.
+- **UI critique** (PR 14, spec and mockups merged): plain timer words, a hidden plant, 32 plants and History / Plants sections are specified in [docs/ui-spec.md](docs/ui-spec.md); all 32 plant drawings are generated (PR 17). Firmware parts 1 (core and storage, PR 22) and 2 (timer screens, PR 23) of 4 are merged; History, Plants and Settings follow in parts 3 and 4.
 - **Firmware hardening** (PRs 13, 15, 16, 19): power key and battery latch, power saving while the screen is dark, loop watchdog, checked flash writes, sanitizer runs in CI. Review status is tracked in issue 12.
 - **Waiting on the board** (milestone 4). Check on real hardware:
   - Screen rotation and touch direction, display colours, speaker volume, and which PCM5101 output feeds the amplifier.
