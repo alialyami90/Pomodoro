@@ -22,7 +22,7 @@ A desk Pomodoro timer that draws one botanical plate per focus session, built in
 | --- | --- |
 | Waveshare ESP32-S3-Touch-LCD-2.8 | Touch version. Firmware supports V2 (CST3530) and V1 (CST328) |
 | LiPo 604050, 3.7 V ≈ 1500 mAh, 6 × 40 × 50 mm, MX1.25 2-pin plug | Fits the base; check plug polarity before connecting |
-| Hall-effect switch (3.3 V) + neodymium discs (two 4 × 3, three 4 × 1) | Hidden closing magnets and the lid sensor target; sensor on GPIO18 |
+| DRV5032AJ hall switch (SOT-23, 3.3 V) + N52 neodymium discs (two 4 × 3, three 4 × 1) | Hidden closing magnets and the lid sensor target; sensor on GPIO18 |
 | Steel: one 73 × 20 × 12 mm bar + one 73 × 40 × 3 mm plate | Ballast so taps don't tip the book (≈ 207 g) |
 | M2 heat-set inserts and screws, two 3 × 20 mm steel pins, silicone bumpers | Full list in [enclosure/README.md](enclosure/README.md#hardware) |
 | USB-C data cable | Flashing and charging |
