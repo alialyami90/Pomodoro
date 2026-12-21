@@ -10,10 +10,14 @@ assembly "Flora of Focus" {
   let page_w = board_l + 4.94
   let page_d = board_w + 21.46
   let half = max(13.6, stack + 4.6)
+  // The base is 2 mm deeper than the lid, for the notes and more steel
+  let deep = half + 2
   let x_end = page_w / 2 + 2
 
-  use back_cover = part("back_cover.part", page_w: page_w, page_d: page_d, half: half)
-  use base_pages = part("base_pages.part", page_w: page_w, page_d: page_d, half: half)
+  use back_cover = part("back_cover.part", page_w: page_w, page_d: page_d, half: half, deep: deep)
+  use base_pages = part("base_pages.part", page_w: page_w, page_d: page_d, deep: deep)
+  use notes_tray = part("notes_tray.part")
+  use note_pad = part("note_pad.part")
   use front_cover = part("front_cover.part", page_w: page_w, page_d: page_d, half: half)
   use lid_pages = part("lid_pages.part", page_w: page_w, page_d: page_d, half: half, board_l: board_l, board_w: board_w)
   use label = part("label.part")
@@ -32,7 +36,6 @@ assembly "Flora of Focus" {
   use base_screw = part("screw.part", copies: 2)
   use lid_screw = part("screw.part", copies: 2)
   use foot = part("foot.part", copies: 4)
-  use ribbon = part("ribbon.part", page_d: page_d)
 
   // The lid turns on the two steel pins
   joint lid = revolute(back_cover.axis_mark, front_cover.axis_mark, limit: 0..105 deg, at: opens, same_way: true)
@@ -41,16 +44,17 @@ assembly "Flora of Focus" {
   joint label_glue = fixed(front_cover.label_place, label.back, same_way: true)
   joint board_seat = fixed(lid_pages.board_seat, board.front, same_way: true)
 
-  frame bar_place = place(origin: [0, -(page_d + 0.9), 1.6 - half], z: [0, 0, 1])
-  frame plate_place = place(origin: [0, -(page_d - 30.0), 1.6 - half], z: [0, 0, 1])
-  frame battery_place = place(origin: [-11.3, -(page_d - 30.0), 4.6 - half], z: [0, 0, 1])
-  frame speaker_place = place(origin: [24.2, -47, -6.4], z: [0, 0, 1])
-  frame ribbon_place = place(origin: [-34.6, 0, -0.18], z: [0, 0, 1])
+  frame bar_place = place(origin: [0, -(page_d + 0.9), 1.6 - deep], z: [0, 0, 1])
+  frame plate_place = place(origin: [0, -(page_d - 30.0), 1.6 - deep], z: [0, 0, 1])
+  frame battery_place = place(origin: [-11.3, -(page_d - 30.0), 4.6 - deep], z: [0, 0, 1])
+  frame speaker_place = place(origin: [26.6, -47, -6.4], z: [0, 0, 1])
   joint bar_seat = fixed(bar_place, steel_bar.foot, same_way: true)
   joint plate_seat = fixed(plate_place, steel_plate.foot, same_way: true)
   joint battery_seat = fixed(battery_place, battery.foot, same_way: true)
+  joint notes_floor = fixed(base_pages.notes_seat, notes_tray.seat, same_way: true)
+  frame pad_place = place(origin: [-10, -42, -3], z: [0, 0, 1])
+  joint pad_rest = fixed(pad_place, note_pad.foot, same_way: true)
   joint speaker_seat = fixed(speaker_place, speaker.foot, same_way: true)
-  joint ribbon_seat = fixed(ribbon_place, ribbon.lie, same_way: true)
 
   joint magnet_seat = fixed(lid_pages.magnet_seats, magnet.foot, same_way: true)
   joint sensor_seat = fixed(lid_pages.sensor_seat, sensor.foot, same_way: true)

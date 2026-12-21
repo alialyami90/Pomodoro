@@ -4,9 +4,9 @@
 
 ## Decision
 
-The Pomodoro timer's case is a small cloth-bound field album, **Flora of Focus, Vol. I**. Closed, it is a book with a library-label cover in two risograph inks. Opened like a laptop, it shows the landscape touchscreen inside the front cover and a contents page below. Ali chose this on 8 Dec 2026, after several rounds of exploring.
+The Pomodoro timer's case is a small cloth-bound field album, **Flora of Focus, Vol. I**. Closed, it is a book with a library-label cover in two risograph inks. Opened like a laptop, it shows the landscape touchscreen inside the front cover and a page with a sticky-note recess below. Ali chose this on 8 Dec 2026, after several rounds of exploring.
 
-- **Size:** about 82 × 103 × 30 mm closed, including the feet and the label's raised ink; about 390 g by calculation. It is bound along its top edge, so the screen is landscape when the book is open on a desk.
+- **Size:** about 82 × 103 × 32 mm closed, including the feet and the label's raised ink; about 390 g by calculation. It is bound along its top edge, so the screen is landscape when the book is open on a desk.
 - **Screen:** Waveshare ESP32-S3-Touch-LCD-2.8, V2 (CST3530 touch), used landscape (320 × 240), set in the lid. The frame is the page block itself: 78 mm wide around a 73.06 mm board, with no screws showing.
 - **Stand:** the back cover lies flat on the desk, weighted with steel so taps can't tip it. The lid opens to a hard stop at 105°.
 - **Control:** touch only. Closing the book puts the timer to sleep, and opening it wakes it. A hall sensor in the lid, on **GPIO18**, sees a magnet in the base. The motion sensor (IMU) is not used for this.
@@ -48,25 +48,27 @@ The book has two halves joined by a hinge along the back long edge. The page blo
 | --- | --- | --- |
 | Cover | 82 mm along the spine, 102.6 mm deep | 2 mm larger than the pages, like a real hardback |
 | Page block | 78 × 72 mm | Board + 4.94 mm and + 21.46 mm |
-| Half thickness | 13.6 mm each | For an estimated 9 mm board stack |
+| Half thickness | Lid 13.6 mm, base 15.6 mm | Lid sized for an estimated 9 mm board stack; the base is 2 mm deeper for the notes and a thicker steel bar |
+| Notes recess | 51.2 × 38.8 mm, 2.8 mm deep | For a 51 × 38 mm (1.5 × 2 in) pad of about 20 sheets |
 | Cover boards | 2.4 mm | |
 | Screen window | 58.2 × 43.8 mm | Bevelled; lip 1.2 mm deep |
 | Hinge | Two 3 × 20 mm steel pins, five knuckles, hollow middle for wires | Knuckles are part of the covers, so there are no separate spine parts |
 | Hinge stop | 105° | Hidden teeth in curved slots |
 | Feet | Four 8 × 1.8 mm silicone bumpers | |
-| Ballast | Steel bar 73 × 20 × 10 mm (≈ 115 g) + plate 73 × 40 × 3 mm (≈ 69 g) | Bar across the front of the base, plate under the battery |
+| Ballast | Steel bar 73 × 20 × 12 mm (≈ 138 g) + plate 73 × 40 × 3 mm (≈ 69 g) | Bar across the front of the base, plate under the battery |
 
-**Staying upright.** The steel in the front of the base keeps the open book from tipping. By simulation it stays put at 1.6 N (about 160 g) at the top of the screen and starts to tip near 1.8 N. Revision 6 managed 2.3 N, against a working target of 2.2 N, so **this version is below that target**: it is smaller and has 46 g less steel. Weigh the real board and battery, then decide whether to add steel.
+**Staying upright.** The steel in the front of the base keeps the open book from tipping. By simulation it stays put at 1.8 N (about 185 g) at the top of the screen, rocks slightly at 2.0 N and tips at 2.2 N. Revision 6 managed 2.3 N, against a working target of 2.2 N, so **this version is still slightly below that target**. Weigh the real board and battery, then decide whether to add steel.
 
 ## Parts and hardware
 
-Five printed parts plus two pin caps, down from nine plus two. Colours follow the parts, so only the label needs more than one colour.
+Six printed parts plus two pin caps, down from nine plus two. Colours follow the parts, so only the label needs more than one colour.
 
 | Part | Colour | Holds or does |
 | --- | --- | --- |
 | Back cover | blue | Underside, spine knuckles, steel tray; front hooks and two brass screws by the spine |
 | Front cover | blue | Spine knuckles, recess for the label; front hooks and two brass screws by the spine |
-| Base pages | cream | Battery, speaker, contents page with sound holes, side sound slots, pockets for three thin discs |
+| Base pages | cream | Battery, speaker, notes recess, sound holes, side sound slots, pockets for three thin discs |
+| Notes tray | blue | Floor of the notes recess, glued under its rim, above the battery |
 | Lid pages | cream | Screen frame, board pocket, hidden magnet and sensor pockets, USB-C opening, button pinholes |
 | Library label | cream, orange, blue | Sits flush in the front cover; ink raised 0.4 mm |
 | Pin caps × 2 | orange | Cover the hinge pins |
@@ -82,7 +84,7 @@ The board lives in the lid. The battery, speaker and steel live in the base, and
 - **USB-C:** the plug goes straight into the board through an opening in the lid's right page edge, with no extension. This assumes the port is on that edge; check it on the real board.
 - **Buttons:** BOOT and RESET get pinholes in the lid's page edge (positions estimated).
 - **Battery:** 604050 on the steel plate, leads through the hinge to the board's MX1.25 header.
-- **Speaker:** the included 2030 speaker under the contents page, whose dotted leaders become sound holes, plus side slots so the chime is heard with the book closed.
+- **Speaker:** the included 2030 speaker beside the notes recess under a grid of sound holes, plus side slots so the chime is heard with the book closed.
 - **Sleep on close:** hall sensor on GPIO18 (active low) over a thin disc in the base, 19 mm from the closing magnets. It works in any position, including upright on a shelf or in a bag, which the motion sensor can't tell apart from open. It is also the wake source.
 - **Timer while closed:** a running focus keeps counting with the screen off and wakes the board to chime. Closing on Ready sleeps; closing on a break ends it quietly and sleeps.
 
@@ -93,8 +95,8 @@ The whole object is printed in the screen's two inks on paper. The outside is cl
 - **Cover, "Library label":** blue cloth with a pasted cream library label: a rule, a small orange ginkgo with veins, *Flora of Focus* in Fraunces italic and "VOL. I" in orange IBM Plex Mono. A fine tooled line runs round the cover.
 - **Page edges:** fine grooves on the cream blocks read as a stack of pages.
 - **Screen page:** plain cream with a bevelled window and the caption "PL. 25".
-- **Contents page:** "Contents" over Fern, Tulip, Daisy, Clover and Ginkgo with dotted leaders, and a pressed ginkgo.
-- **Details:** orange pin caps at the spine ends, brass screws by the spine and an orange ribbon bookmark.
+- **Notes page:** a recess for sticky notes with a blue floor, "Field notes" in Fraunces italic and a pressed ginkgo. It replaced the contents list at Ali's request (2026-12-21).
+- **Details:** orange pin caps at the spine ends and brass screws by the spine. No ribbon bookmark (Ali, 2026-12-21).
 
 ## Printing and assembly
 
@@ -141,7 +143,7 @@ Then change the board values on the [3D Builds page](https://claude.ai/artifact/
 **Still open with Ali**
 
 - [ ] Printer: bed size and whether it can do multi-colour (only the label needs it; otherwise its raised ink is painted).
-- [ ] Whether the cover or the contents page carries the recipient's name or a dedication.
+- [ ] Whether the cover or the notes page carries the recipient's name or a dedication.
 
 **Decided**
 

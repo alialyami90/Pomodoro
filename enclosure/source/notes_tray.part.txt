@@ -1,0 +1,13 @@
+partdown 2
+part "Notes tray" {
+  material "PLA"
+  color "#2F52A0"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+
+  // The blue floor of the notes recess, glued under its rim; the battery sits below it
+  sketch plan on xy { floor = rect(53, 40.9, center: [-10.1, -41.95]) }
+  floor = extrude(plan, 1.2, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(floor.bottom, at: [-10, 42])
+}

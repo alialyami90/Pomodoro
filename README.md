@@ -4,7 +4,7 @@ A desk Pomodoro timer that draws one botanical plate per focus session, built in
 
 - **Board:** [Waveshare ESP32-S3-Touch-LCD-2.8](https://www.waveshare.com/esp32-s3-touch-lcd-2.8.htm), V2 with CST3530 touch (buy the **Touch** version; V1 with CST328 also works)
 - **UI:** Risograph herbarium, 320x240 landscape, touch only ([UI spec](docs/ui-spec.md), [screen layouts](docs/ui/screens.md), [clickable prototype](https://claude.ai/artifact/FicAh4p8SZPzV8A3tE3rWR) of the current firmware)
-- **Enclosure:** Flora of Focus book with the Library label cover, about 82 × 103 × 30 mm closed, 3D-printed ([3D model](https://claude.ai/artifact/F78E7h4xcM2EDrLPM4KQFJ), [enclosure spec](docs/enclosure-spec.md), [build guide](enclosure/README.md))
+- **Enclosure:** Flora of Focus book with the Library label cover, about 82 × 103 × 32 mm closed, 3D-printed ([3D model](https://claude.ai/artifact/F78E7h4xcM2EDrLPM4KQFJ), [enclosure spec](docs/enclosure-spec.md), [build guide](enclosure/README.md))
 - **Plan and decisions:** [docs/plan.md](docs/plan.md)
 
 ## Repository layout
@@ -23,7 +23,7 @@ A desk Pomodoro timer that draws one botanical plate per focus session, built in
 | Waveshare ESP32-S3-Touch-LCD-2.8 | Touch version. Firmware supports V2 (CST3530) and V1 (CST328) |
 | LiPo 604050, 3.7 V ≈ 1500 mAh, 6 × 40 × 50 mm, MX1.25 2-pin plug | Fits the base; check plug polarity before connecting |
 | Hall-effect switch (3.3 V) + neodymium discs (two 4 × 3, three 4 × 1) | Hidden closing magnets and the lid sensor target; sensor on GPIO18 |
-| Steel: one 73 × 20 × 10 mm bar + one 73 × 40 × 3 mm plate | Ballast so taps don't tip the book (≈ 184 g) |
+| Steel: one 73 × 20 × 12 mm bar + one 73 × 40 × 3 mm plate | Ballast so taps don't tip the book (≈ 207 g) |
 | M2 heat-set inserts and screws, two 3 × 20 mm steel pins, silicone bumpers | Full list in [enclosure/README.md](enclosure/README.md#hardware) |
 | USB-C data cable | Flashing and charging |
 

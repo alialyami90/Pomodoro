@@ -7,13 +7,13 @@ part "Base pages" {
 
   param page_w: length = 78 in 70..100 "Page block width"
   param page_d: length = 72 in 60..100 "Page block depth"
-  param half: length = 13.6 in 12..18 "Half thickness"
+  param deep: length = 15.6 in 12..20 "Hinge axis to the outside of the back cover"
 
   let front = -(page_d + 15)
   let mid_y = -(page_d / 2 + 15)
   let face_z = -(0.2)
-  let back_z = -(half - 2.4)
-  let tall = half - 2.6
+  let back_z = -(deep - 2.4)
+  let tall = deep - 2.6
 
   // The block of pages
   sketch block_plan on xy(face_z) { outline = rect(page_w, page_d, center: [0, mid_y], corner: 1) }
@@ -39,7 +39,7 @@ part "Base pages" {
   // Fine lines on three edges, so the block reads as a stack of pages
   sketch leaf_plan on xy(face_z - 1.2) { ring = rect(page_w + 4, page_d + 4, center: [0, mid_y - 2.4]) - rect(page_w - 0.7, page_d + 10, center: [0, mid_y + 5.35]) }
   leaf = cut(leaf_plan, depth: 0.5)
-  leaves = repeat(leaf, count: 7, by: [0, 0, -1.4])
+  leaves = repeat(leaf, count: 8, by: [0, 0, -1.4])
 
   // Blind pockets under the page for the discs that meet the lid's magnets and sensor
   sketch discs_plan on xy(-0.8) { discs = circle(d: 4.3, center: [-19, -(page_d + 10.9)]) + circle(d: 4.3, center: [19, -(page_d + 10.9)]) + circle(d: 4.3, center: [0, -(page_d + 10.9)]) }
@@ -49,22 +49,26 @@ part "Base pages" {
   sketch wires_plan on xz(18) { way = rect(9, 6.5, center: [0, -4.7]) }
   wires = cut(wires_plan, depth: 4)
 
-  // The contents page: a list of plants whose dotted leaders become the speaker's sound holes
-  sketch heading_plan on block.top { words = import("contents.svg", width: 30, at: [-15, -27.5]) }
+  // Recess for a pad of sticky notes, 51 x 38 mm; the notes tray is glued under its rim
+  sketch notes_rim_plan on xy(face_z - 1) { rim = rect(53.4, 41.2, center: [-10.3, -42]) }
+  notes_rim = extrude(notes_rim_plan, 1.8, down: true)
+  sketch notes_plan on block.top { notes = rect(51.2, 38.8, center: [-10, -42], corner: 0.3) }
+  notes = cut(notes_plan, depth: 6)
+
+  // The heading, and the speaker's sound holes beside the notes
+  sketch heading_plan on block.top { words = import("notes.svg", width: 36, at: [-17.6, -72.5]) }
   heading = cut(heading_plan, depth: 0.5)
-  sketch entries_plan on block.top { words = text("Fern", height: 2.6, font: bold, at: [-30, -38.3], align: left) + text("Tulip", height: 2.6, font: bold, at: [-30, -43.9], align: left) + text("Daisy", height: 2.6, font: bold, at: [-30, -49.5], align: left) + text("Clover", height: 2.6, font: bold, at: [-30, -55.1], align: left) + text("Ginkgo", height: 2.6, font: bold, at: [-30, -60.7], align: left) }
-  entries = cut(entries_plan, depth: 0.5)
-  dots = hole(block.top, at: [[-13, -37], [-10, -37], [-7, -37], [-4, -37], [-1, -37], [2, -37], [5, -37], [8, -37], [11, -37], [-10, -42.6], [-7, -42.6], [-4, -42.6], [-1, -42.6], [2, -42.6], [5, -42.6], [8, -42.6], [11, -42.6], [-10, -48.2], [-7, -48.2], [-4, -48.2], [-1, -48.2], [2, -48.2], [5, -48.2], [8, -48.2], [11, -48.2], [-7, -53.8], [-4, -53.8], [-1, -53.8], [2, -53.8], [5, -53.8], [8, -53.8], [11, -53.8], [-7, -59.4], [-4, -59.4], [-1, -59.4], [2, -59.4], [5, -59.4], [8, -59.4], [11, -59.4]], d: 1.2, depth: 0.5)
-  sound_holes = hole(block.top, at: grid(center: [23, -48.2], count: [6, 5], step: [3, 5.6]), d: 1.5)
+  sound_holes = hole(block.top, at: grid(center: [26.6, -47], count: [6, 7], step: [3, 4]), d: 1.5)
   // Sound also leaves by the right edge, so the chime is heard with the book closed
   sketch side_sound_plan on yz(page_w / 2 + 1) { slots = repeat(slot(from: [-38, -8], to: [-38, -4.5], width: 1.4), at: row(from: [0, 0], to: [-20, 0], count: 6)) }
   side_sound = cut(side_sound_plan, depth: 4)
 
-  // A pressed ginkgo at the foot of the page
-  sketch leaf_mark_plan on block.top { leaf_mark = import("ginkgo.svg", width: 15, at: [0, -72.5]) }
+  // A pressed ginkgo beside the heading
+  sketch leaf_mark_plan on block.top { leaf_mark = import("ginkgo.svg", width: 13, at: [26.6, -72.3]) }
   leaf_mark = cut(leaf_mark_plan, depth: 0.5)
 
   frame disc_seats = place(block.top, at: [[-19, -(page_d + 10.9)], [19, -(page_d + 10.9)], [0, -(page_d + 10.9)]])
+  frame notes_seat = place(origin: [0, 0, face_z - 2.8], z: [0, 0, 1])
   frame print_bed = place(block.top, at: [0, -50])
 
   frame axis_mark = place(origin: [0, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])

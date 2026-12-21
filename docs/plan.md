@@ -30,7 +30,7 @@ What the board gives us: a 2.8" 240x320 color screen with capacitive touch, ESP3
 | USB-C data cable | Flashing and charging | 5 |
 | 3D-printed Flora of Focus book | The case; print files in `enclosure/` | 0-10 |
 
-The enclosure adds a hall-effect switch on GPIO18 with small magnets for sleep-on-close, about 184 g of steel ballast (one bar and one plate), and the printed book itself. The full hardware list is in [enclosure/README.md](../enclosure/README.md#hardware).
+The enclosure adds a hall-effect switch on GPIO18 with small magnets for sleep-on-close, about 207 g of steel ballast (one bar and one plate), and the printed book itself. The full hardware list is in [enclosure/README.md](../enclosure/README.md#hardware).
 
 Prices are approximate from memory; the Waveshare page did not list one when checked. Two versions of the board exist with different touch chips (CST328 on V1, CST3530 on V2, printed on the back). The firmware supports both. Ali's board is V2 (CST3530), supported since PR 4.
 
@@ -157,11 +157,11 @@ A typical moment: you tap Start timer, the touch chip reports it, the Touch serv
 
 ## Enclosure
 
-The enclosure is decided: the **"Flora of Focus" book** ([spec](enclosure-spec.md), [mockup](https://claude.ai/artifact/LSFN2wNZi9xUwXH8qeS9bi)). Closed, it looks like a cloth-bound album with riso cover art. It opens like a laptop, with a hinge stop at about 105 degrees, and the landscape screen sits inside the cover. The speaker is behind a contents page.
+The enclosure is decided: the **"Flora of Focus" book** ([spec](enclosure-spec.md), [mockup](https://claude.ai/artifact/LSFN2wNZi9xUwXH8qeS9bi)). Closed, it looks like a cloth-bound album with riso cover art. It opens like a laptop, with a hinge stop at about 105 degrees, and the landscape screen sits inside the cover. The page below the screen has a recess for sticky notes, with the speaker beside it.
 
-Closed, it measures about 82 × 103 × 30 mm and weighs about 390 g. The cover is the "Library label" design Ali chose on 2026-12-08: blue cloth with a cream label, a small orange ginkgo and *Flora of Focus, Vol. I*. The lid hugs the board, with hidden closing magnets and the lid sensor above the screen and no screws around it.
+Closed, it measures about 82 × 103 × 32 mm and weighs about 390 g. The cover is the "Library label" design Ali chose on 2026-12-08: blue cloth with a cream label, a small orange ginkgo and *Flora of Focus, Vol. I*. The lid hugs the board, with hidden closing magnets and the lid sensor above the screen and no screws around it.
 
-Closing the book puts the device to sleep: a hall sensor on GPIO18 in the lid sees a magnet in the base. The motion sensor can't tell closed from standing upright on a shelf, so it isn't used for this. A steel bar and plate in the base (about 184 g) keep the open book from tipping (by simulation, up to about 1.7 N at the top of the screen). All board dimensions in the CAD are estimates until the real board arrives. Full details are in the [enclosure spec](enclosure-spec.md).
+Closing the book puts the device to sleep: a hall sensor on GPIO18 in the lid sees a magnet in the base. The motion sensor can't tell closed from standing upright on a shelf, so it isn't used for this. A steel bar and plate in the base (about 207 g) keep the open book from tipping (by simulation, up to about 2 N at the top of the screen). All board dimensions in the CAD are estimates until the real board arrives. Full details are in the [enclosure spec](enclosure-spec.md).
 
 ### CAD deliverables
 

@@ -3,10 +3,10 @@ part "Steel bar" {
   material "1018 steel"
   color "#9aa0a6"
   bought
-  designation "Flat bar 20 x 10, cut to {length} mm"
+  designation "Flat bar 20 x 12, cut to {length} mm"
   param length: length = 73 in 60..90 "Length"
   // Weight in the front of the base keeps the book from tipping back
   sketch plan on xy { bar = rect(length, 20) }
-  bar = extrude(plan, 10)
+  bar = extrude(plan, 12)
   frame foot = place(origin: [0, 0, 0], z: [0, 0, 1])
 }

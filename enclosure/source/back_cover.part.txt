@@ -8,31 +8,26 @@ part "Back cover" {
   param page_w: length = 78 in 70..100 "Page block width"
   param page_d: length = 72 in 60..100 "Page block depth"
   param half: length = 13.6 in 12..18 "Half thickness"
+  param deep: length = 15.6 in 12..20 "Hinge axis to the outside of the back cover"
   param board_t: length = 2.4 in 2..4 "Cover board thickness"
   param spine_r: length = 3 in 3..10 "Rounding of the spine's back edge"
   param pin_d: length = 3.1 in 3..3.5 "Hinge pin hole"
 
   let x_end = page_w / 2 + 2
   let front = -(page_d + 17)
-  let inner = -(half - board_t)
-  let outer = -(half)
+  let inner = -(deep - board_t)
+  let outer = -(deep)
 
   // The cloth-covered board, 2 mm larger than the pages, like a real hardback
   sketch board_plan on xy(outer) { outline = polygon([[-x_end, -7], [-x_end, front], [x_end, front], [x_end, -7]], corner: [0, 2.5, 2.5, 0]) }
   board = extrude(board_plan, board_t)
 
-  // Hollows that let the other cover's knuckles turn past this board
-  sketch relief_left_plan on yz(-8) { round = circle(r: half + 0.4) }
-  relief_left = cut(relief_left_plan, depth: 20)
-  sketch relief_right_plan on yz(28) { round = circle(r: half + 0.4) }
-  relief_right = cut(relief_right_plan, depth: 20)
-
   // Spine knuckles, square-backed like a sewn binding; the two covers' knuckles interleave
-  sketch knuckle_left_plan on yz(-x_end) { side = path([-14.4, -half], line([half - spine_r, -half]), arc([half, spine_r - half], radius: spine_r, way: ccw), line([half, 0]), arc([-half, 0], center: [0, 0], way: ccw), line([-14.4, -0.2])) }
+  sketch knuckle_left_plan on yz(-x_end) { side = path([-14.4, -deep], line([half - spine_r, -deep]), arc([half, spine_r - deep], radius: spine_r, way: ccw), line([half, 0]), arc([-half, 0], center: [0, 0], way: ccw), line([-14.4, -0.2])) }
   knuckle_left = extrude(knuckle_left_plan, x_end - 28)
-  sketch knuckle_middle_plan on yz(-8) { side = path([-14.4, -half], line([half - spine_r, -half]), arc([half, spine_r - half], radius: spine_r, way: ccw), line([half, 0]), arc([-half, 0], center: [0, 0], way: ccw), line([-14.4, -0.2])) }
+  sketch knuckle_middle_plan on yz(-8) { side = path([-14.4, -deep], line([half - spine_r, -deep]), arc([half, spine_r - deep], radius: spine_r, way: ccw), line([half, 0]), arc([-half, 0], center: [0, 0], way: ccw), line([-14.4, -0.2])) }
   knuckle_middle = extrude(knuckle_middle_plan, 16)
-  sketch knuckle_right_plan on yz(28) { side = path([-14.4, -half], line([half - spine_r, -half]), arc([half, spine_r - half], radius: spine_r, way: ccw), line([half, 0]), arc([-half, 0], center: [0, 0], way: ccw), line([-14.4, -0.2])) }
+  sketch knuckle_right_plan on yz(28) { side = path([-14.4, -deep], line([half - spine_r, -deep]), arc([half, spine_r - deep], radius: spine_r, way: ccw), line([half, 0]), arc([-half, 0], center: [0, 0], way: ccw), line([-14.4, -0.2])) }
   knuckle_right = extrude(knuckle_right_plan, x_end - 28)
 
   // Hidden stops: they ride in slots in the lid's knuckles and hold the lid at 105 degrees
