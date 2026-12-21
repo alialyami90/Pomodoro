@@ -1,0 +1,10 @@
+partdown 2
+part "Closing magnet" {
+  material "N52" (density: 0.0075 g/mm3)
+  color "#c0c4c8"
+  bought
+  designation "Neodymium disc 4 x 3 mm, N52"
+  sketch plan on xy { disc = circle(d: 4) }
+  disc = extrude(plan, 3)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

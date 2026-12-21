@@ -1,0 +1,10 @@
+partdown 2
+part "Speaker" {
+  material "Speaker" (density: 0.0015 g/mm3)
+  color "#5a5e66"
+  bought
+  designation "2030 speaker, 8 ohm (comes with the board)"
+  sketch plan on xy { case = rect(20, 30, corner: 2) }
+  case = extrude(plan, 4.5)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

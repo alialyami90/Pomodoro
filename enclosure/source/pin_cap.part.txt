@@ -1,0 +1,12 @@
+partdown 2
+part "Pin cap" {
+  material "PLA"
+  color "#FF6A2B"
+  made by print(walls: 3, infill: 100)
+  // Orange like a sewn headband; hides the hinge pin and keeps it in
+  sketch plan on yz { disc = circle(d: 9) }
+  disc = extrude(plan, 2.6)
+  soft = fillet(edges(disc.start, disc.sides), 0.5)
+  frame face = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(disc.end, at: [0, 0])
+}

@@ -1,0 +1,10 @@
+partdown 2
+part "Battery" {
+  material "LiPo cell" (density: 0.0025 g/mm3)
+  color "#c9ccd1"
+  bought
+  designation "LiPo 604050, 3.7 V, 1500 mAh, MX1.25 plug"
+  sketch plan on xy { cell = rect(50, 40, corner: 1) }
+  cell = extrude(plan, 6)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
