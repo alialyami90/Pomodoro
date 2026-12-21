@@ -41,8 +41,12 @@ part "Base pages" {
   leaf = cut(leaf_plan, depth: 0.5)
   leaves = repeat(leaf, count: 8, by: [0, 0, -1.4])
 
+  // The page lines stop short of the hook slots, where the front wall is thin
+  sketch slot_fill_plan on xy(back_z + 2.2) { fill = rect(9.6, 0.5, center: [-31, front + 0.25]) + rect(9.6, 0.5, center: [31, front + 0.25]) }
+  slot_fill = extrude(slot_fill_plan, 2.8)
+
   // Blind pockets under the page for the discs that meet the lid's magnets and sensor
-  sketch discs_plan on xy(-0.8) { discs = circle(d: 4.3, center: [-19, -(page_d + 10.9)]) + circle(d: 4.3, center: [19, -(page_d + 10.9)]) + circle(d: 4.3, center: [0, -(page_d + 10.9)]) }
+  sketch discs_plan on xy(-0.8) { discs = circle(d: 4.3, center: [-19, -(page_d + 11.2)]) + circle(d: 4.3, center: [19, -(page_d + 11.2)]) + circle(d: 4.3, center: [0, -(page_d + 10.9)]) }
   discs = cut(discs_plan, depth: 1.05)
 
   // Way out for the battery and speaker wires
@@ -50,9 +54,10 @@ part "Base pages" {
   wires = cut(wires_plan, depth: 4)
 
   // Recess for a pad of sticky notes, 51 x 38 mm; the notes tray is glued under its rim
-  sketch notes_rim_plan on xy(face_z - 1) { rim = rect(53.4, 41.2, center: [-10.3, -42]) }
+  sketch notes_rim_plan on xy(face_z - 1) { rim = rect(53.4, 41.2, center: [-10.2, -42]) + rect(24, 5, center: [-17.5, -19.9]) + rect(11, 5, center: [10.9, -19.9]) }
   notes_rim = extrude(notes_rim_plan, 1.8, down: true)
-  sketch notes_plan on block.top { notes = rect(51.2, 38.8, center: [-10, -42], corner: 0.3) }
+  // The bay at the back lets a fingertip lift a sheet
+  sketch notes_plan on block.top { notes = rect(51.8, 39.4, center: [-10.1, -42], corner: 0.3) + rect(14, 6, center: [-17.5, -21.6], corner: 2.5) }
   notes = cut(notes_plan, depth: 6)
 
   // The heading, and the speaker's sound holes beside the notes
@@ -67,7 +72,7 @@ part "Base pages" {
   sketch leaf_mark_plan on block.top { leaf_mark = import("ginkgo.svg", width: 13, at: [26.6, -72.3]) }
   leaf_mark = cut(leaf_mark_plan, depth: 0.5)
 
-  frame disc_seats = place(block.top, at: [[-19, -(page_d + 10.9)], [19, -(page_d + 10.9)], [0, -(page_d + 10.9)]])
+  frame disc_seats = place(block.top, at: [[-19, -(page_d + 11.2)], [19, -(page_d + 11.2)], [0, -(page_d + 10.9)]])
   frame notes_seat = place(origin: [0, 0, face_z - 2.8], z: [0, 0, 1])
   frame print_bed = place(block.top, at: [0, -50])
 

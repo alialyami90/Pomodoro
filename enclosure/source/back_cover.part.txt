@@ -33,7 +33,11 @@ part "Back cover" {
   // Hidden stops: they ride in slots in the lid's knuckles and hold the lid at 105 degrees
   sketch stop_left_plan on yz(-28.2) { tooth = path([6.6 * cos(260 deg), 6.6 * sin(260 deg)], arc([6.6 * cos(280 deg), 6.6 * sin(280 deg)], through: [6.6 * cos(270 deg), 6.6 * sin(270 deg)]), line([11.2 * cos(280 deg), 11.2 * sin(280 deg)]), arc([11.2 * cos(260 deg), 11.2 * sin(260 deg)], through: [11.2 * cos(270 deg), 11.2 * sin(270 deg)])) }
   stop_left = extrude(stop_left_plan, 3)
+  // Their undersides slope at 45 degrees, so they print without sagging
+  sketch tooth_slope_plan on xz(4) { slope = polygon([[-28, -11.2], [-25, -8.2], [-25, -12], [-28, -12]]) }
+  tooth_slope = cut(tooth_slope_plan, depth: 8)
   stop_right = mirror(stop_left, across: yz)
+  slope_right = mirror(tooth_slope, across: yz)
 
   // Holes for the two steel hinge pins, with a wider mouth for the orange caps
   sketch pin_left_plan on yz(-27) { bore = circle(d: pin_d) }

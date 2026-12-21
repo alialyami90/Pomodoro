@@ -59,15 +59,19 @@ part "Lid pages" {
   leaf = cut(leaf_plan, depth: 0.5)
   leaves = repeat(leaf, count: 7, by: [0, 0, 1.4])
 
+  // The page lines stop short of the hook slots, where the front wall is thin
+  sketch slot_fill_plan on xy(back_z - 5) { fill = rect(9.6, 0.5, center: [-31, front + 0.25]) + rect(9.6, 0.5, center: [31, front + 0.25]) }
+  slot_fill = extrude(slot_fill_plan, 2.8)
+
   // Blind pockets for the two closing magnets, and one for the lid sensor, hidden from the page
-  magnets = hole(block.top, at: [[-19, -(page_d + 10.9)], [19, -(page_d + 10.9)]], d: 4.3, depth: tall - 1.5)
+  magnets = hole(block.top, at: [[-19, -(page_d + 11.2)], [19, -(page_d + 11.2)]], d: 4.3, depth: tall - 1.5)
   sketch sensor_plan on block.top { pocket = rect(4.4, 6, center: [0, -(page_d + 9.8)]) }
   sensor = cut(sensor_plan, depth: tall - 0.8)
 
   // Opening for the USB-C plug, and pinholes for the BOOT and RESET buttons
   // rough: the port and button positions are guesses until the board is measured
   let port_h = 0.2 + lip_t + port_z
-  sketch port_plan on yz(page_w / 2 + 1) { port = rect(11.5, 7, center: [board_mid + port_y, port_h], corner: 3) + rect(9.6, 6, center: [board_mid + port_y, port_h + 2]) }
+  sketch port_plan on yz(page_w / 2 + 1) { port = rect(13, 7, center: [board_mid + port_y, port_h], corner: 3) + rect(9.6, 6, center: [board_mid + port_y, port_h + 2]) }
   port = cut(port_plan, depth: 5)
   sketch buttons_plan on yz(page_w / 2 + 1) { pins = circle(d: 2, center: [board_mid + port_y - 12, port_h]) + circle(d: 2, center: [board_mid + port_y + 12, port_h]) }
   buttons = cut(buttons_plan, depth: 5)
@@ -77,7 +81,7 @@ part "Lid pages" {
   wires = cut(wires_plan, depth: 4)
 
   // Caption engraved below the screen
-  sketch caption_plan on block.bottom { words = text("PL. 25", height: 3.2, font: mono, at: [0, 20.2], align: center) }
+  sketch caption_plan on block.bottom { words = import("caption.svg", width: 23.5, at: [0, 21.2]) }
   caption = cut(caption_plan, depth: 0.4)
   frame board_seat = place(origin: [0, board_mid, 0.2 + lip_t], z: [0, 0, 1])
   frame magnet_seats = axis(magnets, at: magnets[0].floor)

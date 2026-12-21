@@ -5,21 +5,21 @@ part "Library label" {
   made by print(walls: 3, infill: 100, layer: 0.2)
   or made by print(process: "Resin"), material "Resin" (density: 0.00118 g/mm3)
 
-  // The pasted paper label; it sits flush in the front cover
+  // The paper label, pasted on the front cover, with a bevelled edge
   sketch paper_plan on xy { paper = rect(62, 42, corner: 1) }
-  paper = extrude(paper_plan, 1)
+  paper = extrude(paper_plan, 0.6)
+  paper_edge = chamfer(edges(paper.top, paper.sides), 0.3)
 
-  // First ink: orange, printed after a filament change at 1.0 mm
-  sketch orange_plan on paper.top { leaf_shape = import("ginkgo_veined.svg", width: 17.5, at: [0, 7.4]) }
-  orange_leaf = extrude(orange_plan, 0.4)
-  sketch volume_plan on paper.top { words = text("VOL. I", height: 3.2, font: mono, at: [0, -15.3], align: center) }
-  vol_one = extrude(volume_plan, 0.4)
-
-  // Second ink: blue
-  sketch blue_plan on paper.top { words = import("title.svg", width: 48, at: [0, -6]) }
+  // Blue ink up to 1.0 mm and orange up to 1.4 mm, so a single-nozzle printer
+  // makes all three colours with filament changes at 0.6 and 1.0 mm
+  sketch blue_plan on paper.top { words = import("title.svg", width: 48, at: [0, -5.2]) }
   title = extrude(blue_plan, 0.4)
   sketch rule_plan on paper.top { rule = rect(58, 38, corner: 0.6) - rect(56.2, 36.2, corner: 0.4) }
   rule = extrude(rule_plan, 0.4)
+  sketch orange_plan on paper.top { leaf_shape = import("ginkgo_veined.svg", width: 17.5, at: [0, 7.6]) }
+  orange_leaf = extrude(orange_plan, 0.8)
+  sketch volume_plan on paper.top { words = import("volume.svg", width: 23.2, at: [0, -13.4]) }
+  vol_one = extrude(volume_plan, 0.8)
 
   color orange_leaf "#FF6A2B"
   color vol_one "#FF6A2B"

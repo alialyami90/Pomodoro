@@ -49,7 +49,7 @@ The book has two halves joined by a hinge along the back long edge. The page blo
 | Cover | 82 mm along the spine, 102.6 mm deep | 2 mm larger than the pages, like a real hardback |
 | Page block | 78 × 72 mm | Board + 4.94 mm and + 21.46 mm |
 | Half thickness | Lid 13.6 mm, base 15.6 mm | Lid sized for an estimated 9 mm board stack; the base is 2 mm deeper for the notes and a thicker steel bar |
-| Notes recess | 51.2 × 38.8 mm, 2.8 mm deep | For a 51 × 38 mm (1.5 × 2 in) pad of about 20 sheets |
+| Notes recess | 51.8 × 39.4 mm, 2.8 mm deep, with a thumb notch at the back | For a 51 × 38 mm (1.5 × 2 in) pad of about 20 sheets |
 | Cover boards | 2.4 mm | |
 | Screen window | 58.2 × 43.8 mm | Bevelled; lip 1.2 mm deep |
 | Hinge | Two 3 × 20 mm steel pins, five knuckles, hollow middle for wires | Knuckles are part of the covers, so there are no separate spine parts |
@@ -57,7 +57,7 @@ The book has two halves joined by a hinge along the back long edge. The page blo
 | Feet | Four 8 × 1.8 mm silicone bumpers | |
 | Ballast | Steel bar 73 × 20 × 12 mm (≈ 138 g) + plate 73 × 40 × 3 mm (≈ 69 g) | Bar across the front of the base, plate under the battery |
 
-**Staying upright.** The steel in the front of the base keeps the open book from tipping. By simulation it stays put at 1.8 N (about 185 g) at the top of the screen, rocks slightly at 2.0 N and tips at 2.2 N. Revision 6 managed 2.3 N, against a working target of 2.2 N, so **this version is still slightly below that target**. Weigh the real board and battery, then decide whether to add steel.
+**Staying upright.** The steel in the front of the base keeps the open book from tipping. By simulation it stays put at 1.8 N (about 185 g) at the top of the screen, rocks slightly at 2.0 N and tips at 2.2 N. Revision 6 managed 2.3 N, against a working target of 2.2 N, so **this version is still slightly below that target**. Weigh the real board and battery first. **Fallback:** a 20 × 40 × 3 mm steel offcut (about 19 g) on the plate beside the battery, under the speaker, brings it to about 2.2 N with no change to the case (reviewer's estimate).
 
 ## Parts and hardware
 
@@ -66,11 +66,11 @@ Six printed parts plus two pin caps, down from nine plus two. Colours follow the
 | Part | Colour | Holds or does |
 | --- | --- | --- |
 | Back cover | blue | Underside, spine knuckles, steel tray; front hooks and two brass screws by the spine |
-| Front cover | blue | Spine knuckles, recess for the label; front hooks and two brass screws by the spine |
+| Front cover | blue | Spine knuckles, smooth face for the label; front hooks and two brass screws by the spine |
 | Base pages | cream | Battery, speaker, notes recess, sound holes, side sound slots, pockets for three thin discs |
 | Notes tray | blue | Floor of the notes recess, glued under its rim, above the battery |
 | Lid pages | cream | Screen frame, board pocket, hidden magnet and sensor pockets, USB-C opening, button pinholes |
-| Library label | cream, orange, blue | Sits flush in the front cover; ink raised 0.4 mm |
+| Library label | cream, orange, blue | Pasted on the front cover, 0.6 mm thick with a bevelled edge; blue ink raised 0.4 mm, orange 0.8 mm |
 | Pin caps × 2 | orange | Cover the hinge pins |
 
 The hardware list is in [enclosure/README.md](../enclosure/README.md#hardware).
@@ -81,7 +81,7 @@ The board lives in the lid. The battery, speaker and steel live in the base, and
 
 - **Board:** Waveshare ESP32-S3-Touch-LCD-2.8, V2 (CST3530 touch), outline 73.06 × 50.54 mm per the [Waveshare wiki](https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-2.8). It sits face-down in the lid's page block, so mounting holes aren't needed. Its thickness, port and button positions are estimates until it arrives.
 - **Orientation:** landscape (320 × 240); firmware sets display rotation and touch mapping to match. Confirm direction on the real board (milestone 4).
-- **USB-C:** the plug goes straight into the board through an opening in the lid's right page edge, with no extension. This assumes the port is on that edge; check it on the real board.
+- **USB-C:** the plug goes straight into the board through a 13 mm wide opening in the lid's right page edge, with no extension. This assumes the port is on that edge; check it on the real board.
 - **Buttons:** BOOT and RESET get pinholes in the lid's page edge (positions estimated).
 - **Battery:** 604050 on the steel plate, leads through the hinge to the board's MX1.25 header.
 - **Speaker:** the included 2030 speaker beside the notes recess under a grid of sound holes, plus side slots so the chime is heard with the book closed.
@@ -142,7 +142,7 @@ Then change the board values on the [3D Builds page](https://claude.ai/artifact/
 
 **Still open with Ali**
 
-- [ ] Printer: bed size and whether it can do multi-colour (only the label needs it; otherwise its raised ink is painted).
+- [ ] Printer: bed size and whether it can do multi-colour (only the label uses it; a single-nozzle printer makes it with two filament changes).
 - [ ] Whether the cover or the notes page carries the recipient's name or a dedication.
 
 **Decided**

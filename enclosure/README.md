@@ -19,14 +19,14 @@ PLA, 0.4 mm nozzle, 0.2 mm layers.
 | Part | Colour | Walls / infill | On the bed | What it is |
 | --- | --- | --- | --- | --- |
 | `back_cover` | blue | 4 / 25 % | Outside down | Underside, three spine knuckles, steel tray, two hooks and the hinge stops |
-| `front_cover` | blue | 4 / 25 % | Outside down | Front cover, two spine knuckles, recess for the label |
+| `front_cover` | blue | 4 / 25 % | Outside down | Front cover, two spine knuckles, smooth face for the pasted label |
 | `base_pages` | cream | 4 / 25 % | Notes page down | Page block over the battery, speaker and steel; notes recess and sound holes |
 | `notes_tray` | blue | 4 / 100 % | Flat | Floor of the notes recess |
 | `lid_pages` | cream | 4 / 25 % | Window down | Page block and frame around the screen |
-| `label` | cream, orange, blue | 3 / 100 % | Back down | Library label; raised 0.4 mm ink |
+| `label` | cream, orange, blue | 3 / 100 % | Back down | Library label; blue ink raised 0.4 mm, orange 0.8 mm |
 | `pin_cap` × 2 | orange | 4 / 25 % | Flat side down | Covers the ends of the hinge pins |
 
-Only the hinge-stop teeth of `back_cover` overhang (about 6 mm²). The label's orange and blue ink sit at the same height, so it needs a multi-colour printer, or paint on the raised parts.
+By the 3D Builds overhang check, no part needs supports in these orientations. On a single-nozzle printer, make the label with filament changes at 0.6 mm (cream to blue) and 1.0 mm (blue to orange); the orange then sits on blue. A multi-colour printer can use the 3MF as it is.
 
 ## Hardware
 
@@ -34,12 +34,12 @@ Only the hinge-stop teeth of `back_cover` overhang (about 6 mm²). The label's o
 | --- | --- | --- |
 | Waveshare ESP32-S3-Touch-LCD-2.8 (V2) | 1 | With its 2030 speaker |
 | LiPo 604050, 3.7 V ≈ 1500 mAh, MX1.25 plug | 1 | Check the plug's polarity against the board |
-| Steel flat bar 20 × 12 mm, cut to 73 mm | 1 | ≈ 138 g |
+| Bright (cold-drawn) steel flat bar 20 × 12 mm, cut to 73 mm | 1 | ≈ 138 g. Black hot-rolled bar is oversize and scaly, and there is only 0.2 mm above the bar |
 | Steel flat bar 40 × 3 mm, cut to 73 mm | 1 | ≈ 69 g, under the battery; insulate with Kapton tape |
 | Steel dowel pins 3 × 20 mm | 2 | Hinge |
 | Neodymium discs 4 × 3 mm, N52 | 2 | Lid |
 | Neodymium discs 4 × 1 mm, N52 | 3 | Base: two meet the lid's magnets, one is the lid sensor's target |
-| DRV5032 hall switch, SOT-23 | 1 | GPIO18. Avoid the most sensitive version: the closing magnets, 19 mm away, put about 1.3 mT on it (hand estimate) even with the lid open |
+| DRV5032**AJ** hall switch, SOT-23 | 1 | GPIO18. The AJ version switches at up to 9.5 mT. The FA to FD versions (4.8 mT) and DU (3.9 mT) are more easily held on by the closing magnets 19 mm away |
 | M2 × 6 mm countersunk brass screws and M2 heat-set inserts | 4 + 4 | Inserts fit 3.2 mm holes, up to 6 mm deep |
 | Silicone bumpers 8 × 1.8 mm | 4 | Feet |
 | Sticky notes 51 × 38 mm (1.5 × 2 in) | 1 pad | Up to about 20 sheets thick |
@@ -48,13 +48,13 @@ There is no USB-C extension any more: the plug goes straight into the board thro
 
 ## Assembly
 
-1. Glue the notes tray under the rim of the recess. Heat-set two inserts into each page block. Glue the two thick magnets and the hall switch into the lid's pockets, and the three thin discs into the base's. Check that each closing pair attracts before gluing.
+1. Run a 3.0 mm drill through the back cover's pin holes and a 3.3 mm drill through the front cover's, since holes printed lying down come out tight. Glue the notes tray under the rim of the recess with CA or epoxy and clamp it until it sets. Heat-set two inserts into each page block. Glue the two thick magnets and the hall switch into the lid's pockets, and the three thin discs into the base's. Fit the two lid magnets with **opposite poles** facing the base, so their fields cancel at the hall switch between them. Turn each thin disc so that its pair attracts, and check before gluing.
 2. Lay the board face-down in the lid's pages.
-3. Lay the steel bar and plate in the back cover's tray, tape over them, and put the battery and speaker in the base's pages.
+3. Lay the steel bar and plate in the back cover's tray, tape over them, and put the battery in the base's pages. Stick the speaker under its sound holes by its adhesive ring or a ring of glue: nothing else locates it, and there is 4.6 mm of air below it.
 4. Bring the covers' knuckles together, slide a pin in from each end and glue on the caps, which keep the pins from sliding out.
 5. Feed the battery, speaker and sensor wires through the hollow spine and plug them in.
 6. Hook each cover over the front of its page block and fit its two brass screws by the spine.
-7. Glue in the label and the feet.
+7. Glue the label centred inside the tooled line on the front cover, and stick on the feet.
 
 ## How the hinge holds
 

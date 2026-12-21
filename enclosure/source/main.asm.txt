@@ -52,7 +52,7 @@ assembly "Flora of Focus" {
   joint plate_seat = fixed(plate_place, steel_plate.foot, same_way: true)
   joint battery_seat = fixed(battery_place, battery.foot, same_way: true)
   joint notes_floor = fixed(base_pages.notes_seat, notes_tray.seat, same_way: true)
-  frame pad_place = place(origin: [-10, -42, -3], z: [0, 0, 1])
+  frame pad_place = place(origin: [-10.1, -42, -3], z: [0, 0, 1])
   joint pad_rest = fixed(pad_place, note_pad.foot, same_way: true)
   joint speaker_seat = fixed(speaker_place, speaker.foot, same_way: true)
 
