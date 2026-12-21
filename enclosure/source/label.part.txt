@@ -1,0 +1,30 @@
+partdown 2
+part "Library label" {
+  material "PLA"
+  color "#F6F1E6"
+  made by print(walls: 3, infill: 100, layer: 0.2)
+  or made by print(process: "Resin"), material "Resin" (density: 0.00118 g/mm3)
+
+  // The paper label, pasted on the front cover, with a bevelled edge
+  sketch paper_plan on xy { paper = rect(62, 42, corner: 1) }
+  paper = extrude(paper_plan, 0.6)
+  paper_edge = chamfer(edges(paper.top, paper.sides), 0.3)
+
+  // Blue ink up to 1.0 mm and orange up to 1.4 mm, so a single-nozzle printer
+  // makes all three colours with filament changes at 0.6 and 1.0 mm
+  sketch blue_plan on paper.top { words = import("title.svg", width: 48, at: [0, -5.2]) }
+  title = extrude(blue_plan, 0.4)
+  sketch rule_plan on paper.top { rule = rect(58, 38, corner: 0.6) - rect(56.2, 36.2, corner: 0.4) }
+  rule = extrude(rule_plan, 0.4)
+  sketch orange_plan on paper.top { leaf_shape = import("ginkgo_veined.svg", width: 17.5, at: [0, 7.6]) }
+  orange_leaf = extrude(orange_plan, 0.8)
+  sketch volume_plan on paper.top { words = import("volume.svg", width: 23.2, at: [0, -13.4]) }
+  vol_one = extrude(volume_plan, 0.8)
+
+  color orange_leaf "#FF6A2B"
+  color vol_one "#FF6A2B"
+  color title "#2F52A0"
+  color rule "#2F52A0"
+  frame back = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(paper.bottom, at: [0, 0])
+}

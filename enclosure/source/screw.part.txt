@@ -1,0 +1,12 @@
+partdown 2
+part "Cover screw" {
+  material "360 brass"
+  color "#c9a24a"
+  bought
+  designation "M2 x 6 countersunk, brass"
+  sketch half_plan on xz { half = polygon([[0, 0], [2, 0], [1, -1], [1, -6], [0, -6]]) }
+  body = revolve(half_plan, axis: y)
+  sketch slot_plan on body.top { cross = rect(2.4, 0.5) }
+  cross = cut(slot_plan, depth: 0.5)
+  frame head = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

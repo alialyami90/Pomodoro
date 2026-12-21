@@ -1,0 +1,78 @@
+partdown 2
+assembly "Flora of Focus" {
+  // rough: only the board's outline is published; measure the rest and change these numbers first
+  param board_l: length = 73.06 in 60..95 "Board length"
+  param board_w: length = 50.54 in 40..75 "Board width"
+  param stack: length = 9 in 7..13 "Board thickness, glass to tallest part"
+  param opens: angle = 105 in 0..105 "Lid opened to"
+
+  // The whole book follows the board
+  let page_w = board_l + 4.94
+  let page_d = board_w + 21.46
+  let half = max(13.6, stack + 4.6)
+  // The base is 2 mm deeper than the lid, for the notes and more steel
+  let deep = half + 2
+  let x_end = page_w / 2 + 2
+
+  use back_cover = part("back_cover.part", page_w: page_w, page_d: page_d, half: half, deep: deep)
+  use base_pages = part("base_pages.part", page_w: page_w, page_d: page_d, deep: deep)
+  use notes_tray = part("notes_tray.part")
+  use note_pad = part("note_pad.part")
+  use front_cover = part("front_cover.part", page_w: page_w, page_d: page_d, half: half)
+  use lid_pages = part("lid_pages.part", page_w: page_w, page_d: page_d, half: half, board_l: board_l, board_w: board_w)
+  use label = part("label.part")
+  use board = part("board.part", board_l: board_l, board_w: board_w, stack: stack)
+  use steel_bar = part("steel_bar.part", length: page_w - 5)
+  use steel_plate = part("steel_plate.part", length: page_w - 5)
+  use battery = part("battery.part")
+  use speaker = part("speaker.part")
+  use magnet = part("magnet.part", copies: 2)
+  use thin_magnet = part("thin_magnet.part", copies: 3)
+  use sensor = part("sensor.part")
+  use pin_left = part("hinge_pin.part")
+  use pin_right = part("hinge_pin.part")
+  use cap_left = part("pin_cap.part")
+  use cap_right = part("pin_cap.part")
+  use base_screw = part("screw.part", copies: 2)
+  use lid_screw = part("screw.part", copies: 2)
+  use foot = part("foot.part", copies: 4)
+
+  // The lid turns on the two steel pins
+  joint lid = revolute(back_cover.axis_mark, front_cover.axis_mark, limit: 0..105 deg, at: opens, same_way: true)
+  joint base_block = fixed(back_cover.axis_mark, base_pages.axis_mark, same_way: true)
+  joint lid_block = fixed(front_cover.axis_mark, lid_pages.axis_mark, same_way: true)
+  joint label_glue = fixed(front_cover.label_place, label.back, same_way: true)
+  joint board_seat = fixed(lid_pages.board_seat, board.front, same_way: true)
+
+  frame bar_place = place(origin: [0, -(page_d + 0.9), 1.6 - deep], z: [0, 0, 1])
+  frame plate_place = place(origin: [0, -(page_d - 30.0), 1.6 - deep], z: [0, 0, 1])
+  frame battery_place = place(origin: [-11.3, -(page_d - 30.0), 4.6 - deep], z: [0, 0, 1])
+  frame speaker_place = place(origin: [26.6, -47, -6.4], z: [0, 0, 1])
+  joint bar_seat = fixed(bar_place, steel_bar.foot, same_way: true)
+  joint plate_seat = fixed(plate_place, steel_plate.foot, same_way: true)
+  joint battery_seat = fixed(battery_place, battery.foot, same_way: true)
+  joint notes_floor = fixed(base_pages.notes_seat, notes_tray.seat, same_way: true)
+  frame pad_place = place(origin: [-10.1, -42, -3], z: [0, 0, 1])
+  joint pad_rest = fixed(pad_place, note_pad.foot, same_way: true)
+  joint speaker_seat = fixed(speaker_place, speaker.foot, same_way: true)
+
+  joint magnet_seat = fixed(lid_pages.magnet_seats, magnet.foot, same_way: true)
+  joint sensor_seat = fixed(lid_pages.sensor_seat, sensor.foot, same_way: true)
+  joint disc_seat = fixed(base_pages.disc_seats, thin_magnet.head, same_way: true, offset_a: place(origin: [0, 0, -0.65], z: [0, 0, 1]))
+
+  frame pin_a = place(origin: [-x_end + 2.8, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame pin_b = place(origin: [x_end - 2.8, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame cap_a = place(origin: [-x_end, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame cap_b = place(origin: [x_end, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  joint pin_a_fit = fixed(pin_a, pin_left.end, same_way: true)
+  joint pin_b_fit = fixed(pin_b, pin_right.end, same_way: true)
+  joint cap_a_fit = fixed(cap_a, cap_left.face, same_way: true)
+  joint cap_b_fit = fixed(cap_b, cap_right.face, same_way: true)
+
+  joint base_screws = fixed(back_cover.screw_heads, base_screw.head, same_way: true)
+  joint lid_screws = fixed(front_cover.screw_heads, lid_screw.head, same_way: true)
+  joint feet = fixed(back_cover.feet, foot.glue)
+
+  pose shut = [lid: 0 deg]
+  pose open = [lid: 105 deg]
+}

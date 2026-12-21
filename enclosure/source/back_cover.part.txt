@@ -1,0 +1,81 @@
+partdown 2
+part "Back cover" {
+  material "PLA"
+  color "#2F52A0"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+
+  param page_w: length = 78 in 70..100 "Page block width"
+  param page_d: length = 72 in 60..100 "Page block depth"
+  param half: length = 13.6 in 12..18 "Half thickness"
+  param deep: length = 15.6 in 12..20 "Hinge axis to the outside of the back cover"
+  param board_t: length = 2.4 in 2..4 "Cover board thickness"
+  param spine_r: length = 3 in 3..10 "Rounding of the spine's back edge"
+  param pin_d: length = 3.1 in 3..3.5 "Hinge pin hole"
+
+  let x_end = page_w / 2 + 2
+  let front = -(page_d + 17)
+  let inner = -(deep - board_t)
+  let outer = -(deep)
+
+  // The cloth-covered board, 2 mm larger than the pages, like a real hardback
+  sketch board_plan on xy(outer) { outline = polygon([[-x_end, -7], [-x_end, front], [x_end, front], [x_end, -7]], corner: [0, 2.5, 2.5, 0]) }
+  board = extrude(board_plan, board_t)
+
+  // Spine knuckles, square-backed like a sewn binding; the two covers' knuckles interleave
+  sketch knuckle_left_plan on yz(-x_end) { side = path([-14.4, -deep], line([half - spine_r, -deep]), arc([half, spine_r - deep], radius: spine_r, way: ccw), line([half, 0]), arc([-half, 0], center: [0, 0], way: ccw), line([-14.4, -0.2])) }
+  knuckle_left = extrude(knuckle_left_plan, x_end - 28)
+  sketch knuckle_middle_plan on yz(-8) { side = path([-14.4, -deep], line([half - spine_r, -deep]), arc([half, spine_r - deep], radius: spine_r, way: ccw), line([half, 0]), arc([-half, 0], center: [0, 0], way: ccw), line([-14.4, -0.2])) }
+  knuckle_middle = extrude(knuckle_middle_plan, 16)
+  sketch knuckle_right_plan on yz(28) { side = path([-14.4, -deep], line([half - spine_r, -deep]), arc([half, spine_r - deep], radius: spine_r, way: ccw), line([half, 0]), arc([-half, 0], center: [0, 0], way: ccw), line([-14.4, -0.2])) }
+  knuckle_right = extrude(knuckle_right_plan, x_end - 28)
+
+  // Hidden stops: they ride in slots in the lid's knuckles and hold the lid at 105 degrees
+  sketch stop_left_plan on yz(-28.2) { tooth = path([6.6 * cos(260 deg), 6.6 * sin(260 deg)], arc([6.6 * cos(280 deg), 6.6 * sin(280 deg)], through: [6.6 * cos(270 deg), 6.6 * sin(270 deg)]), line([11.2 * cos(280 deg), 11.2 * sin(280 deg)]), arc([11.2 * cos(260 deg), 11.2 * sin(260 deg)], through: [11.2 * cos(270 deg), 11.2 * sin(270 deg)])) }
+  stop_left = extrude(stop_left_plan, 3)
+  // Their undersides slope at 45 degrees, so they print without sagging
+  sketch tooth_slope_plan on xz(4) { slope = polygon([[-28, -11.2], [-25, -8.2], [-25, -12], [-28, -12]]) }
+  tooth_slope = cut(tooth_slope_plan, depth: 8)
+  stop_right = mirror(stop_left, across: yz)
+  slope_right = mirror(tooth_slope, across: yz)
+
+  // Holes for the two steel hinge pins, with a wider mouth for the orange caps
+  sketch pin_left_plan on yz(-27) { bore = circle(d: pin_d) }
+  pin_left = cut(pin_left_plan, depth: 20)
+  sketch cap_seat_plan on yz(-x_end + 2.6) { seat = circle(d: 9.2) }
+  cap_seat = cut(cap_seat_plan, depth: 4)
+  pin_right = mirror(pin_left + cap_seat, across: yz)
+
+  // Hollow middle knuckle: the battery and speaker wires cross the hinge here
+  sketch wire_bore_plan on yz(9) { bore = circle(d: 8) }
+  wire_bore = cut(wire_bore_plan, depth: 18)
+  sketch wire_way_plan on xz(16) { slot = rect(9, 6.5, center: [0, -4.7]) }
+  wire_way = cut(wire_way_plan, depth: 16)
+
+  // Shallow tray that keeps the steel bar and plate in place
+  sketch tray_plan on xy(inner) { tray = rect(page_w - 4.6, page_d - 10.55, center: [0, -(page_d + 32.65) / 2]) }
+  tray = cut(tray_plan, depth: 0.8)
+
+  // Two hooks that catch inside the front of the page block, so no screws show there
+  let hook_y = -(page_d + 11.1)
+  let hook = [[hook_y, inner + -0.3], [hook_y, inner + 4.2], [hook_y - 2.6, inner + 4.2], [hook_y - 2.6, inner + 2.8], [hook_y - 1.6, inner + 1.8], [hook_y - 1.6, inner + -0.3]]
+  sketch hook_left_plan on yz(-35) { side = polygon(hook) }
+  hook_left = extrude(hook_left_plan, 8)
+  sketch hook_right_plan on yz(27) { side = polygon(hook) }
+  hook_right = extrude(hook_right_plan, 8)
+
+  // Two countersunk brass screws by the spine, like the posts of an album
+  screws = hole(board.bottom, at: [[-33, -(-18.6)], [33, -(-18.6)]], d: 2.4, countersink_d: 4.4)
+
+  // The hinge groove that a bookbinder presses beside the spine
+  sketch joint_plan on xy(outer + 0.8) { groove = rect(page_w + 10, 1.8, center: [0, -14.6]) }
+  spine_groove = cut(joint_plan, depth: 0.8)
+
+  soft_corners = fillet(edges(board.bottom, board.sides), 0.6)
+
+  frame feet = place(board.bottom, at: [[-x_end + 9, -(front + 9)], [x_end - 9, -(front + 9)], [-x_end + 6.5, -6.5], [x_end - 6.5, -6.5]])
+
+  frame axis_mark = place(origin: [0, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame screw_heads = place(board.bottom, at: [[-33, 18.6], [33, 18.6]])
+  frame print_bed = place(board.bottom, at: [0, 50])
+}

@@ -1,0 +1,10 @@
+partdown 2
+part "Sticky notes" {
+  material "Paper" (density: 0.0008 g/mm3)
+  color "#FFD9A0"
+  bought
+  designation "Sticky notes 51 x 38 mm, about 20 sheets"
+  sketch plan on xy { pad = rect(50.8, 38.1) }
+  pad = extrude(plan, 2)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

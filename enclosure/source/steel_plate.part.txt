@@ -1,0 +1,11 @@
+partdown 2
+part "Steel plate" {
+  material "1018 steel"
+  color "#868c92"
+  bought
+  designation "Flat bar 40 x 3, cut to {length} mm"
+  param length: length = 73 in 60..90 "Length"
+  sketch plan on xy { plate = rect(length, 40) }
+  plate = extrude(plan, 3)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

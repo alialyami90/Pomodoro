@@ -6,7 +6,7 @@
 
 We build a pocket-sized touchscreen Pomodoro timer on the Waveshare ESP32-S3-Touch-LCD-2.8, a single board with screen, touch, battery charging, clock chip, motion sensor and speaker. It boots in about a second, runs on a small battery, and keeps your history in its own flash.
 
-All five decisions are made, and Ali approved building on 2026-12-07. The repo is github.com/alialyami90/Pomodoro. As of 2026-12-09, the firmware for milestones 2, 3, 5 and 7 (the UI critique) is on `main` (tested in a PC simulator), the enclosure CAD is at revision 6, and the board (V2) has not arrived yet. A [clickable prototype](https://claude.ai/artifact/FicAh4p8SZPzV8A3tE3rWR), rebuilt on 2026-12-09 from the firmware on `main` with the redesign and all 32 plants, runs every screen in the browser.
+All five decisions are made, and Ali approved building on 2026-12-07. The repo is github.com/alialyami90/Pomodoro. As of 2026-12-09, the firmware for milestones 2, 3, 5 and 7 (the UI critique) is on `main` (tested in a PC simulator), the enclosure was redesigned in 3D Builds on 2026-12-21, and the board (V2) has not arrived yet. A [clickable prototype](https://claude.ai/artifact/FicAh4p8SZPzV8A3tE3rWR), rebuilt on 2026-12-09 from the firmware on `main` with the redesign and all 32 plants, runs every screen in the browser.
 
 | # | Decision | Recommendation | Status |
 | --- | --- | --- | --- |
@@ -25,12 +25,12 @@ What the board gives us: a 2.8" 240x320 color screen with capacitive touch, ESP3
 | Part | Why | Approx. price (USD) |
 | --- | --- | --- |
 | [Waveshare ESP32-S3-Touch-LCD-2.8](https://www.waveshare.com/esp32-s3-touch-lcd-2.8.htm) | The whole device | 25 |
-| LiPo LP604050, 3.7 V ≈ 1500 mAh, 6 × 40 × 50 mm, MX1.25 2-pin plug | Runs it unplugged, likely a few days of use | 8 |
+| LiPo 604050, 3.7 V ≈ 1500 mAh, 6 × 40 × 50 mm, MX1.25 2-pin plug | Runs it unplugged, likely a few days of use | 8 |
 | CR1220 coin cell (if the board has a holder) | Keeps the clock running when the battery is flat | 2 |
 | USB-C data cable | Flashing and charging | 5 |
-| 3D-printed Flora of Focus book | The case; CAD in `enclosure/` | 0-10 |
+| 3D-printed Flora of Focus book | The case; print files in `enclosure/` | 0-10 |
 
-The enclosure adds a hall-effect switch on GPIO18 with small magnets for sleep-on-close, about 230 g of steel ballast (one bar and two plates), a USB-C FPC extension, and the printed book itself. The full hardware list is in [enclosure/README.md](../enclosure/README.md#hardware).
+The enclosure adds a hall-effect switch on GPIO18 with small magnets for sleep-on-close, about 207 g of steel ballast (one bar and one plate), and the printed book itself. The full hardware list is in [enclosure/README.md](../enclosure/README.md#hardware).
 
 Prices are approximate from memory; the Waveshare page did not list one when checked. Two versions of the board exist with different touch chips (CST328 on V1, CST3530 on V2, printed on the back). The firmware supports both. Ali's board is V2 (CST3530), supported since PR 4.
 
@@ -157,17 +157,16 @@ A typical moment: you tap Start timer, the touch chip reports it, the Touch serv
 
 ## Enclosure
 
-The enclosure is decided: the **"Flora of Focus" book** ([spec](enclosure-spec.md), [mockup](https://claude.ai/artifact/LSFN2wNZi9xUwXH8qeS9bi)). Closed, it looks like a cloth-bound album with riso cover art. It opens like a laptop, with a hinge stop at about 105 degrees, and the landscape screen sits inside the cover. The speaker is behind a contents page.
+The enclosure is decided: the **"Flora of Focus" book** ([spec](enclosure-spec.md), [mockup](https://claude.ai/artifact/LSFN2wNZi9xUwXH8qeS9bi)). Closed, it looks like a cloth-bound album with riso cover art. It opens like a laptop, with a hinge stop at about 105 degrees, and the landscape screen sits inside the cover. The page below the screen has a recess for sticky notes, with the speaker beside it.
 
-Closed, it measures 84 × 108 × 30 mm and weighs about 400 g. The cover is the "Library label" design Ali chose on 2026-12-08: blue cloth with a cream label, a small orange ginkgo and *Flora of Focus, Vol. I*. The lid hugs the board, with hidden closing magnets and the lid sensor in a strip above the screen and the bezel held by front hooks and two screws.
+Closed, it measures about 82 × 103 × 32 mm and weighs about 390 g. The cover is the "Library label" design Ali chose on 2026-12-08: blue cloth with a cream label, a small orange ginkgo and *Flora of Focus, Vol. I*. The lid hugs the board, with hidden closing magnets and the lid sensor above the screen and no screws around it.
 
-Closing the book puts the device to sleep: a hall sensor on GPIO18 in the lid sees a magnet in the base. The motion sensor can't tell closed from standing upright on a shelf, so it isn't used for this. A 25 × 10 × 76 mm steel bar and two steel plates in the base (about 230 g) and a short rear heel keep the open book from tipping (it tips at 2.05 N at the lid's top edge against a 2 N target). All board dimensions in the CAD are estimates until the real board arrives. Full details are in the [enclosure spec](enclosure-spec.md).
+Closing the book puts the device to sleep: a hall sensor on GPIO18 in the lid sees a magnet in the base. The motion sensor can't tell closed from standing upright on a shelf, so it isn't used for this. A steel bar and plate in the base (about 207 g) keep the open book from tipping (by simulation, up to about 2 N at the top of the screen). All board dimensions in the CAD are estimates until the real board arrives. Full details are in the [enclosure spec](enclosure-spec.md).
 
 ### CAD deliverables
 
-- **Parametric source:** a CadQuery (Python) model with every dimension as a named parameter, so another board means changing a few numbers.
-- **STEP file:** opens and edits in Fusion 360, Onshape, FreeCAD or SolidWorks.
-- **STL files:** one per printed part, ready to slice and print in PLA with no supports.
+- **Model:** [3D Builds](https://claude.ai/artifact/F78E7h4xcM2EDrLPM4KQFJ), sized from the board's length, width and thickness, so another board means changing a few numbers. STEP, STL and 3MF files download from there.
+- **Print files:** a 3MF and one STL per printed part in `enclosure/print/`.
 - **Preview images** of the assembled case.
 
 A first test print of the hinge section is worth doing to check fit before the final color.
@@ -181,7 +180,7 @@ Each milestone ends with something you can flash and try. Milestones 1 to 3 and 
 3. **Herbarium screens:** Ready, Focus, Paused, Pressed and breaks, chime. **Done** (PR 1, assets in PR 2).
 4. **Bring-up on hardware:** screen rotation and colours, touch (V2 read path in PR 4), clock chip, speaker volume, lid sensor polarity. **Waiting for the board.**
 5. **History and settings:** wrap-ups, species collection, settings, NVS storage, Wi-Fi setup and time sync, set time by hand. This is v1. **Done** (PR 1), apart from checks on hardware; its screens were replaced by milestone 7.
-6. **Enclosure:** CadQuery source, STEP, STL per part (revisions 1 to 6, PRs 3, 5, 6, 7, 11). **CAD done on estimated board values**; measure the board, re-run, print the hinge test, then the final print.
+6. **Enclosure:** redesigned in 3D Builds on 2026-12-21, replacing the CadQuery model (PRs 3, 5, 6, 7, 11). **Design done on estimated board values**; measure the board, update the model, print the hinge knuckles as a test, then the final print.
 7. **UI critique build (done):** the spec and mockups are merged (PR 14), and all 32 plant drawings are generated (PR 17; common names at most 14 letters). The firmware comes in 4 parts: part 1 (core and storage: 32 plants, tiers, misprints, paw prints, undated sessions) is merged as PR 22, part 2 (timer screens in the new words, bell at focus end) as PR 23, part 3 (History: Today, Week, Month, Year, Session detail) as PR 26, part 4 (Plants, Plant card, Settings, Phone setup) as PR 29. **Done**: every screen in docs/ui/screens.md is built. Firmware review issue 12 is closed out at 32 of 32 findings. Ali chose the full critique as the scope. **In progress.**
 
 Also merged: power key and battery latch (PR 13), power saving while the screen is dark (PR 15: 80 MHz CPU, display sleep, I2S only around a sound, touch on interrupt, light sleep that wakes on the lid, PWR key, touch or the next timer event). Review fixes F4 to F13 (PR 16: wrap-ups, day change, NTP, lid on a break, touch debounce, dimming) and hardening F14 to F23 (PR 19: loop watchdog, 16 KB loop stack, checked flash writes, one draw buffer, RTC crystal load 12.5 pF, ASan/UBSan in CI). Review status: issue 12.

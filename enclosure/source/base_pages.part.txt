@@ -1,0 +1,80 @@
+partdown 2
+part "Base pages" {
+  material "PLA"
+  color "#F6F1E6"
+  made by print(walls: 4, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+
+  param page_w: length = 78 in 70..100 "Page block width"
+  param page_d: length = 72 in 60..100 "Page block depth"
+  param deep: length = 15.6 in 12..20 "Hinge axis to the outside of the back cover"
+
+  let front = -(page_d + 15)
+  let mid_y = -(page_d / 2 + 15)
+  let face_z = -(0.2)
+  let back_z = -(deep - 2.4)
+  let tall = deep - 2.6
+
+  // The block of pages
+  sketch block_plan on xy(face_z) { outline = rect(page_w, page_d, center: [0, mid_y], corner: 1) }
+  block = extrude(block_plan, tall, down: true)
+
+  // Hollow for the battery, speaker and steel, open to the back cover
+  sketch hollow_plan on block.bottom { hollow = rect(page_w - 4.4, page_d - 4.2, center: [0, -(mid_y + 0.1)], corner: 0.8) }
+  hollow = cut(hollow_plan, depth: tall - 1.6)
+
+  // Posts for the cover's two screws, with holes for M2 heat-set inserts
+  sketch posts_plan on xy(face_z - 1) { posts = rect(8, 5, center: [-34, -18.7]) + rect(8, 5, center: [34, -18.7]) }
+  posts = extrude(posts_plan, tall - 1, down: true)
+  inserts = hole(block.bottom, at: [[-33, 18.6], [33, 18.6]], d: 3.2, depth: 6)
+
+  // Slots in the front wall for the cover's hooks
+  let hook_y = -(page_d + 11.1)
+  let slot = [[hook_y + 0.4, back_z + -1], [hook_y + 0.4, back_z + 4.6], [hook_y - 2.8, back_z + 4.6], [hook_y - 2.8, back_z + 2.7], [hook_y - 1.8, back_z + 1.7], [hook_y - 1.8, back_z + -1]]
+  sketch slot_left_plan on yz(-26.7) { side = polygon(slot) }
+  slot_left = cut(slot_left_plan, depth: 8.6)
+  sketch slot_right_plan on yz(35.3) { side = polygon(slot) }
+  slot_right = cut(slot_right_plan, depth: 8.6)
+
+  // Fine lines on three edges, so the block reads as a stack of pages
+  sketch leaf_plan on xy(face_z - 1.2) { ring = rect(page_w + 4, page_d + 4, center: [0, mid_y - 2.4]) - rect(page_w - 0.7, page_d + 10, center: [0, mid_y + 5.35]) }
+  leaf = cut(leaf_plan, depth: 0.5)
+  leaves = repeat(leaf, count: 8, by: [0, 0, -1.4])
+
+  // The page lines stop short of the hook slots, where the front wall is thin
+  sketch slot_fill_plan on xy(back_z + 2.2) { fill = rect(9.6, 0.5, center: [-31, front + 0.25]) + rect(9.6, 0.5, center: [31, front + 0.25]) }
+  slot_fill = extrude(slot_fill_plan, 2.8)
+
+  // Blind pockets under the page for the discs that meet the lid's magnets and sensor
+  sketch discs_plan on xy(-0.8) { discs = circle(d: 4.3, center: [-19, -(page_d + 11.2)]) + circle(d: 4.3, center: [19, -(page_d + 11.2)]) + circle(d: 4.3, center: [0, -(page_d + 10.9)]) }
+  discs = cut(discs_plan, depth: 1.05)
+
+  // Way out for the battery and speaker wires
+  sketch wires_plan on xz(18) { way = rect(9, 6.5, center: [0, -4.7]) }
+  wires = cut(wires_plan, depth: 4)
+
+  // Recess for a pad of sticky notes, 51 x 38 mm; the notes tray is glued under its rim
+  sketch notes_rim_plan on xy(face_z - 1) { rim = rect(53.4, 41.2, center: [-10.2, -42]) + rect(24, 5, center: [-17.5, -19.9]) + rect(11, 5, center: [10.9, -19.9]) }
+  notes_rim = extrude(notes_rim_plan, 1.8, down: true)
+  // The bay at the back lets a fingertip lift a sheet
+  sketch notes_plan on block.top { notes = rect(51.8, 39.4, center: [-10.1, -42], corner: 0.3) + rect(14, 6, center: [-17.5, -21.6], corner: 2.5) }
+  notes = cut(notes_plan, depth: 6)
+
+  // The heading, and the speaker's sound holes beside the notes
+  sketch heading_plan on block.top { words = import("notes.svg", width: 36, at: [-17.6, -72.5]) }
+  heading = cut(heading_plan, depth: 0.5)
+  sound_holes = hole(block.top, at: grid(center: [26.6, -47], count: [6, 7], step: [3, 4]), d: 1.5)
+  // Sound also leaves by the right edge, so the chime is heard with the book closed
+  sketch side_sound_plan on yz(page_w / 2 + 1) { slots = repeat(slot(from: [-38, -8], to: [-38, -4.5], width: 1.4), at: row(from: [0, 0], to: [-20, 0], count: 6)) }
+  side_sound = cut(side_sound_plan, depth: 4)
+
+  // A pressed ginkgo beside the heading
+  sketch leaf_mark_plan on block.top { leaf_mark = import("ginkgo.svg", width: 13, at: [26.6, -72.3]) }
+  leaf_mark = cut(leaf_mark_plan, depth: 0.5)
+
+  frame disc_seats = place(block.top, at: [[-19, -(page_d + 11.2)], [19, -(page_d + 11.2)], [0, -(page_d + 10.9)]])
+  frame notes_seat = place(origin: [0, 0, face_z - 2.8], z: [0, 0, 1])
+  frame print_bed = place(block.top, at: [0, -50])
+
+  frame axis_mark = place(origin: [0, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+}

@@ -1,0 +1,38 @@
+partdown 2
+part "Touch screen board" {
+  material "Electronics" (density: 0.00115 g/mm3)
+  color "#1E2F5C"
+  mass 38 g
+  bought
+  designation "Waveshare ESP32-S3-Touch-LCD-2.8 (V2)"
+
+  param board_l: length = 73.06 in 60..95 "Board length"
+  param board_w: length = 50.54 in 40..75 "Board width"
+  // rough: only the outline is published; thickness and what sits on the back are estimates
+  param stack: length = 9 in 6..14 "Glass front to tallest part on the back"
+
+  sketch glass_plan on xy { glass = rect(board_l, board_w, corner: 1) }
+  glass = extrude(glass_plan, 4)
+  sketch pcb_plan on xy(3.9) { pcb = rect(board_l, board_w, corner: 1) }
+  pcb = extrude(pcb_plan, 1.7)
+  sketch parts_plan on xy(5.5) { parts = rect(18, 18, center: [-8, 4]) + rect(7, 9, center: [board_l / 2 - 3.5, 0]) + rect(12, 6, center: [-20, -20]) + rect(12, 6, center: [4, -20]) + rect(14, 15, center: [-25, 12]) }
+  parts = extrude(parts_plan, stack - 5.5)
+
+  // The lit screen, showing a focus session
+  sketch lit_plan on glass.bottom { lit = rect(57.6, 43.2) }
+  lit = extrude(lit_plan, 0.05)
+  sketch ghost_plan on lit.end { time_ghost = text("25:00", height: 9, font: serif, at: [0.9, 5.4], align: center) }
+  ghost = extrude(ghost_plan, 0.05)
+  sketch time_plan on lit.end { time = text("25:00", height: 9, font: serif, at: [0, 6], align: center) }
+  time = extrude(time_plan, 0.1)
+  sketch plant_plan on lit.end { plant = import("ginkgo_veined.svg", width: 15, at: [0, -5]) }
+  plant = extrude(plant_plan, 0.1)
+  sketch button_plan on lit.end { button = rect(24, 5.4, center: [0, -16.4], corner: 2.6) }
+  button = extrude(button_plan, 0.1)
+  color lit "#F6F1E6"
+  color ghost "#FF6A2B"
+  color time "#2F52A0"
+  color plant "#FF6A2B"
+  color button "#2F52A0"
+  frame front = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
